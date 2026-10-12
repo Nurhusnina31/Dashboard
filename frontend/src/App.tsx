@@ -5,11 +5,14 @@ import Dashboard from "./pages/dashboard"
 import Devices from "./pages/devices"
 
 import MainLayout from "./layouts/MainLayout"
+import TitleManager from "./components/titleManager"
+
 
 
 function App() {
   return (
     <BrowserRouter>
+      <TitleManager />
       <Routes>
         <Route path="/" element={<Login />} />
         

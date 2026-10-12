@@ -1,49 +1,89 @@
-import { NavLink } from "react-router-dom"
-import "./Sidebar.css"
-import { Menu, X } from "lucide-react"
 import { useState } from "react"
+import { NavLink } from "react-router-dom"
+import {Menu, X, Home, LayoutDashboard, Cpu, User} from "lucide-react"
 
 function Sidebar() {
-    const [isOpen, setIsOpen] = useState(true)
+  const [isOpen, setIsOpen] = useState(true)
+
   return (
+    <aside
+      className={`
+        min-h-screen
+        bg-blue-950
+        text-white
+        transition-all
+        duration-300
+        ${isOpen ? "w-56" : "w-16"}
+      `}
+    >
 
-    <aside className={isOpen ? "sidebar" : "sidebar sidebar-collapsed"}>
+      {/* Sidebar header */}
+      <div className="flex items-center gap-3">
 
-        <div className="sidebar-header">
+        <div className="w-10 h-10 bg-white text-blue-950 rounded-lg flex items-center justify-center font-bold">
+          L
+        </div>
+
+        {isOpen && (
+          <span className="text-lg font-bold">
+            Logo..
+          </span>
+        )}
 
         <button
-          className="menu-button"
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
+          className="p-2 rounded-lg hover:bg-blue-900"
         >
           {isOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
+
       </div>
 
-    <nav className="sidebar-menu">
-      <h2>Monitoring System</h2>
-    
-      <NavLink to="/overview">
-        {isOpen ? "Overview" : "O"}
-      </NavLink>
 
-      <br />
+      {/* Menu */}
+      <nav className="flex flex-col gap-2 px-3 mt-4">
 
-      <NavLink to="/dashboard">
-        {isOpen ? "Dashboard" : "D"}
-      </NavLink>
+        <NavLink
+          to="/overview"
+          className="flex items-center gap-3 p-3 rounded-lg hover:bg-blue-900"
+        >
+          <Home size={20} />
 
-      <br />
+          {isOpen && <span>Overview</span>}
+        </NavLink>
 
-      <NavLink to="/devices">
-        {isOpen ? "Devices" : "D"}
-      </NavLink>
 
-      <br />
+        <NavLink
+          to="/dashboard"
+          className="flex items-center gap-3 p-3 rounded-lg hover:bg-blue-900"
+        >
+          <LayoutDashboard size={20} />
 
-      <NavLink to="/profile">
-        {isOpen ? "Profile" : "P"}
-      </NavLink>
-    </nav>
+          {isOpen && <span>Dashboard</span>}
+        </NavLink>
+
+
+        <NavLink
+          to="/devices"
+          className="flex items-center gap-3 p-3 rounded-lg hover:bg-blue-900"
+        >
+          <Cpu size={20} />
+
+          {isOpen && <span>Devices</span>}
+        </NavLink>
+
+
+        <NavLink
+          to="/profile"
+          className="flex items-center gap-3 p-3 rounded-lg hover:bg-blue-900"
+        >
+          <User size={20} />
+
+          {isOpen && <span>Profile</span>}
+        </NavLink>
+
+      </nav>
 
     </aside>
   )
