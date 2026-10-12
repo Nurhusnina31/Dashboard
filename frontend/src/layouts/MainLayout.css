@@ -1,0 +1,11 @@
+.main-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.page-content {
+  flex: 1;
+  min-height: 100vh;
+  padding: 24px;
+  background-color: #f5f7fa;
+}
