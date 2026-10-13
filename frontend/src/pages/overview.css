@@ -1,73 +1,243 @@
+/* =====================================
+   OVERVIEW PAGE
+===================================== */
+
 .overview-page {
+  width: 100%;
   min-height: 100vh;
-  padding: 28px;
-  background-color: #f4f7fb;
+
+  padding: 24px 28px;
+
+  background-color: #f6f8fc;
+
+  box-sizing: border-box;
 }
 
 
-/* =========================
-   HEADER
-   ========================= */
+/* =====================================
+   TOP BAR
+===================================== */
 
-.overview-header {
+.overview-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+
+  gap: 20px;
+
+  margin-bottom: 26px;
 }
 
-.overview-header h1 {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 700;
-  color: #111827;
-}
 
-.overview-user {
+/* =====================================
+   SEARCH
+===================================== */
+
+.overview-search {
+  flex: 1;
+
+  max-width: 620px;
+
+  height: 44px;
+
   display: flex;
   align-items: center;
+
+  gap: 10px;
+
+  padding: 0 15px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #e4e8ef;
+  border-radius: 9px;
+
+  color: #98a2b3;
+
+  box-shadow:
+    0 1px 4px rgba(15, 23, 42, 0.03);
+}
+
+.overview-search input {
+  width: 100%;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  font-size: 14px;
+
+  color: #344054;
+}
+
+.overview-search input::placeholder {
+  color: #98a2b3;
+}
+
+
+/* =====================================
+   TOP BAR RIGHT
+===================================== */
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+
   gap: 12px;
 }
 
-.user-avatar {
+
+/* =====================================
+   DEVICE FILTER
+===================================== */
+
+.device-filter {
+  height: 44px;
+
+  padding: 0 36px 0 14px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #e4e8ef;
+  border-radius: 9px;
+
+  color: #344054;
+
+  font-size: 13px;
+
+  outline: none;
+
+  cursor: pointer;
+}
+
+
+/* =====================================
+   NOTIFICATION
+===================================== */
+
+.notification-button {
+  position: relative;
+
   width: 42px;
   height: 42px;
-  background-color: white;
-  border-radius: 50%;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  font-weight: bold;
+  background-color: #ffffff;
+
+  border: 1px solid #e4e8ef;
+  border-radius: 9px;
+
+  color: #344054;
+
+  cursor: pointer;
 }
 
-.notification-icon {
-  font-size: 20px;
+.notification-button:hover {
+  background-color: #f8fafc;
+}
+
+.notification-dot {
+  position: absolute;
+
+  top: 7px;
+  right: 8px;
+
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background-color: #ef4444;
+
+  border: 1px solid white;
 }
 
 
-/* =========================
-   DEVICE FILTER
-   ========================= */
+/* =====================================
+   USER PROFILE
+===================================== */
 
-.device-filter {
-  margin-bottom: 14px;
+.user-profile {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  margin-left: 3px;
 }
 
-.device-filter select {
-  width: 140px;
-  padding: 10px 14px;
+.user-avatar {
+  width: 40px;
+  height: 40px;
 
-  border: none;
-  border-radius: 8px;
-  background-color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background-color: #e8eef9;
+
+  color: #1d3d75;
+
+  font-weight: 700;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-info span {
+  font-size: 13px;
+
+  font-weight: 600;
+
+  color: #344054;
+}
+
+.user-info small {
+  margin-top: 2px;
+
+  font-size: 10px;
+
+  color: #98a2b3;
 }
 
 
-/* =========================
+/* =====================================
+   HEADING
+===================================== */
+
+.overview-heading {
+  margin-bottom: 20px;
+}
+
+.overview-heading h1 {
+  margin: 0;
+
+  font-size: 27px;
+  font-weight: 700;
+
+  color: #172033;
+}
+
+.overview-heading p {
+  margin: 5px 0 0;
+
+  font-size: 13px;
+
+  color: #98a2b3;
+}
+
+
+/* =====================================
    SUMMARY CARDS
-   ========================= */
+===================================== */
 
 .summary-cards {
   display: grid;
@@ -75,151 +245,599 @@
   grid-template-columns:
     repeat(4, minmax(0, 1fr));
 
-  gap: 12px;
+  gap: 16px;
 
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .summary-card {
-  background-color: white;
+  min-height: 125px;
 
   padding: 18px;
 
+  background-color: #ffffff;
+
+  border: 1px solid #edf0f5;
   border-radius: 12px;
 
-  min-height: 105px;
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.04);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.summary-card p {
-  margin: 0;
-  font-weight: 600;
+.summary-card:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 6px 18px rgba(15, 23, 42, 0.08);
 }
 
-.summary-card h2 {
-  margin: 14px 0 0;
-  font-size: 28px;
-}
-
-.summary-card small {
-  color: #9ca3af;
-}
-
-
-/* =========================
-   MAP + ALERTS
-   ========================= */
-
-.overview-content {
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 3fr)
-    minmax(220px, 1fr);
-
-  gap: 14px;
-}
-
-.map-card,
-.alerts-card {
-  background-color: white;
-  border-radius: 12px;
-  padding: 14px;
-}
-
-.map-header {
+.summary-card-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
 
-  margin-bottom: 10px;
+  gap: 10px;
 }
 
-.map-header h3,
-.alerts-card h3 {
-  margin: 0;
+.summary-card-header span {
+  font-size: 13px;
+
+  font-weight: 600;
+
+  color: #475467;
 }
 
-.map-header small {
-  color: #6b7280;
-}
-
-.realtime-badge {
-  background-color: #f3f4f6;
-
-  padding: 7px 14px;
-
-  border-radius: 8px;
-
-  font-size: 12px;
-}
-
-.map-placeholder {
-  min-height: 400px;
-
-  background-color: #f1f3f8;
-
-  border-radius: 10px;
+.summary-icon {
+  width: 38px;
+  height: 38px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  font-size: 28px;
-  color: #555;
+  border-radius: 9px;
 }
 
 
-/* =========================
-   ALERTS
-   ========================= */
+/* Total device */
 
-.alert-item {
+.total-device-icon {
+  background-color: #eff6ff;
+
+  color: #2563eb;
+}
+
+
+/* Active device */
+
+.active-device-icon {
+  background-color: #ecfdf3;
+
+  color: #16a34a;
+}
+
+
+/* Alert */
+
+.alert-summary-icon {
+  background-color: #fef2f2;
+
+  color: #dc2626;
+}
+
+
+/* Recent */
+
+.recent-alert-icon {
+  background-color: #f5f3ff;
+
+  color: #7c3aed;
+}
+
+
+.summary-card h2 {
+  margin: 14px 0 4px;
+
+  font-size: 27px;
+
+  color: #172033;
+}
+
+.summary-card p {
+  margin: 0;
+
+  font-size: 11px;
+
+  color: #98a2b3;
+}
+
+
+/* =====================================
+   ONLINE STATUS
+===================================== */
+
+.online-status {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #16a34a !important;
+}
+
+.small-status-dot {
+  width: 6px;
+  height: 6px;
+
+  background-color: #16a34a;
+
+  border-radius: 50%;
+}
+
+
+/* =====================================
+   MAIN LOWER CONTENT
+===================================== */
+
+.overview-main-content {
   display: grid;
 
   grid-template-columns:
-    28px
-    1fr
-    auto;
+    minmax(0, 3fr)
+    minmax(270px, 1fr);
 
-  gap: 8px;
-
-  align-items: start;
-
-  margin-top: 22px;
+  gap: 16px;
 }
 
-.alert-item strong {
-  font-size: 13px;
+
+/* =====================================
+   MAP CARD
+===================================== */
+
+.map-card {
+  padding: 16px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-.alert-item p {
+
+/* =====================================
+   MAP HEADER
+===================================== */
+
+.map-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 14px;
+}
+
+.map-title {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.map-icon {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+
+  background-color: #eff6ff;
+
+  color: #2563eb;
+}
+
+.map-title h3 {
+  margin: 0;
+
+  font-size: 15px;
+
+  color: #344054;
+}
+
+.map-title p {
   margin: 3px 0 0;
 
   font-size: 11px;
 
-  color: #6b7280;
+  color: #98a2b3;
 }
 
-.alert-item small {
-  color: #9ca3af;
+
+/* =====================================
+   REAL TIME
+===================================== */
+
+.realtime-badge {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+
+  padding: 7px 11px;
+
+  border-radius: 8px;
+
+  background-color: #ecfdf3;
+
+  color: #16a34a;
+
+  font-size: 11px;
+}
+
+.realtime-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background-color: #16a34a;
+}
+
+
+/* =====================================
+   MAP PLACEHOLDER
+===================================== */
+
+.map-placeholder {
+  position: relative;
+
+  height: 400px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f1f5f9,
+      #e9eef5
+    );
+
+  border-radius: 10px;
+}
+
+.map-text {
+  font-size: 26px;
+
+  color: #94a3b8;
+}
+
+
+/* =====================================
+   MOCK MAP DEVICES
+===================================== */
+
+.map-device {
+  position: absolute;
+
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 7px 9px;
+
+  background-color: white;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 8px;
+
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.map-device strong {
+  display: block;
 
   font-size: 10px;
+
+  color: #344054;
+}
+
+.map-device small {
+  display: block;
+
+  margin-top: 1px;
+
+  font-size: 9px;
+
+  color: #98a2b3;
+}
+
+.device-location-dot {
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  background-color: #16a34a;
+
+  box-shadow:
+    0 0 0 4px rgba(22, 163, 74, 0.15);
+}
+
+.map-device-one {
+  top: 23%;
+  left: 40%;
+}
+
+.map-device-two {
+  bottom: 25%;
+  left: 22%;
+}
+
+.map-device-three {
+  bottom: 28%;
+  right: 18%;
 }
 
 
-/* =========================
-   RESPONSIVE
-   ========================= */
+/* =====================================
+   RECENT ALERTS
+===================================== */
 
-@media (max-width: 900px) {
+.recent-alerts-card {
+  padding: 18px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+
+/* =====================================
+   ALERT HEADER
+===================================== */
+
+.recent-alerts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid #edf0f5;
+
+  color: #475467;
+}
+
+.recent-alerts-header h3 {
+  margin: 0;
+
+  font-size: 15px;
+
+  color: #344054;
+}
+
+.recent-alerts-header p {
+  margin: 3px 0 0;
+
+  font-size: 10px;
+
+  color: #98a2b3;
+}
+
+
+/* =====================================
+   ALERT ITEM
+===================================== */
+
+.alert-row {
+  display: grid;
+
+  grid-template-columns:
+    38px
+    1fr
+    auto;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 18px 0;
+
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.alert-row:last-child {
+  border-bottom: none;
+}
+
+.alert-row-icon {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+}
+
+.warning-icon {
+  background-color: #fff7ed;
+
+  color: #f97316;
+}
+
+.temperature-icon {
+  background-color: #fef2f2;
+
+  color: #ef4444;
+}
+
+.alert-details {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+.alert-details strong {
+  font-size: 12px;
+
+  color: #344054;
+}
+
+.alert-details span {
+  font-size: 10px;
+
+  color: #98a2b3;
+}
+
+.alert-time {
+  font-size: 9px;
+
+  color: #98a2b3;
+
+  white-space: nowrap;
+}
+
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 1100px) {
 
   .summary-cards {
     grid-template-columns:
       repeat(2, 1fr);
   }
 
-  .overview-content {
+  .overview-main-content {
     grid-template-columns: 1fr;
   }
 
+}
+
+
+@media (max-width: 800px) {
+
+  .overview-topbar {
+    flex-direction: column;
+
+    align-items: stretch;
+  }
+
+  .overview-search {
+    max-width: none;
+  }
+
+  .topbar-right {
+    flex-wrap: wrap;
+  }
+
+}
+
+
+@media (max-width: 650px) {
+
+  .overview-page {
+    padding: 18px;
+  }
+
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .user-info {
+    display: none;
+  }
+
+  .map-placeholder {
+    height: 320px;
+  }
+ 
+}
+
+
+/*selected device in map*/
+.selected-map-device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin-bottom: 12px;
+  padding: 10px 12px;
+
+  background-color: #eff6ff;
+
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+
+  font-size: 12px;
+
+  color: #475569;
+}
+
+.selected-device-content {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.selected-map-device strong {
+  color: #1d4ed8;
+}
+
+.selected-device-online {
+  color: #16a34a;
+}
+
+.selected-device-offline {
+  color: #ef4444;
+}
+
+.clear-device-button {
+  width: 30px;
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+
+  border: none;
+  border-radius: 6px;
+
+  color: #64748b;
+
+  cursor: pointer;
+}
+
+.clear-device-button:hover {
+  background-color: #dbeafe;
+
+  color: #1e40af;
 }

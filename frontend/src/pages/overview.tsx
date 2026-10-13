@@ -1,125 +1,408 @@
 import "./overview.css"
-import { RadioTower } from "lucide-react"
+import { useSearchParams } from "react-router-dom"
+import { devices } from "../data/mockDevices"
+
+import {Search, Bell, RadioTower, MonitorCheck, TriangleAlert, MapPin, Thermometer, X,} from "lucide-react"
 
 function Overview() {
+
+const [searchParams, setSearchParams] = useSearchParams()
+
+const selectedDeviceId = searchParams.get("device")
+
+const selectedDevice = devices.find(
+  (device) => device.id === selectedDeviceId
+)
+
+const clearSelectedDevice = () => {
+  const newParams = new URLSearchParams(searchParams)
+
+  newParams.delete("device")
+
+  setSearchParams(newParams, {
+    replace: true,
+  })
+}
+
+
+
   return (
     <div className="overview-page">
 
-      {/* TOP HEADER */}
-      <header className="overview-header">
+      {/* =========================
+          TOP BAR
+      ========================== */}
+      <div className="overview-topbar">
 
-        <h1>Overview</h1>
+        {/* Search */}
+        <div className="overview-search">
+          <Search size={18} />
 
-        <div className="overview-user">
-          <span className="notification-icon">🔔</span>
-
-          <div className="user-avatar">
-            U
-          </div>
-
-          <span>User</span>
+          <input
+            type="text"
+            placeholder="Search devices, sites or alerts..."
+          />
         </div>
 
-      </header>
+
+        {/* Right side */}
+        <div className="topbar-right">
+
+          {/* Device filter */}
+          <select className="device-filter">
+            <option>All Devices</option>
+            <option>Device 1</option>
+            <option>Device 2</option>
+            <option>Device 3</option>
+          </select>
 
 
-      {/* DEVICE FILTER */}
-      <div className="device-filter">
-        <select>
-          <option>Devices</option>
-          <option>Device 1</option>
-          <option>Device 2</option>
-          <option>Device 3</option>
-        </select>
+          {/* Notification */}
+          <button
+            type="button"
+            className="notification-button"
+          >
+            <Bell size={20} />
+
+            <span className="notification-dot"></span>
+          </button>
+
+
+          {/* User */}
+          <div className="user-profile">
+
+            <div className="user-avatar">
+              U
+            </div>
+
+            <div className="user-info">
+              <span>User</span>
+              <small>Monitoring User</small>
+            </div>
+
+          </div>
+
+        </div>
+
       </div>
 
 
-      {/* SUMMARY CARDS */}
+      {/* =========================
+          PAGE TITLE
+      ========================== */}
+      <div className="overview-heading">
+
+        <h1>Overview</h1>
+
+        <p>
+          Monitor device status and recent air quality activity
+        </p>
+
+      </div>
+
+
+      {/* =========================
+          SUMMARY CARDS
+      ========================== */}
       <section className="summary-cards">
 
+        {/* Total Devices */}
         <div className="summary-card">
-            <div className="summary-card-header">
-            <div className="summary-icon">
-                <RadioTower size={20} />
+
+          <div className="summary-card-header">
+
+            <div className="summary-icon total-device-icon">
+              <RadioTower size={21} />
             </div>
 
-            <p>Total Devices</p>
-            </div>
+            <span>
+              Total Devices
+            </span>
 
-            <h2>3</h2>
+          </div>
 
-            <small>All registered devices</small>
-        </div>
-
-        <div className="summary-card">
-          <p>Active Devices</p>
           <h2>3</h2>
+
+          <p>
+            All registered devices
+          </p>
+
         </div>
 
+
+        {/* Active Devices */}
         <div className="summary-card">
-          <p>Alerts</p>
+
+          <div className="summary-card-header">
+
+            <div className="summary-icon active-device-icon">
+              <MonitorCheck size={21} />
+            </div>
+
+            <span>
+              Active Devices
+            </span>
+
+          </div>
+
+          <h2>3</h2>
+
+          <p className="online-status">
+            <span className="small-status-dot"></span>
+            All systems operational
+          </p>
+
+        </div>
+
+
+        {/* Alerts */}
+        <div className="summary-card">
+
+          <div className="summary-card-header">
+
+            <div className="summary-icon alert-summary-icon">
+              <TriangleAlert size={21} />
+            </div>
+
+            <span>
+              Alerts
+            </span>
+
+          </div>
+
           <h2>1</h2>
+
+          <p>
+            Requires attention
+          </p>
+
         </div>
 
+
+        {/* Recent Alerts */}
         <div className="summary-card">
-          <p>Recent Alerts</p>
+
+          <div className="summary-card-header">
+
+            <div className="summary-icon recent-alert-icon">
+              <Bell size={21} />
+            </div>
+
+            <span>
+              Recent Alerts
+            </span>
+
+          </div>
+
           <h2>2</h2>
-          <small>In last 7 days</small>
+
+          <p>
+            In the last 7 days
+          </p>
+
         </div>
 
       </section>
 
 
-      {/* LOWER CONTENT */}
-      <section className="overview-content">
+      {/* =========================
+          MAP + RECENT ALERTS
+      ========================== */}
+      <section className="overview-main-content">
 
-        {/* MAP */}
+        {/* =========================
+            MAP
+        ========================== */}
         <div className="map-card">
 
-          <div className="map-header">
-            <div>
-              <h3>Map View</h3>
-              <small>Live Sensor Data Overview</small>
+          <div className="map-card-header">
+
+            <div className="map-title">
+
+              <div className="map-icon">
+                <MapPin size={20} />
+              </div>
+
+              <div>
+                <h3>Map View</h3>
+
+                <p>
+                  Live Sensor Data Overview
+                </p>
+              </div>
+
             </div>
 
-            <span className="realtime-badge">
+
+            <div className="realtime-badge">
+
+              <span className="realtime-dot"></span>
+
               Real-Time
-            </span>
+
+            </div>
+
           </div>
 
+
+          {/* SELECTED DEVICE INFORMATION from device menu */}
+          {selectedDevice && (
+            <div className="selected-map-device">
+
+              <div className="selected-device-content">
+
+                <strong>
+                  {selectedDevice.name}
+                </strong>
+
+                <span>
+                  {selectedDevice.id} • {selectedDevice.location}
+                </span>
+
+                <span
+                  className={
+                    selectedDevice.status === "Online"
+                      ? "selected-device-online"
+                      : "selected-device-offline"
+                  }
+                >
+                  {selectedDevice.status}
+                </span>
+
+              </div>
+
+
+              <button
+                type="button"
+                className="clear-device-button"
+                onClick={clearSelectedDevice}
+                title="Clear selected device"
+              >
+                <X size={17} />
+              </button>
+
+            </div>
+          )}
+
+
+          {/* Temporary Map */}
           <div className="map-placeholder">
-            Map
+
+            <p className="map-text">
+              Map
+            </p>
+
+
+            {/* Temporary mock device marker */}
+            <div className="map-device map-device-one">
+
+              <span className="device-location-dot"></span>
+
+              <div>
+                <strong>Device 1</strong>
+                <small>Site A</small>
+              </div>
+
+            </div>
+
+
+            <div className="map-device map-device-two">
+
+              <span className="device-location-dot"></span>
+
+              <div>
+                <strong>Device 2</strong>
+                <small>Site B</small>
+              </div>
+
+            </div>
+
+
+            <div className="map-device map-device-three">
+
+              <span className="device-location-dot"></span>
+
+              <div>
+                <strong>Device 3</strong>
+                <small>Site C</small>
+              </div>
+
+            </div>
+
           </div>
 
         </div>
 
 
-        {/* RECENT ALERTS */}
-        <div className="alerts-card">
+        {/* =========================
+            RECENT ALERTS
+        ========================== */}
+        <div className="recent-alerts-card">
 
-          <h3>Recent Alerts</h3>
-
-          <div className="alert-item">
-            <span>⚠️</span>
+          <div className="recent-alerts-header">
 
             <div>
-              <strong>High PM 2.5</strong>
-              <p>Device 1 / Site A</p>
+              <h3>Recent Alerts</h3>
+
+              <p>
+                Latest device notifications
+              </p>
             </div>
 
-            <small>10:12 AM</small>
+            <Bell size={19} />
+
           </div>
 
 
-          <div className="alert-item">
-            <span>🌡️</span>
+          {/* Alert 1 */}
+          <div className="alert-row">
 
-            <div>
-              <strong>Temperature High</strong>
-              <p>Device 1 / Site A</p>
+            <div className="alert-row-icon warning-icon">
+              <TriangleAlert size={19} />
             </div>
 
-            <small>Yesterday</small>
+            <div className="alert-details">
+
+              <strong>
+                High PM 2.5
+              </strong>
+
+              <span>
+                Device 1 / Site A
+              </span>
+
+            </div>
+
+            <span className="alert-time">
+              10:12 AM
+            </span>
+
+          </div>
+
+
+          {/* Alert 2 */}
+          <div className="alert-row">
+
+            <div className="alert-row-icon temperature-icon">
+              <Thermometer size={19} />
+            </div>
+
+            <div className="alert-details">
+
+              <strong>
+                Temperature High
+              </strong>
+
+              <span>
+                Device 1 / Site A
+              </span>
+
+            </div>
+
+            <span className="alert-time">
+              Yesterday
+            </span>
+
           </div>
 
         </div>
