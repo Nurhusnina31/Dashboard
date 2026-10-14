@@ -3,6 +3,7 @@ import Login from "./pages/login"
 import Overview from "./pages/overview"
 import Dashboard from "./pages/dashboard"
 import Devices from "./pages/devices"
+import Profile from "./pages/profile"
 
 import MainLayout from "./layouts/MainLayout"
 import TitleManager from "./components/titleManager"
@@ -20,6 +21,7 @@ function App() {
           <Route path="/overview" element={<Overview />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/devices" element={<Devices />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
         
 
