@@ -1,6 +1,7 @@
+import { useState } from "react"
 import type { ProfileData } from "../types/profile"
 
-export const mockUserProfile = {
+/*export const mockUserProfile = {
   id: 2,
   name: "Normal User",
   email: "user@example.com",
@@ -16,14 +17,14 @@ export const mockAdminProfile = {
   role: "Admin",
   status: "Active",
   lastLogin: "14 Oct 2026, 8:45 AM",
-}
+}*/
 
 /*
     MOCK PROFILE DATA
 
     Later this will come from backend/authentication and real data.
   */
-  export const mockProfile: ProfileData = {
+  export const mockProfile = {
     name: "User Name",
     companyName: "Enviro Exceltech Sdn Bhd",
     email: "user@example.com",

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import "./profile.css"
-import { mockProfile, parameters, mockUserProfile } from "../data/mockProfile"
+import { mockProfile, parameters,} from "../data/mockProfile"
 import EditProfileModal from "../components/profile/editProfile"
 import type {ProfileData,} from "../types/profile"
 
@@ -15,6 +15,20 @@ function Profile() {
     //react state to manage the profile data 
 const [showEditProfile, setShowEditProfile] =
   useState(false)
+
+const handleSaveProfile = (
+  updatedProfile: ProfileData
+) => {
+
+  /*
+    FOR NOW:
+    Only update React frontend data.
+  */
+
+  setProfile(updatedProfile)
+
+  setShowEditProfile(false)
+}
 
 
   const [activeTab, setActiveTab] =
@@ -372,6 +386,10 @@ const [showEditProfile, setShowEditProfile] =
             <button
               type="button"
               className="edit-profile-btn"
+
+              onClick={() =>
+                setShowEditProfile(true)
+              }
             >
               <Pencil size={16} />
 
@@ -471,6 +489,18 @@ const [showEditProfile, setShowEditProfile] =
         </div>
 
       )}
+
+      <EditProfileModal
+          isOpen={showEditProfile}
+
+          profile={profile}
+
+          onClose={() =>
+            setShowEditProfile(false)
+          }
+
+          onSave={handleSaveProfile}
+        />
 
     </div>
   )
