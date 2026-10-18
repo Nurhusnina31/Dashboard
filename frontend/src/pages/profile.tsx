@@ -47,9 +47,6 @@ const handleSaveProfile = (
         <div>
           <h1>User</h1>
 
-          <p>
-            Manage your profile and monitoring preferences
-          </p>
         </div>
 
 

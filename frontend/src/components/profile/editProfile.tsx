@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import type { ProfileData } from "../../types/profile"
+import "./profileEdit.css"
 
 //props- parents(profile.tsx)  pass down the profile data and functions to this component.
 type EditProfileProps = {

@@ -94,9 +94,7 @@ const clearSelectedDevice = () => {
 
         <h1>Overview</h1>
 
-        <p>
-          Monitor device status and recent air quality activity
-        </p>
+        
 
       </div>
 

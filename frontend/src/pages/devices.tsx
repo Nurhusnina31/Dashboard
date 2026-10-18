@@ -76,9 +76,6 @@ function Devices() {
         <div>
           <h1>Devices</h1>
 
-          <p>
-            View and monitor registered devices
-          </p>
         </div>
 
 

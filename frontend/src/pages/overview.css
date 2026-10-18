@@ -214,7 +214,11 @@
 ===================================== */
 
 .overview-heading {
-  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 24px;
 }
 
 .overview-heading h1 {
