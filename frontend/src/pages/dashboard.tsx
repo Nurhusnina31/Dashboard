@@ -1,49 +1,16 @@
-import {
-  useMemo,
-  useState,
-} from "react"
-
+import {useMemo, useState,} from "react"
+import { useNavigate } from "react-router-dom"
 import "./dashboard.css"
-
-import {
-  Bell,
-  ChevronDown,
-  Wind,
-  Activity,
-} from "lucide-react"
-
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts"
-
-import {
-  mockDashboardReadings,
-  metricInformation,
-} from "../data/mockDashboard"
-
-import type {
-  MetricKey,
-  DashboardReading,
-} from "../data/mockDashboard"
-
-import {
-  devices,
-} from "../data/mockDevices"
+import {Bell, ChevronDown, Wind, Activity,} from "lucide-react"
+import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,} from "recharts"
+import {mockDashboardReadings, metricInformation, mockThresholds, pollutionRoseData,} from "../data/mockDashboard"
+import type {MetricKey, DashboardReading,} from "../data/mockDashboard"
+import {devices,} from "../data/mockDevices"
 
 
 function Dashboard() {
 
-  /*
-    =====================================
-    FILTER STATE
-    =====================================
-  */
+  const navigate = useNavigate()
 
   const [selectedDevice, setSelectedDevice] =
     useState("PD001")
@@ -56,26 +23,20 @@ function Dashboard() {
   const [endDate, setEndDate] =
     useState("2026-09-30")
 
-
-  /*
-    The graph will initially show AQI.
-
-    Clicking CO, NO2, PM2.5 etc.
-    changes this value.
-  */
-
   const [
     selectedMetric,
     setSelectedMetric,
   ] = useState<MetricKey>("aqi")
 
+  const selectedThresholds =
+  mockThresholds[selectedMetric] ?? []
 
-  const [
-    expandedReading,
-    setExpandedReading,
-  ] = useState<number | null>(null)
-
-
+ 
+  /*
+    =====================================
+    FILTER STATE
+    =====================================
+  */
 
   /*
     =====================================
@@ -120,7 +81,11 @@ function Dashboard() {
           filteredReadings.length - 1
         ]
       : null
-
+  
+  const dashboardReadings =
+  [...filteredReadings]
+    .reverse()
+    .slice(0, 4)
 
 
   /*
@@ -490,10 +455,44 @@ function Dashboard() {
 
             <div className="pollution-content">
 
-              <div className="pollution-rose-placeholder">
+              <div className="pollution-rose-chart">
 
-                <div className="pollution-center">
-                </div>
+                <ResponsiveContainer
+                  width="100%"
+                  height="100%"
+                >
+
+                  <RadarChart
+                    data={pollutionRoseData}
+                    outerRadius="70%"
+                  >
+
+                    <PolarGrid />
+
+                    <PolarAngleAxis
+                      dataKey="direction"
+                      tick={{
+                        fontSize: 9,
+                      }}
+                    />
+
+                    <PolarRadiusAxis
+                      angle={90}
+                      tick={false}
+                      axisLine={false}
+                    />
+
+                    <Radar
+                      name="Pollution"
+                      dataKey="value"
+                      stroke="#2563eb"
+                      fill="#2563eb"
+                      fillOpacity={0.45}
+                    />
+
+                  </RadarChart>
+
+                </ResponsiveContainer>
 
               </div>
 
@@ -501,32 +500,27 @@ function Dashboard() {
               <div className="pollution-legend">
 
                 <span>
-                  <i className="legend-dangerous">
-                  </i>
+                  <i className="legend-dangerous"></i>
                   Dangerous
                 </span>
 
                 <span>
-                  <i className="legend-very-unhealthy">
-                  </i>
+                  <i className="legend-very-unhealthy"></i>
                   Very Unhealthy
                 </span>
 
                 <span>
-                  <i className="legend-unhealthy">
-                  </i>
+                  <i className="legend-unhealthy"></i>
                   Unhealthy
                 </span>
 
                 <span>
-                  <i className="legend-moderate">
-                  </i>
+                  <i className="legend-moderate"></i>
                   Moderate
                 </span>
 
                 <span>
-                  <i className="legend-good">
-                  </i>
+                  <i className="legend-good"></i>
                   Good
                 </span>
 
@@ -782,38 +776,53 @@ function Dashboard() {
           <div className="graph-legend">
 
             <h3>
-              Air Quality Status
+              Threshold
             </h3>
 
-            <span>
-              <i className="legend-dangerous">
-              </i>
-              Dangerous
-            </span>
 
-            <span>
-              <i className="legend-very-unhealthy">
-              </i>
-              Very Unhealthy
-            </span>
+            {selectedThresholds.length > 0 ? (
 
-            <span>
-              <i className="legend-unhealthy">
-              </i>
-              Unhealthy
-            </span>
+              [...selectedThresholds]
+                .reverse()
+                .map((threshold) => (
 
-            <span>
-              <i className="legend-moderate">
-              </i>
-              Moderate
-            </span>
+                  <span
+                    key={threshold.status}
+                  >
 
-            <span>
-              <i className="legend-good">
-              </i>
-              Good
-            </span>
+                    <i
+                      className={
+                        `legend-${
+                          threshold.status
+                            .toLowerCase()
+                            .replaceAll(" ", "-")
+                        }`
+                      }
+                    >
+                    </i>
+
+
+                    <strong>
+                      {threshold.min} - {threshold.max}
+                    </strong>
+
+
+                    <small>
+                      {threshold.status}
+                    </small>
+
+                  </span>
+
+                ))
+
+            ) : (
+
+              <p className="threshold-unavailable">
+                Threshold information will be
+                available from parameter data.
+              </p>
+
+            )}
 
           </div>
 
@@ -835,19 +844,28 @@ function Dashboard() {
           <div>
 
             <h2>
-              Readings
+              Recent Readings
             </h2>
 
             <p>
-              Recorded sensor readings
+              Latest recorded sensor readings
             </p>
 
           </div>
 
-          <span>
-            {filteredReadings.length}
-            {" "}records
-          </span>
+
+          <button
+            type="button"
+            className="view-all-readings-button"
+            onClick={() =>
+              navigate(
+                `/dashboard/readings?device=${selectedDevice}&date=${endDate}`
+              )
+            }
+          >
+            View all readings
+            <span>→</span>
+          </button>
 
         </div>
 
@@ -856,9 +874,7 @@ function Dashboard() {
         <div className="readings-list">
 
 
-          {[...filteredReadings]
-            .reverse()
-            .map((reading) => (
+          {dashboardReadings.map((reading) => (
 
               <div
                 key={reading.id}
@@ -978,78 +994,18 @@ function Dashboard() {
                     className="view-reading-button"
 
                     onClick={() =>
-                      setExpandedReading(
-                        expandedReading ===
-                          reading.id
-                          ? null
-                          : reading.id
+                      navigate(
+                        `/dashboard/readings/${reading.id}`
                       )
                     }
                   >
-
                     View details
 
-                    <ChevronDown
-                      size={15}
-                    />
-
+                    <ChevronDown size={15} />
                   </button>
 
                 </div>
 
-
-
-                {/* EXPANDED DETAIL */}
-
-                {expandedReading ===
-                  reading.id && (
-
-                  <div className="reading-details">
-
-                    {realtimeMetrics.map(
-                      (metric) => (
-
-                        <div
-                          key={metric}
-                        >
-
-                          <small>
-
-                            {
-                              metricInformation[
-                                metric
-                              ].label
-                            }
-
-                          </small>
-
-                          <strong>
-
-                            {
-                              reading
-                                .values[
-                                  metric
-                                ]
-                            }
-
-                            {" "}
-
-                            {
-                              metricInformation[
-                                metric
-                              ].unit
-                            }
-
-                          </strong>
-
-                        </div>
-
-                      )
-                    )}
-
-                  </div>
-
-                )}
 
               </div>
 

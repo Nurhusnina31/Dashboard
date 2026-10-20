@@ -4,6 +4,8 @@ import Overview from "./pages/overview"
 import Dashboard from "./pages/dashboard"
 import Devices from "./pages/devices"
 import Profile from "./pages/profile"
+import ReadingDetails from "./pages/readingDetails"
+import AllReadings from "./pages/allReadings"
 
 import MainLayout from "./layouts/MainLayout"
 import TitleManager from "./components/titleManager"
@@ -22,9 +24,10 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/devices" element={<Devices />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/dashboard/readings/:readingId" element={<ReadingDetails />} />
         </Route>
+        <Route path="/readings" element={<AllReadings />} />
         
-
       </Routes>
     </BrowserRouter>
   )

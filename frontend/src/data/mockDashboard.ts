@@ -17,6 +17,12 @@ export type ReadingStatus =
   | "Very Unhealthy"
   | "Dangerous"
 
+  export type ThresholdLevel = {
+  min: number
+  max: number
+  status: ReadingStatus
+}
+
 
 export type DashboardReading = {
   id: number
@@ -27,6 +33,67 @@ export type DashboardReading = {
   status: ReadingStatus
 
   values: Record<MetricKey, number>
+}
+
+//partial- not every MetricKey has threshold data yet.
+export const mockThresholds:
+Partial<Record<MetricKey, ThresholdLevel[]>> = {
+
+  aqi: [
+    {
+      min: 0,
+      max: 50,
+      status: "Good",
+    },
+    {
+      min: 51,
+      max: 100,
+      status: "Moderate",
+    },
+    {
+      min: 101,
+      max: 200,
+      status: "Unhealthy",
+    },
+    {
+      min: 201,
+      max: 300,
+      status: "Very Unhealthy",
+    },
+    {
+      min: 301,
+      max: 500,
+      status: "Dangerous",
+    },
+  ],
+
+  no2: [
+    {
+      min: 0,
+      max: 80,
+      status: "Good",
+    },
+    {
+      min: 81,
+      max: 200,
+      status: "Moderate",
+    },
+    {
+      min: 201,
+      max: 1130,
+      status: "Unhealthy",
+    },
+    {
+      min: 1131,
+      max: 2260,
+      status: "Very Unhealthy",
+    },
+    {
+      min: 2261,
+      max: 3000,
+      status: "Dangerous",
+    },
+  ],
 }
 
 
@@ -90,6 +157,42 @@ export const metricInformation: Record<
     unit: "unit",
   },
 }
+
+//mock data for pollution Rose.
+export const pollutionRoseData = [
+  {
+    direction: "N",
+    value: 70,
+  },
+  {
+    direction: "NE",
+    value: 48,
+  },
+  {
+    direction: "E",
+    value: 35,
+  },
+  {
+    direction: "SE",
+    value: 55,
+  },
+  {
+    direction: "S",
+    value: 30,
+  },
+  {
+    direction: "SW",
+    value: 45,
+  },
+  {
+    direction: "W",
+    value: 40,
+  },
+  {
+    direction: "NW",
+    value: 60,
+  },
+]
 
 
 /*

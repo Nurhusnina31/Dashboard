@@ -394,6 +394,7 @@
    POLLUTION ROSE
 ========================================= */
 
+
 .pollution-content {
   display: flex;
   align-items: center;
@@ -401,47 +402,28 @@
   gap: 20px;
 }
 
-.pollution-rose-placeholder {
-  width: 145px;
-  height: 145px;
 
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.pollution-rose-chart {
+  width: 190px;
+  height: 190px;
 
-  border-radius: 50%;
+  flex-shrink: 0;
 
-  background:
-    conic-gradient(
-      #22c55e 0deg 70deg,
-      #6366f1 70deg 140deg,
-      #facc15 140deg 210deg,
-      #ef4444 210deg 280deg,
-      #111827 280deg 360deg
-    );
-
-  opacity: 0.8;
-}
-
-.pollution-center {
-  width: 70px;
-  height: 70px;
-
-  background-color: white;
+  background-color: #fafcff;
 
   border-radius: 50%;
 }
 
-.pollution-legend,
-.graph-legend {
+
+.pollution-legend {
   display: flex;
   flex-direction: column;
 
   gap: 8px;
 }
 
-.pollution-legend span,
-.graph-legend span {
+
+.pollution-legend span {
   display: flex;
   align-items: center;
 
@@ -452,8 +434,35 @@
   color: #667085;
 }
 
-.pollution-legend i,
-.graph-legend i {
+
+.pollution-legend i {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+}
+
+.pollution-legend {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+
+.pollution-legend span {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  font-size: 9px;
+
+  color: #667085;
+}
+
+
+.pollution-legend i {
   width: 7px;
   height: 7px;
 
@@ -686,16 +695,87 @@
   border-radius: 9px;
 }
 
+/* =========================================
+   THRESHOLD LEGEND
+========================================= */
+
 .graph-legend {
-  padding: 15px 8px;
+  display: flex;
+  flex-direction: column;
+
+  gap: 0px;
+
+  padding: 12px 8px;
 }
+
 
 .graph-legend h3 {
   margin: 0 0 12px;
 
   font-size: 10px;
+  font-weight: 600;
 
   color: #475467;
+}
+
+
+/* Each threshold row */
+
+.graph-legend span {
+  display: grid;
+
+  grid-template-columns:
+    8px
+    72px
+    1fr;
+
+  align-items: center;
+
+  gap: 7px;
+
+  margin-bottom: 5px;
+}
+
+
+/* Colored circle */
+
+.graph-legend i {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+}
+
+
+/* Threshold number */
+
+.graph-legend strong {
+  font-size: 9px;
+  font-weight: 600;
+
+  color: #344054;
+}
+
+
+/* Status text */
+
+.graph-legend small {
+  font-size: 9px;
+
+  color: #667085;
+}
+
+
+/* When threshold does not exist */
+
+.threshold-unavailable {
+  margin: 0;
+
+  font-size: 9px;
+
+  line-height: 1.5;
+
+  color: #98a2b3;
 }
 
 
