@@ -1,0 +1,564 @@
+/* =========================================
+   PAGE
+========================================= */
+
+.admin-users-page {
+  width: 100%;
+  min-height: 100vh;
+
+  padding: 24px 28px;
+
+  background-color: #f6f8fc;
+
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.admin-users-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 20px;
+}
+
+
+.admin-users-header h1 {
+  margin: 0;
+
+  font-size: 26px;
+  font-weight: 700;
+
+  color: #172033;
+}
+
+
+.admin-header-user {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+}
+
+
+.admin-notification-button {
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+
+  border: none;
+
+  color: #172033;
+
+  cursor: pointer;
+}
+
+
+.admin-avatar {
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #ffffff;
+
+  border-radius: 50%;
+
+  font-weight: 700;
+
+  color: #172033;
+}
+
+
+.admin-header-user > span {
+  font-size: 11px;
+
+  color: #344054;
+}
+
+
+/* =========================================
+   MAIN LAYOUT
+========================================= */
+
+.admin-users-layout {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    250px;
+
+  gap: 14px;
+}
+
+
+.admin-users-main {
+  min-width: 0;
+}
+
+
+/* =========================================
+   SUMMARY
+========================================= */
+
+.admin-summary-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, 1fr);
+
+  gap: 10px;
+
+  margin-bottom: 14px;
+}
+
+
+.admin-summary-card {
+  min-height: 105px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+}
+
+
+.admin-summary-card span {
+  font-size: 11px;
+  font-weight: 600;
+
+  color: #344054;
+}
+
+
+.admin-summary-card strong {
+  font-size: 26px;
+
+  color: #111827;
+}
+
+
+/* =========================================
+   USER TABLE CARD
+========================================= */
+
+.admin-user-table-card {
+  min-height: 420px;
+
+  padding: 15px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+}
+
+
+/* =========================================
+   TOOLBAR
+========================================= */
+
+.admin-user-toolbar {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin-bottom: 15px;
+}
+
+
+.admin-user-search {
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  flex: 1;
+
+  padding: 0 10px;
+
+  border: 1px solid #d9dee8;
+  border-radius: 7px;
+
+  color: #98a2b3;
+}
+
+
+.admin-user-search input {
+  width: 100%;
+
+  border: none;
+  outline: none;
+
+  font-size: 10px;
+}
+
+
+.admin-user-toolbar select {
+  height: 38px;
+
+  min-width: 110px;
+
+  padding: 0 10px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #d9dee8;
+  border-radius: 7px;
+
+  font-size: 10px;
+}
+
+
+.admin-add-user-button {
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  padding: 0 14px;
+
+  background-color: #1683f3;
+
+  border: none;
+  border-radius: 7px;
+
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+
+/* =========================================
+   TABLE
+========================================= */
+
+.admin-table-wrapper {
+  width: 100%;
+
+  overflow-x: auto;
+}
+
+
+.admin-users-table {
+  width: 100%;
+
+  border-collapse: collapse;
+}
+
+
+.admin-users-table th {
+  padding: 9px 7px;
+
+  text-align: left;
+
+  background-color: #f8fafc;
+
+  border: 1px solid #e7ebf0;
+
+  font-size: 8px;
+  font-weight: 600;
+
+  color: #475467;
+}
+
+
+.admin-users-table td {
+  padding: 9px 7px;
+
+  border: 1px solid #edf0f5;
+
+  font-size: 8px;
+
+  color: #475467;
+}
+
+
+.admin-users-table tbody tr {
+  cursor: pointer;
+
+  transition: 0.15s ease;
+}
+
+
+.admin-users-table tbody tr:hover {
+  background-color: #f7faff;
+}
+
+
+.selected-user-row {
+  background-color: #eef5ff !important;
+}
+
+
+.admin-table-name {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+}
+
+
+/* =========================================
+   STATUS
+========================================= */
+
+.admin-status,
+.admin-detail-status {
+  width: fit-content;
+
+  display: inline-flex;
+
+  padding: 4px 8px;
+
+  border-radius: 15px;
+
+  font-size: 8px;
+  font-weight: 600;
+}
+
+
+.admin-status.active,
+.admin-detail-status.active {
+  background-color: #dcfce7;
+
+  color: #16a34a;
+}
+
+
+.admin-status.inactive,
+.admin-detail-status.inactive {
+  background-color: #fee2e2;
+
+  color: #dc2626;
+}
+
+
+/* =========================================
+   USER DETAILS
+========================================= */
+
+.admin-user-details {
+  min-height: 540px;
+
+  padding: 15px;
+
+  display: flex;
+  flex-direction: column;
+
+  background-color: #ffffff;
+
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+}
+
+
+.admin-user-details h2 {
+  margin: 0 0 18px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #344054;
+}
+
+
+.admin-user-detail-avatar {
+  width: 80px;
+  height: 80px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0 auto 20px;
+
+  background-color: #f1f3f8;
+
+  border-radius: 12px;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  color: #183b70;
+}
+
+
+.admin-detail-row {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+  margin-bottom: 11px;
+}
+
+
+.admin-detail-row span {
+  font-size: 9px;
+  font-weight: 600;
+
+  color: #344054;
+}
+
+
+.admin-detail-row strong {
+  font-size: 9px;
+  font-weight: 500;
+
+  color: #475467;
+}
+
+
+.admin-role-badge {
+  padding: 4px 8px;
+
+  background-color: #f1f3f5;
+
+  border-radius: 15px;
+}
+
+
+/* =========================================
+   DETAILS BUTTONS
+========================================= */
+
+.admin-detail-actions {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, 1fr);
+
+  gap: 8px;
+
+  margin-top: auto;
+}
+
+.admin-detail-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+
+  gap: 8px;
+
+  margin-top: auto;
+}
+
+
+.admin-edit-user-button,
+.admin-view-activity-button,
+.admin-toggle-user-button {
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  border-radius: 7px;
+
+  font-size: 9px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.admin-view-activity-button {
+  background-color: #ffffff;
+
+  border: 1px solid #1683f3;
+
+  color: #1683f3;
+}
+
+
+.admin-edit-user-button {
+  background-color: #1683f3;
+
+  border: 1px solid #1683f3;
+
+  color: white;
+}
+
+
+.admin-toggle-user-button {
+  background-color: #ffffff;
+
+  border: 1px solid #1683f3;
+
+  color: #1683f3;
+}
+
+
+.admin-users-empty {
+  padding: 35px;
+
+  text-align: center;
+
+  color: #98a2b3;
+
+  font-size: 10px;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+
+  .admin-users-layout {
+    grid-template-columns: 1fr;
+  }
+
+
+  .admin-user-details {
+    min-height: auto;
+  }
+}
+
+
+@media (max-width: 700px) {
+
+  .admin-users-page {
+    padding: 18px;
+  }
+
+
+  .admin-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+
+  .admin-user-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

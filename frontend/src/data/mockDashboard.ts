@@ -202,7 +202,7 @@ export const pollutionRoseData = [
   readings returned from your backend.
 */
 
-export const mockDashboardReadings: DashboardReading[] = [
+/*export const mockDashboardReadings: DashboardReading[] = [
 
   {
     id: 1,
@@ -286,12 +286,12 @@ export const mockDashboardReadings: DashboardReading[] = [
       nh3: 1.74,
       h2s: 0.71,
     },
-  },
+  },*/
 
 
   /* DEVICE 2 */
 
-  {
+  /*{
     id: 5,
     deviceId: "PD002",
     site: "Site B",
@@ -374,4 +374,96 @@ export const mockDashboardReadings: DashboardReading[] = [
       h2s: 0.49,
     },
   },
+]*/
+const hourlyMockValues = [
+  3.25,
+  3.18,
+  3.12,
+  3.2,
+  3.41,
+  3.92,
+  4.03,
+  4.18,
+  3.96,
+  4.08,
+  4.15,
+  4.24,
+  4.31,
+  4.28,
+  4.19,
+  4.11,
+  4.05,
+  4.16,
+  4.32,
+  4.39,
+  4.22,
+  4.01,
+  3.87,
+  3.64,
 ]
+
+
+export const mockDashboardReadings:
+DashboardReading[] =
+  hourlyMockValues.map(
+    (coValue, hour) => {
+
+      const time =
+        `${hour
+          .toString()
+          .padStart(2, "0")}:00`
+
+      return {
+
+        id: 100 + hour,
+
+        deviceId: "PD001",
+
+        site: "Site A",
+
+        date: "2026-09-30",
+
+        time,
+
+        status:
+          hour >= 8 &&
+          hour <= 10
+            ? "Unhealthy"
+            : "Moderate",
+
+        values: {
+
+          aqi:
+            hour >= 8 &&
+            hour <= 10
+              ? 108
+              : 72,
+
+          co: coValue,
+
+          no2:
+            20 + hour * 0.7,
+
+          so2:
+            12 + hour * 0.3,
+
+          pm25:
+            35 + hour * 1.2,
+
+          pm10:
+            60 + hour * 1.8,
+
+          co2:
+            350 + hour * 1.1,
+
+          nh3:
+            1.1 + hour * 0.02,
+
+          h2s:
+            0.4 + hour * 0.01,
+        },
+      }
+    }
+  )
+
+  

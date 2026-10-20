@@ -2,7 +2,13 @@ import { useState } from "react"
 import { NavLink } from "react-router-dom"
 import {Menu, X, Home, LayoutDashboard, Cpu, User} from "lucide-react"
 
+import { currentUser } from "../data/mockCurrentUser"
+
 function Sidebar() {
+
+  //temporary current role - will be modify after authentication is implemented later.
+const currentRole = currentUser.role
+
   const [isOpen, setIsOpen] = useState(true)
 
   return (
@@ -84,6 +90,22 @@ function Sidebar() {
         </NavLink>
 
       </nav>
+
+      {/* Admin only */}
+
+      {currentRole === "admin" && (
+        <>
+
+          <NavLink to="/admin/users">
+            User Management
+          </NavLink>
+
+          <NavLink to="/admin/activity-logs">
+            Activity Logs
+          </NavLink>
+
+        </>
+      )}
 
     </aside>
   )

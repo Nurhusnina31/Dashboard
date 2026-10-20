@@ -7,8 +7,13 @@ import Profile from "./pages/profile"
 import ReadingDetails from "./pages/readingDetails"
 import AllReadings from "./pages/allReadings"
 
+import UserManagement from "./pages/admin/userManagement"
+import EditUser from "./pages/admin/editUser"
+import ActivityLogs from "./pages/admin/activityLogs"
+
 import MainLayout from "./layouts/MainLayout"
 import TitleManager from "./components/titleManager"
+
 
 
 
@@ -25,9 +30,19 @@ function App() {
           <Route path="/devices" element={<Devices />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/dashboard/readings/:readingId" element={<ReadingDetails />} />
+          <Route path="/dashboard/readings" element={<AllReadings />} />
+
+          {/*Admin */}
+
+        <Route path="/admin/users" element={<UserManagement />} />
+        <Route path="/admin/users/:userId/edit" element={<EditUser />}
+/>
+        <Route path="/admin/activity-logs" element={<ActivityLogs />} />
+
+
         </Route>
-        <Route path="/readings" element={<AllReadings />} />
         
+   
       </Routes>
     </BrowserRouter>
   )

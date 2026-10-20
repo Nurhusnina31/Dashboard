@@ -4,6 +4,7 @@ import {ArrowLeft, ChevronRight,} from "lucide-react"
 import {mockDashboardReadings,} from "../data/mockDashboard"
 import {devices,} from "../data/mockDevices"
 
+import "./allReadings.css"
 
 
 
