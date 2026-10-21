@@ -1,15 +1,20 @@
 import { useState } from "react"
 import "./devices.css"
 import { devices } from "../data/mockDevices"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 
 import {Search, Bell, Cpu, ChevronRight, MapPin, BatteryMedium, Wifi, WifiOff, Map,} from "lucide-react"
 
 
 
-
-
 function Devices() {
+
+  const location = useLocation()
+
+  const basePath =
+    location.pathname.startsWith("/admin")
+      ? "/admin"
+      : "/user"
 
   const [search, setSearch] = useState("")
 
@@ -501,7 +506,7 @@ function Devices() {
               <button
                 type="button"
                 className="view-map-button"
-                onClick={() => {navigate(`/overview?device=${selectedDevice.id}`)
+                onClick={() => {navigate(`${basePath}/overview?device=${selectedDevice.id}`)
   }}
               >
 

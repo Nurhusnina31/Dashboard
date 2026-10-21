@@ -29,16 +29,18 @@
 .dashboard-header h1 {
   margin: 0;
 
-  font-size: 27px;
+  font-size: 28px;
   font-weight: 700;
+  line-height: 1.2;
 
   color: #172033;
 }
 
 .dashboard-header p {
-  margin: 5px 0 0;
+  margin: 6px 0 0;
 
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.5;
 
   color: #98a2b3;
 }
@@ -112,7 +114,8 @@
 }
 
 .dashboard-user-info strong {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
 
   color: #344054;
 }
@@ -120,7 +123,7 @@
 .dashboard-user-info small {
   margin-top: 2px;
 
-  font-size: 9px;
+  font-size: 11px;
 
   color: #98a2b3;
 }
@@ -157,7 +160,7 @@
 }
 
 .dashboard-filter label {
-  font-size: 10px;
+  font-size: 12px;
 
   font-weight: 600;
 
@@ -166,9 +169,9 @@
 
 .dashboard-filter select,
 .dashboard-filter input {
-  height: 40px;
+  height: 42px;
 
-  padding: 0 12px;
+  padding: 0 13px;
 
   background-color: white;
 
@@ -177,7 +180,7 @@
 
   outline: none;
 
-  font-size: 11px;
+  font-size: 13px;
 
   color: #344054;
 }
@@ -209,13 +212,14 @@
 }
 
 .last-updated small {
-  font-size: 9px;
+  font-size: 11px;
 
   color: #98a2b3;
 }
 
 .last-updated strong {
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 600;
 
   color: #475467;
 }
@@ -276,15 +280,17 @@
 .card-heading h2 {
   margin: 0;
 
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 600;
 
   color: #344054;
 }
 
 .card-heading p {
-  margin: 3px 0 0;
+  margin: 5px 0 0;
 
-  font-size: 9px;
+  font-size: 12px;
+  line-height: 1.5;
 
   color: #98a2b3;
 }
@@ -419,7 +425,7 @@
   display: flex;
   flex-direction: column;
 
-  gap: 8px;
+  gap: 9px;
 }
 
 
@@ -427,17 +433,19 @@
   display: flex;
   align-items: center;
 
-  gap: 7px;
+  gap: 8px;
 
-  font-size: 9px;
+  font-size: 11px;
 
   color: #667085;
 }
 
 
 .pollution-legend i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
+
+  flex-shrink: 0;
 
   border-radius: 50%;
 }
@@ -509,7 +517,7 @@
 
   gap: 6px;
 
-  padding: 6px 9px;
+  padding: 6px 10px;
 
   background-color: #ecfdf3;
 
@@ -517,7 +525,8 @@
 
   color: #16a34a;
 
-  font-size: 9px;
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .live-indicator span {
@@ -539,7 +548,7 @@
 }
 
 .realtime-reading {
-  min-height: 100px;
+  min-height: 110px;
 
   display: flex;
   flex-direction: column;
@@ -573,13 +582,14 @@
 }
 
 .realtime-reading strong {
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 600;
 
   color: #344054;
 }
 
 .realtime-reading span {
-  font-size: 22px;
+  font-size: 23px;
 
   font-weight: 700;
 
@@ -587,7 +597,7 @@
 }
 
 .realtime-reading small {
-  font-size: 8px;
+  font-size: 11px;
 
   color: #98a2b3;
 }
@@ -598,7 +608,7 @@
 ========================================= */
 
 .graph-card {
-  padding: 14px;
+  padding: 18px;
 
   margin-bottom: 16px;
 }
@@ -616,15 +626,17 @@
 .graph-header h2 {
   margin: 0;
 
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 600;
 
   color: #344054;
 }
 
 .graph-header p {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
 
-  font-size: 9px;
+  font-size: 12px;
+  line-height: 1.5;
 
   color: #98a2b3;
 }
@@ -646,7 +658,7 @@
 }
 
 .metric-button {
-  padding: 6px 9px;
+  padding: 7px 11px;
 
   border: 1px solid transparent;
   border-radius: 6px;
@@ -655,7 +667,8 @@
 
   color: #667085;
 
-  font-size: 9px;
+  font-size: 11px;
+  font-weight: 500;
 
   cursor: pointer;
 }
@@ -686,9 +699,9 @@
 }
 
 .graph-container {
-  height: 220px;
+  height: 250px;
 
-  padding: 10px;
+  padding: 12px;
 
   background-color: #f8fafc;
 
@@ -710,9 +723,9 @@
 
 
 .graph-legend h3 {
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 
   color: #475467;
@@ -726,14 +739,14 @@
 
   grid-template-columns:
     8px
-    72px
+    78px
     1fr;
 
   align-items: center;
 
-  gap: 7px;
+  gap: 8px;
 
-  margin-bottom: 5px;
+  margin-bottom: 7px;
 }
 
 
@@ -750,7 +763,7 @@
 /* Threshold number */
 
 .graph-legend strong {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
 
   color: #344054;
@@ -760,7 +773,7 @@
 /* Status text */
 
 .graph-legend small {
-  font-size: 9px;
+  font-size: 11px;
 
   color: #667085;
 }
@@ -771,7 +784,7 @@
 .threshold-unavailable {
   margin: 0;
 
-  font-size: 9px;
+  font-size: 11px;
 
   line-height: 1.5;
 
@@ -784,7 +797,7 @@
 ========================================= */
 
 .readings-card {
-  padding: 16px;
+  padding: 18px;
 }
 
 .readings-header {
@@ -798,7 +811,8 @@
 .readings-header h2 {
   margin: 0;
 
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 600;
 
   color: #344054;
 }
@@ -806,13 +820,13 @@
 .readings-header p {
   margin: 3px 0 0;
 
-  font-size: 9px;
+  font-size: 12px;
 
   color: #98a2b3;
 }
 
 .readings-header > span {
-  font-size: 9px;
+  font-size: 11px;
 
   color: #98a2b3;
 }

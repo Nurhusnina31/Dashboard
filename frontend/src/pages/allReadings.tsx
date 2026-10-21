@@ -1,5 +1,5 @@
 import {useMemo, useState,} from "react"
-import {useNavigate, useSearchParams,} from "react-router-dom"
+import {useNavigate, useSearchParams, useLocation} from "react-router-dom"
 import {ArrowLeft, ChevronRight,} from "lucide-react"
 import {mockDashboardReadings,} from "../data/mockDashboard"
 import {devices,} from "../data/mockDevices"
@@ -9,6 +9,13 @@ import "./allReadings.css"
 
 
 function AllReadings() {
+
+  const location = useLocation()
+
+  const basePath =
+    location.pathname.startsWith("/admin")
+      ? "/admin"
+      : "/user"
 
   const navigate = useNavigate()
 
@@ -110,7 +117,7 @@ function AllReadings() {
             type="button"
             className="all-readings-back"
             onClick={() =>
-              navigate("/dashboard")
+              navigate(`${basePath}/dashboard`)
             }
           >
             <ArrowLeft size={17} />
@@ -382,7 +389,7 @@ function AllReadings() {
 
                   onClick={() =>
                     navigate(
-                      `/dashboard/readings/${reading.id}`
+                      `${basePath}/dashboard/readings/${reading.id}`
                     )
                   }
                 >

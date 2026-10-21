@@ -6,7 +6,7 @@
   width: 100%;
   min-height: 100vh;
 
-  padding: 24px 28px;
+  padding: 28px 32px;
 
   background-color: #f6f8fc;
 
@@ -19,7 +19,7 @@
 ========================================= */
 
 .reading-details-header {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 
@@ -27,24 +27,26 @@
   display: flex;
   align-items: center;
 
-  gap: 12px;
+  gap: 14px;
 }
 
 
 .reading-details-title h1 {
   margin: 0;
 
-  font-size: 25px;
+  font-size: 28px;
   font-weight: 700;
+  line-height: 1.2;
 
   color: #172033;
 }
 
 
 .reading-details-title p {
-  margin: 4px 0 0;
+  margin: 16px 0 0;
 
-  font-size: 11px;
+  font-size: 13px;
+  line-height: 1.5;
 
   color: #98a2b3;
 }
@@ -55,23 +57,28 @@
 ========================================= */
 
 .reading-back-button {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
+  flex-shrink: 0;
+
   background-color: #ffffff;
 
   border: 1px solid #dce2ea;
-  border-radius: 8px;
+  border-radius: 9px;
 
   color: #344054;
 
   cursor: pointer;
 
-  transition: 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 
@@ -79,6 +86,8 @@
   background-color: #f1f5f9;
 
   border-color: #c8d0dc;
+
+  transform: translateX(-2px);
 }
 
 
@@ -92,12 +101,12 @@
   display: grid;
 
   grid-template-columns:
-    minmax(220px, 0.65fr)
-    minmax(450px, 1.6fr);
+    minmax(260px, 0.65fr)
+    minmax(500px, 1.6fr);
 
-  gap: 14px;
+  gap: 16px;
 
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 
@@ -106,12 +115,12 @@
 ========================================= */
 
 .reading-info-card {
-  padding: 16px;
+  padding: 20px;
 
   background-color: #ffffff;
 
   border: 1px solid #edf0f5;
-  border-radius: 10px;
+  border-radius: 12px;
 
   box-shadow:
     0 2px 8px rgba(15, 23, 42, 0.04);
@@ -119,9 +128,9 @@
 
 
 .reading-info-card h2 {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
 
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
 
   color: #344054;
@@ -134,13 +143,13 @@
   display: grid;
 
   grid-template-columns:
-    90px 1fr;
+    110px 1fr;
 
   align-items: center;
 
-  gap: 10px;
+  gap: 12px;
 
-  min-height: 34px;
+  min-height: 42px;
 
   border-bottom: 1px solid #f1f3f6;
 }
@@ -152,15 +161,16 @@
 
 
 .reading-info-row span {
-  font-size: 9px;
+  font-size: 12px;
+  font-weight: 400;
 
   color: #667085;
 }
 
 
 .reading-info-row strong {
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
 
   color: #344054;
 }
@@ -173,11 +183,11 @@
 .reading-detail-status {
   width: fit-content;
 
-  padding: 5px 9px;
+  padding: 6px 10px;
 
-  border-radius: 15px;
+  border-radius: 20px;
 
-  font-size: 8px !important;
+  font-size: 11px !important;
   font-weight: 600 !important;
 }
 
@@ -232,12 +242,12 @@
 ========================================= */
 
 .reading-chart-card {
-  padding: 16px;
+  padding: 20px;
 
   background-color: #ffffff;
 
   border: 1px solid #edf0f5;
-  border-radius: 10px;
+  border-radius: 12px;
 
   box-shadow:
     0 2px 8px rgba(15, 23, 42, 0.04);
@@ -245,14 +255,14 @@
 
 
 .reading-chart-heading {
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 
 
 .reading-chart-heading h2 {
   margin: 0;
 
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
 
   color: #344054;
@@ -260,9 +270,10 @@
 
 
 .reading-chart-heading p {
-  margin: 3px 0 0;
+  margin: 5px 0 0;
 
-  font-size: 9px;
+  font-size: 12px;
+  line-height: 1.5;
 
   color: #98a2b3;
 }
@@ -272,13 +283,13 @@
 
 .reading-detail-chart {
   width: 100%;
-  height: 230px;
+  height: 270px;
 
-  padding: 10px;
+  padding: 12px;
 
   background-color: #f8fafc;
 
-  border-radius: 8px;
+  border-radius: 10px;
 
   box-sizing: border-box;
 }
@@ -289,14 +300,14 @@
 ========================================= */
 
 .reading-pollutants-card {
-  padding: 15px;
+  padding: 20px;
 
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 
   background-color: #ffffff;
 
   border: 1px solid #edf0f5;
-  border-radius: 10px;
+  border-radius: 12px;
 
   box-shadow:
     0 2px 8px rgba(15, 23, 42, 0.04);
@@ -304,14 +315,14 @@
 
 
 .reading-section-heading {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 
 .reading-section-heading h2 {
   margin: 0;
 
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
 
   color: #344054;
@@ -319,9 +330,10 @@
 
 
 .reading-section-heading p {
-  margin: 3px 0 0;
+  margin: 5px 0 0;
 
-  font-size: 9px;
+  font-size: 12px;
+  line-height: 1.5;
 
   color: #98a2b3;
 }
@@ -337,28 +349,28 @@
   grid-template-columns:
     repeat(8, minmax(80px, 1fr));
 
-  gap: 8px;
+  gap: 10px;
 }
 
 
 /* Individual pollutant card */
 
 .reading-pollutant {
-  min-height: 72px;
+  min-height: 92px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 
-  gap: 5px;
+  gap: 6px;
 
-  padding: 8px;
+  padding: 10px;
 
   background-color: #f8fafc;
 
   border: 1px solid #edf0f5;
-  border-radius: 8px;
+  border-radius: 9px;
 
   cursor: pointer;
 
@@ -375,11 +387,14 @@
   background-color: #f1f5f9;
 
   border-color: #cfd7e3;
+
+   box-shadow:
+    0 4px 10px rgba(15, 23, 42, 0.05);
 }
 
 
 .reading-pollutant strong {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 
   color: #344054;
@@ -387,15 +402,20 @@
 
 
 .reading-pollutant span {
-  font-size: 13px;
+  max-width: 100%;
+
+  font-size: 15px;
   font-weight: 700;
 
   color: #16a34a;
+
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 
 .reading-pollutant small {
-  font-size: 8px;
+  font-size: 11px;
 
   color: #98a2b3;
 }
@@ -429,7 +449,7 @@
   grid-template-columns:
     repeat(2, minmax(0, 1fr));
 
-  gap: 14px;
+  gap: 16px;
 }
 
 
@@ -438,12 +458,12 @@
 ========================================= */
 
 .reading-extra-card {
-  padding: 15px;
+  padding: 20px;
 
   background-color: #ffffff;
 
   border: 1px solid #edf0f5;
-  border-radius: 10px;
+  border-radius: 12px;
 
   box-shadow:
     0 2px 8px rgba(15, 23, 42, 0.04);
@@ -451,9 +471,9 @@
 
 
 .reading-extra-card h2 {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
 
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
 
   color: #344054;
@@ -470,38 +490,38 @@
   grid-template-columns:
     repeat(3, minmax(0, 1fr));
 
-  gap: 8px;
+  gap: 10px;
 }
 
 
 .reading-extra-grid > div {
-  min-height: 65px;
+  min-height: 78px;
 
   display: flex;
   flex-direction: column;
 
   justify-content: center;
 
-  gap: 5px;
+  gap: 6px;
 
-  padding: 10px;
+  padding: 12px;
 
   background-color: #f8fafc;
 
   border: 1px solid #f0f2f5;
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
 
 .reading-extra-grid small {
-  font-size: 9px;
+  font-size: 11px;
 
   color: #667085;
 }
 
 
 .reading-extra-grid strong {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 
   color: #344054;
@@ -534,6 +554,8 @@
 .reading-not-found h2 {
   margin: 0 0 8px;
 
+  font-size: 20px;
+
   color: #344054;
 }
 
@@ -541,16 +563,16 @@
 .reading-not-found p {
   margin-bottom: 18px;
 
-  font-size: 11px;
+  font-size: 13px;
 
   color: #98a2b3;
 }
 
 
 .reading-not-found button {
-  height: 38px;
+  height: 40px;
 
-  padding: 0 16px;
+  padding: 0 18px;
 
   background-color: #183b70;
 
@@ -559,7 +581,8 @@
 
   color: #ffffff;
 
-  font-size: 10px;
+  font-size: 13px;
+  font-weight: 500;
 
   cursor: pointer;
 }
@@ -591,7 +614,7 @@
 
 
   .reading-detail-chart {
-    height: 210px;
+    height: 240px;
   }
 }
 
@@ -604,7 +627,11 @@
 
 
   .reading-details-title h1 {
-    font-size: 21px;
+    font-size: 23px;
+  }
+
+  .reading-details-title p {
+    font-size: 12px;
   }
 
 
@@ -621,11 +648,11 @@
 
   .reading-info-row {
     grid-template-columns:
-      80px 1fr;
+      95px 1fr;
   }
 
 
   .reading-detail-chart {
-    height: 190px;
+    height: 210px;
   }
 }

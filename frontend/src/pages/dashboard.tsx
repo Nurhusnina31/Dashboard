@@ -1,5 +1,5 @@
 import {useMemo, useState,} from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import "./dashboard.css"
 import {Bell, ChevronDown, Wind, Activity,} from "lucide-react"
 import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,} from "recharts"
@@ -9,6 +9,13 @@ import {devices,} from "../data/mockDevices"
 
 
 function Dashboard() {
+
+  const location = useLocation()
+
+  const basePath =
+    location.pathname.startsWith("/admin")
+      ? "/admin"
+      : "/user"
 
   const navigate = useNavigate()
 
@@ -859,7 +866,7 @@ function Dashboard() {
             className="view-all-readings-button"
             onClick={() =>
               navigate(
-                `/dashboard/readings?device=${selectedDevice}&date=${endDate}`
+                `${basePath}/dashboard/readings?device=${selectedDevice}&date=${endDate}`
               )
             }
           >
@@ -995,7 +1002,7 @@ function Dashboard() {
 
                     onClick={() =>
                       navigate(
-                        `/dashboard/readings/${reading.id}`
+                        `${basePath}/dashboard/readings/${reading.id}`
                       )
                     }
                   >
