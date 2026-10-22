@@ -159,6 +159,28 @@
   gap: 5px;
 }
 
+.dashboard-location-display {
+  min-width: 140px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 0 13px;
+
+  background-color: #f8fafc;
+
+  border: 1px solid #d9dee8;
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  color: #344054;
+
+  box-sizing: border-box;
+}
+
 .dashboard-filter label {
   font-size: 12px;
 

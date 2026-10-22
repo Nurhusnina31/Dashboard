@@ -38,6 +38,12 @@ function Dashboard() {
   const selectedThresholds =
   mockThresholds[selectedMetric] ?? []
 
+  const selectedDeviceData =
+  devices.find(
+    (device) =>
+      device.id === selectedDevice
+  )
+
  
   /*
     =====================================
@@ -286,6 +292,17 @@ function Dashboard() {
 
           </select>
 
+        </div>
+        
+        {/* LOCATION */}
+        <div className="dashboard-filter">
+          <label>
+            Location
+          </label>
+
+          <div className="dashboard-location-display">
+            {selectedDeviceData?.location ?? "-"}
+          </div>
         </div>
 
 

@@ -1,25 +1,64 @@
-import { Outlet } from "react-router-dom"
+import {
+  Outlet,
+} from "react-router-dom"
+
 import Sidebar from "../components/Sidebar"
-import "./MainLayout.css"
+import TopBar from "../components/topBar"
+
 
 type MainLayoutProps = {
   role: "admin" | "user"
 }
 
+
 function MainLayout({
-   role }: MainLayoutProps) {
-    
+  role,
+}: MainLayoutProps) {
+
   return (
-    <div className="main-layout">
+
+    <div
+      className="
+        flex
+        min-h-screen
+
+        bg-[#f6f8fc]
+      "
+    >
+
       <Sidebar role={role} />
 
-      <hr />
 
-      <main className="page-content">
-        <Outlet />
-      </main>
+      <div
+        className="
+          flex-1
+          min-w-0
+
+          flex
+          flex-col
+        "
+      >
+
+        <TopBar role={role} />
+
+
+        <main
+          className="
+            flex-1
+            min-w-0
+          "
+        >
+
+          <Outlet />
+
+        </main>
+
+      </div>
+
     </div>
+
   )
 }
+
 
 export default MainLayout
