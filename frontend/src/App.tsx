@@ -8,7 +8,7 @@ import ReadingDetails from "./pages/readingDetails"
 import AllReadings from "./pages/allReadings"
 
 import UserManagement from "./pages/admin/userManagement"
-import EditUser from "./pages/admin/editUser"
+
 import ActivityLogs from "./pages/admin/activityLogs"
 
 
@@ -99,10 +99,7 @@ function App() {
             element={<UserManagement />}
           />
 
-          <Route
-            path="users/:userId/edit"
-            element={<EditUser />}
-          />
+          
 
           <Route
             path="activity-logs"

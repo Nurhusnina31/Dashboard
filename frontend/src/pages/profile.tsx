@@ -4,7 +4,7 @@ import { mockProfile, parameters,} from "../data/mockProfile"
 import EditProfileModal from "../components/profile/editProfile"
 import type {ProfileData,} from "../types/profile"
 
-import {UserRound, Bell, Mail, Phone, MapPin, Building2, Globe2, Clock, Languages, Palette, LockKeyhole, Pencil,} from "lucide-react"
+import {UserRound, Mail, Phone, MapPin, Building2, Globe2, Clock, Languages, Palette, LockKeyhole, Pencil,} from "lucide-react"
 
 
 function Profile() {
@@ -38,44 +38,6 @@ const handleSaveProfile = (
   return (
     <div className="profile-page">
 
-      {/* ==============================
-          TOP HEADER
-      =============================== */}
-
-      <header className="profile-page-header">
-
-        <div>
-          <h1>User</h1>
-
-        </div>
-
-
-        <div className="profile-header-user">
-
-          <button
-            type="button"
-            className="profile-notification"
-          >
-            <Bell size={20} />
-
-            <span className="profile-notification-dot">
-            </span>
-          </button>
-
-
-          <div className="profile-header-avatar">
-            U
-          </div>
-
-
-          <div className="profile-header-name">
-            <strong>User</strong>
-            <small>Monitoring User</small>
-          </div>
-
-        </div>
-
-      </header>
 
 
 

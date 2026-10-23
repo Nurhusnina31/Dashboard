@@ -30,73 +30,41 @@ const clearSelectedDevice = () => {
     <div className="overview-page">
 
       {/* =========================
-          TOP BAR
-      ========================== */}
-      <div className="overview-topbar">
+              OVERVIEW CONTROLS
+          ========================== */}
 
-        {/* Search */}
-        <div className="overview-search">
-          <Search size={18} />
+          <div className="overview-topbar">
 
-          <input
-            type="text"
-            placeholder="Search devices, sites or alerts..."
-          />
-        </div>
+            {/* Search */}
 
+            <div className="overview-search">
 
-        {/* Right side */}
-        <div className="topbar-right">
+              <Search size={18} />
 
-          {/* Device filter */}
-          <select className="device-filter">
-            <option>All Devices</option>
-            <option>Device 1</option>
-            <option>Device 2</option>
-            <option>Device 3</option>
-          </select>
+              <input
+                type="text"
+                placeholder="Search devices, sites or alerts..."
+              />
 
-
-          {/* Notification */}
-          <button
-            type="button"
-            className="notification-button"
-          >
-            <Bell size={20} />
-
-            <span className="notification-dot"></span>
-          </button>
-
-
-          {/* User */}
-          <div className="user-profile">
-
-            <div className="user-avatar">
-              U
             </div>
 
-            <div className="user-info">
-              <span>User</span>
-              <small>Monitoring User</small>
+
+            {/* Device Filter */}
+
+            <div className="topbar-right">
+
+              <select className="device-filter">
+
+                <option>All Devices</option>
+                <option>Device 1</option>
+                <option>Device 2</option>
+                <option>Device 3</option>
+
+              </select>
+
             </div>
 
           </div>
-
-        </div>
-
-      </div>
-
-
-      {/* =========================
-          PAGE TITLE
-      ========================== */}
-      <div className="overview-heading">
-
-        <h1>Overview</h1>
-
-        
-
-      </div>
 
 
       {/* =========================

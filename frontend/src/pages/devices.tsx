@@ -3,7 +3,7 @@ import "./devices.css"
 import { devices } from "../data/mockDevices"
 import { useNavigate, useLocation } from "react-router-dom"
 
-import {Search, Bell, Cpu, ChevronRight, MapPin, BatteryMedium, Wifi, WifiOff, Map,} from "lucide-react"
+import {Search,  Cpu, ChevronRight, MapPin, BatteryMedium, Wifi, WifiOff, Map,} from "lucide-react"
 
 
 
@@ -72,51 +72,6 @@ function Devices() {
     <div className="devices-page">
 
 
-      {/* =========================
-          HEADER
-      ========================== */}
-
-      <header className="devices-header">
-
-        <div>
-          <h1>Devices</h1>
-
-        </div>
-
-
-        <div className="devices-user-area">
-
-          <button
-            type="button"
-            className="devices-notification"
-          >
-
-            <Bell size={20} />
-
-            <span className="devices-notification-dot">
-            </span>
-
-          </button>
-
-
-          <div className="devices-avatar">
-            U
-          </div>
-
-
-          <div className="devices-user-info">
-
-            <span>User</span>
-
-            <small>
-              Monitoring User
-            </small>
-
-          </div>
-
-        </div>
-
-      </header>
 
 
 

@@ -1,33 +1,37 @@
-import {
-  useMemo,
-  useState,
-} from "react"
+import {useMemo,useState,} from "react"
+import {Bell, Plus, Search, Pencil, UserRound, Activity,} from "lucide-react"
+import {useNavigate,} from "react-router-dom"
 
-import {
-  Bell,
-  Plus,
-  Search,
-  Pencil,
-  UserRound,
-  Activity,
-} from "lucide-react"
-
-import {
-  useNavigate,
-} from "react-router-dom"
-
-import {
-  mockUsers,
-} from "../../data/mockUser"
-
-import type {
-  SystemUser,
-} from "../../data/mockUser"
+import {mockUsers,} from "../../data/mockUser"
+import type {SystemUser,} from "../../data/mockUser"
 
 import "./userManagement.css"
+import "../../components/admin/editUser.tsx"
+import EditUserModal from "../../components/admin/editUser.tsx"
 
 
 function UserManagement() {
+
+  const handleSaveUser = (
+    updatedUser: SystemUser
+  ) => {
+
+    setUsers(
+      (currentUsers) =>
+        currentUsers.map(
+          (user) =>
+            user.id ===
+            updatedUser.id
+              ? updatedUser
+              : user
+        )
+    )
+
+  setEditingUser(null)
+}
+
+  const [editingUser, setEditingUser] =
+  useState<SystemUser | null>(null)
 
   const navigate = useNavigate()
 
@@ -37,7 +41,7 @@ function UserManagement() {
     TEMPORARY MOCK USERS
 
     Later:
-    This data will come from backend API.
+    This data will come from backend API later.
     =====================================
   */
 
@@ -680,8 +684,8 @@ function UserManagement() {
                   className="admin-edit-user-button"
 
                   onClick={() =>
-                    navigate(
-                      `/admin/users/${selectedUser.id}/edit`
+                    setEditingUser(
+                      selectedUser
                     )
                   }
                 >
@@ -739,8 +743,19 @@ function UserManagement() {
 
       </div>
 
-    </div>
-  )
+      {/*edit user popup modal*/}
+      <EditUserModal
+          user={editingUser}
+
+          onClose={() =>
+            setEditingUser(null)
+          }
+
+          onSave={handleSaveUser}
+        />
+
+            </div>
+          )
 }
 
 

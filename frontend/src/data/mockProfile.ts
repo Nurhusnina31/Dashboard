@@ -1,5 +1,5 @@
-import { useState } from "react"
-import type { ProfileData } from "../types/profile"
+//import { useState } from "react"
+//import type { ProfileData } from "../types/profile"
 
 /*export const mockUserProfile = {
   id: 2,

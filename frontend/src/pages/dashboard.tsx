@@ -1,7 +1,7 @@
 import {useMemo, useState,} from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import "./dashboard.css"
-import {Bell, ChevronDown, Wind, Activity,} from "lucide-react"
+import {ChevronDown, Wind, Activity,} from "lucide-react"
 import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,} from "recharts"
 import {mockDashboardReadings, metricInformation, mockThresholds, pollutionRoseData,} from "../data/mockDashboard"
 import type {MetricKey, DashboardReading,} from "../data/mockDashboard"
@@ -196,61 +196,6 @@ function Dashboard() {
 
   return (
     <div className="dashboard-page">
-
-
-      {/* ===================================
-          HEADER
-      ==================================== */}
-
-      <header className="dashboard-header">
-
-        <div>
-
-          <h1>
-            Dashboard
-          </h1>
-
-          <p>
-            Monitor air quality readings
-            and historical data.
-          </p>
-
-        </div>
-
-
-        <div className="dashboard-user-area">
-
-          <button
-            type="button"
-            className="dashboard-notification"
-          >
-            <Bell size={20} />
-
-            <span className="notification-dot">
-            </span>
-          </button>
-
-
-          <div className="dashboard-avatar">
-            U
-          </div>
-
-
-          <div className="dashboard-user-info">
-
-            <strong>
-              User
-            </strong>
-
-            <small>
-              Monitoring User
-            </small>
-
-          </div>
-
-        </div>
-
-      </header>
 
 
 

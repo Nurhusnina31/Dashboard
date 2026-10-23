@@ -112,131 +112,13 @@
 }
 
 
-/* =====================================
-   NOTIFICATION
-===================================== */
 
-.notification-button {
-  position: relative;
-
-  width: 42px;
-  height: 42px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background-color: #ffffff;
-
-  border: 1px solid #e4e8ef;
-  border-radius: 9px;
-
-  color: #344054;
-
-  cursor: pointer;
-}
 
 .notification-button:hover {
   background-color: #f8fafc;
 }
 
-.notification-dot {
-  position: absolute;
 
-  top: 7px;
-  right: 8px;
-
-  width: 7px;
-  height: 7px;
-
-  border-radius: 50%;
-
-  background-color: #ef4444;
-
-  border: 1px solid white;
-}
-
-
-/* =====================================
-   USER PROFILE
-===================================== */
-
-.user-profile {
-  display: flex;
-  align-items: center;
-
-  gap: 9px;
-
-  margin-left: 3px;
-}
-
-.user-avatar {
-  width: 40px;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
-  background-color: #e8eef9;
-
-  color: #1d3d75;
-
-  font-weight: 700;
-}
-
-.user-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.user-info span {
-  font-size: 13px;
-
-  font-weight: 600;
-
-  color: #344054;
-}
-
-.user-info small {
-  margin-top: 2px;
-
-  font-size: 10px;
-
-  color: #98a2b3;
-}
-
-
-/* =====================================
-   HEADING
-===================================== */
-
-.overview-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  margin-bottom: 24px;
-}
-
-.overview-heading h1 {
-  margin: 0;
-
-  font-size: 27px;
-  font-weight: 700;
-
-  color: #172033;
-}
-
-.overview-heading p {
-  margin: 5px 0 0;
-
-  font-size: 13px;
-
-  color: #98a2b3;
-}
 
 
 /* =====================================
