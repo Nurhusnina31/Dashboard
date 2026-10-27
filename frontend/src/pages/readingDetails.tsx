@@ -180,39 +180,22 @@ function ReadingDetails() {
     <div className="reading-details-page">
 
 
-      {/* ===================================
-          HEADER
-      ==================================== */}
+      {/* BACK BUTTON */}
 
-      <div className="reading-details-header">
+      <div className="reading-details-back-row">
 
-        <div className="reading-details-title">
+        <button
+          type="button"
+          className="reading-back-button"
 
-          <button
-            type="button"
-            className="reading-back-button"
-            onClick={() =>
-              navigate(-1)
-            }
-          >
-            <ArrowLeft size={17} />
-          </button>
+          onClick={() =>
+            navigate(-1)
+          }
+        >
+          <ArrowLeft size={16} />
 
-
-          <div>
-
-            <h1>
-              Reading Details
-            </h1>
-
-            <p>
-              Detailed air quality and
-              environmental reading information.
-            </p>
-
-          </div>
-
-        </div>
+          Back to all readings
+        </button>
 
       </div>
 
@@ -481,8 +464,9 @@ function ReadingDetails() {
 
                   <span>
                     {
-                      reading
-                        .values[metric]
+                      Number(
+                        reading.values[metric]
+                      ).toFixed(2)
                     }
                   </span>
 

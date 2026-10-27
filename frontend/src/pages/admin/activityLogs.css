@@ -14,36 +14,6 @@
 }
 
 
-/* =========================================
-   HEADER
-========================================= */
-
-.activity-logs-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  margin-bottom: 18px;
-}
-
-
-.activity-logs-header h1 {
-  margin: 0;
-
-  font-size: 25px;
-  font-weight: 700;
-
-  color: #172033;
-}
-
-
-.activity-logs-header p {
-  margin: 4px 0 0;
-
-  font-size: 11px;
-
-  color: #98a2b3;
-}
 
 
 /* =========================================
@@ -352,6 +322,30 @@
   white-space: nowrap;
 }
 
+.activity-user-context {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  margin-bottom: 12px;
+
+  padding: 10px 14px;
+
+  background-color: #eff6ff;
+
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+
+  font-size: 12px;
+
+  color: #475467;
+}
+
+
+.activity-user-context strong {
+  color: #1d4ed8;
+}
 
 /* =========================================
    ACTION

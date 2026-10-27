@@ -1,10 +1,12 @@
 import {useMemo, useState,} from "react"
 import {useNavigate, useSearchParams, useLocation} from "react-router-dom"
-import {ArrowLeft, ChevronRight,} from "lucide-react"
+import {ArrowLeft, ChevronRight, Download,} from "lucide-react"
 import {mockDashboardReadings,} from "../data/mockDashboard"
 import {devices,} from "../data/mockDevices"
 
 import "./allReadings.css"
+
+import {downloadCsv,} from "../utils/downloadCsv"
 
 
 
@@ -82,6 +84,71 @@ function AllReadings() {
       selectedDevice,
       selectedDate,
     ])
+
+    /*
+      =====================================
+      EXPORT READINGS TO CSV
+      =====================================
+    */
+
+    const handleExportReadings = () => {
+
+      if (
+        dailyReadings.length === 0
+      ) {
+        return
+      }
+
+
+      const headers = [
+        "Date",
+        "Time",
+        "Device ID",
+        "Location",
+        "Status",
+        "AQI",
+        "CO",
+        "NO2",
+        "SO2",
+        "PM2.5",
+        "PM10",
+        "CO2",
+        "NH3",
+        "H2S",
+      ]
+
+
+      const rows =
+        dailyReadings.map(
+          (reading) => [
+
+            reading.date,
+            reading.time,
+
+            reading.deviceId,
+            reading.site,
+
+            reading.status,
+
+            reading.values.aqi,
+            reading.values.co,
+            reading.values.no2,
+            reading.values.so2,
+            reading.values.pm25,
+            reading.values.pm10,
+            reading.values.co2,
+            reading.values.nh3,
+            reading.values.h2s,
+          ]
+        )
+
+
+      downloadCsv(
+        `air-quality-${selectedDevice}-${selectedDate}`,
+        headers,
+        rows
+      )
+    }
 
 
   /*
@@ -222,6 +289,27 @@ function AllReadings() {
           </strong>
 
         </div>
+
+        {/* EXPORT CSV */}
+
+        <button
+          type="button"
+          className="all-readings-export-button"
+
+          onClick={
+            handleExportReadings
+          }
+
+          disabled={
+            dailyReadings.length === 0
+          }
+        >
+
+          <Download size={16} />
+
+          Download
+
+        </button>
 
       </section>
 

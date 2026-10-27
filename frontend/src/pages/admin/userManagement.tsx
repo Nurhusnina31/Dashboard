@@ -1,12 +1,11 @@
 import {useMemo,useState,} from "react"
-import {Bell, Plus, Search, Pencil, UserRound, Activity,} from "lucide-react"
+import {Plus, Search, Pencil, UserRound, Activity,} from "lucide-react"
 import {useNavigate,} from "react-router-dom"
 
 import {mockUsers,} from "../../data/mockUser"
 import type {SystemUser,} from "../../data/mockUser"
 
 import "./userManagement.css"
-import "../../components/admin/editUser.tsx"
 import EditUserModal from "../../components/admin/editUser.tsx"
 
 
@@ -202,40 +201,6 @@ function UserManagement() {
     <div className="admin-users-page">
 
 
-      {/* ===================================
-          PAGE HEADER
-      ==================================== */}
-
-      <header className="admin-users-header">
-
-
-        <h1>
-          Welcome Admin
-        </h1>
-
-
-        <div className="admin-header-user">
-
-          <button
-            type="button"
-            className="admin-notification-button"
-          >
-            <Bell size={19} />
-          </button>
-
-
-          <div className="admin-avatar">
-            A
-          </div>
-
-
-          <span>
-            Admin
-          </span>
-
-        </div>
-
-      </header>
 
 
 

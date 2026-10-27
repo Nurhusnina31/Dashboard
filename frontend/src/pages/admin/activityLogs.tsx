@@ -216,36 +216,26 @@ function ActivityLogs() {
     <div className="activity-logs-page">
 
 
-      {/* =================================
-          HEADER
-      ================================== */}
-
-      <div className="activity-logs-header">
-
-        <div>
-
-          <h1>
-            Activity Logs
-          </h1>
-
-
-          <p>
-            {
-              selectedUserName
-                ? `Activity history for ${selectedUserName}`
-                : "Monitor user activities and system events."
-            }
-          </p>
-
-        </div>
-
-      </div>
 
 
 
       {/* =================================
           FILTER SECTION
       ================================== */}
+
+      {selectedUserName && (
+
+        <div className="activity-user-context">
+
+          Viewing activity history for
+
+          <strong>
+            {selectedUserName}
+          </strong>
+
+        </div>
+
+      )}
 
       <section className="activity-filter-card">
 
