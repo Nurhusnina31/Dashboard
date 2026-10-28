@@ -172,42 +172,24 @@ function AllReadings() {
     <div className="all-readings-page">
 
 
-      {/* ===================================
-          HEADER
-      ==================================== */}
+    {/* BACK TO DASHBOARD */}
 
-      <div className="all-readings-header">
+    <div className="all-readings-back-row">
 
-        <div className="all-readings-title">
+      <button
+        type="button"
+        className="all-readings-back"
 
-          <button
-            type="button"
-            className="all-readings-back"
-            onClick={() =>
-              navigate(`${basePath}/dashboard`)
-            }
-          >
-            <ArrowLeft size={17} />
-          </button>
+        onClick={() =>
+          navigate(`${basePath}/dashboard`)
+        }
+      >
+        <ArrowLeft size={16} />
 
+        Back to Dashboard
+      </button>
 
-          <div>
-
-            <h1>
-              All Readings
-            </h1>
-
-            <p>
-              View recorded readings for
-              a selected device and date.
-            </p>
-
-          </div>
-
-        </div>
-
-      </div>
-
+    </div>
 
 
       {/* ===================================
