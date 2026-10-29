@@ -14,7 +14,7 @@ function Login() {
     e.preventDefault()
 
     // Temporary frontend login
-    navigate("user/overview")
+    navigate("user/dashboard")
   }
 
   return (

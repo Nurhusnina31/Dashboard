@@ -1,7 +1,7 @@
 import {useMemo, useState,} from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import "./dashboard.css"
-import {ChevronDown, Wind, Activity,} from "lucide-react"
+import {Wind, Activity,} from "lucide-react"
 import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,} from "recharts"
 import {mockDashboardReadings, metricInformation, mockThresholds, pollutionRoseData,} from "../data/mockDashboard"
 import type {MetricKey, DashboardReading,} from "../data/mockDashboard"
@@ -192,6 +192,19 @@ function Dashboard() {
       .replaceAll(" ", "-")
   }
 
+  /*
+    =====================================
+    FORMAT READING -0.00
+    =====================================
+  */
+
+  const formatValue = (
+    value: number
+  ) => {
+
+    return Number(value).toFixed(2)
+  }
+
 
 
   return (
@@ -327,274 +340,289 @@ function Dashboard() {
 
       </section>
 
+      {/* =================================
+          REAL TIME
+      ================================== */}
+    <section className="dashboard-top-readings">
 
+      <div className="dashboard-top-readings-grid">
 
-      {/* ===================================
-          TOP DASHBOARD
-      ==================================== */}
+      <div className="dashboard-card realtime-card">
 
-      <section className="dashboard-top-grid">
+        <div className="card-heading">
 
+          <div>
 
-        {/* LEFT */}
+            <h2>
+              Real-Time
+            </h2>
 
-        <div className="dashboard-rose-column">
-
-
-          {/* WIND ROSE */}
-
-          <div className="dashboard-card rose-card">
-
-            <div className="card-heading">
-
-              <div>
-
-                <h2>
-                  Wind Rose
-                </h2>
-
-                <p>
-                  Wind direction distribution
-                </p>
-
-              </div>
-
-              <Wind size={19} />
-
-            </div>
-
-
-            {/* Temporary visual */}
-
-            <div className="wind-rose-placeholder">
-
-              <span className="north">
-                N
-              </span>
-
-              <span className="east">
-                E
-              </span>
-
-              <span className="south">
-                S
-              </span>
-
-              <span className="west">
-                W
-              </span>
-
-              <div className="rose-circle rose-one">
-              </div>
-
-              <div className="rose-circle rose-two">
-              </div>
-
-              <div className="rose-line">
-              </div>
-
-            </div>
+            <p>
+              Current readings from live data
+            </p>
 
           </div>
 
 
+          <span className="live-indicator">
 
-          {/* POLLUTION ROSE */}
+            <span>
+            </span>
 
-          <div className="dashboard-card rose-card">
+            Live
 
-            <div className="card-heading">
+          </span>
 
-              <div>
-
-                <h2>
-                  Pollution Rose
-                </h2>
-
-                <p>
-                  Air pollution distribution
-                </p>
-
-              </div>
-
-              <Activity size={19} />
-
-            </div>
+        </div>
 
 
-            <div className="pollution-content">
+        {latestReading ? (
 
-              <div className="pollution-rose-chart">
+          <div className="realtime-grid">
 
-                <ResponsiveContainer
-                  width="100%"
-                  height="100%"
-                >
+            {realtimeMetrics.map(
+              (metric) => {
 
-                  <RadarChart
-                    data={pollutionRoseData}
-                    outerRadius="70%"
+                const info =
+                  metricInformation[
+                    metric
+                  ]
+
+                return (
+
+                  <button
+                    type="button"
+
+                    key={metric}
+
+                    className={
+                      selectedMetric === metric
+                        ? "realtime-reading selected-reading"
+                        : "realtime-reading"
+                    }
+
+                    onClick={() =>
+                      setSelectedMetric(metric)
+                    }
                   >
 
-                    <PolarGrid />
+                    <strong>
+                      {info.label}
+                    </strong>
 
-                    <PolarAngleAxis
-                      dataKey="direction"
-                      tick={{
-                        fontSize: 9,
-                      }}
-                    />
+                    <span>
+                      {
+                        formatValue(
+                          latestReading.values[
+                            metric
+                          ]
+                        )
+                      }
+                    </span>
 
-                    <PolarRadiusAxis
-                      angle={90}
-                      tick={false}
-                      axisLine={false}
-                    />
+                    <small>
+                      {info.unit}
+                    </small>
 
-                    <Radar
-                      name="Pollution"
-                      dataKey="value"
-                      stroke="#2563eb"
-                      fill="#2563eb"
-                      fillOpacity={0.45}
-                    />
+                  </button>
 
-                  </RadarChart>
-
-                </ResponsiveContainer>
-
-              </div>
-
-
-              <div className="pollution-legend">
-
-                <span>
-                  <i className="legend-dangerous"></i>
-                  Dangerous
-                </span>
-
-                <span>
-                  <i className="legend-very-unhealthy"></i>
-                  Very Unhealthy
-                </span>
-
-                <span>
-                  <i className="legend-unhealthy"></i>
-                  Unhealthy
-                </span>
-
-                <span>
-                  <i className="legend-moderate"></i>
-                  Moderate
-                </span>
-
-                <span>
-                  <i className="legend-good"></i>
-                  Good
-                </span>
-
-              </div>
-
-            </div>
+                )
+              }
+            )}
 
           </div>
+
+        ) : (
+
+          <div className="dashboard-empty">
+
+            No readings available for
+            this device and date range.
+
+          </div>
+
+        )}
+
+      </div>
+
+      {/* ===================================
+          READINGS LIST
+      ==================================== */}
+
+      <section className="dashboard-card readings-card">
+
+
+        <div className="readings-header">
+
+          <div>
+
+            <h2>
+              Recent Readings
+            </h2>
+
+            <p>
+              Latest recorded sensor readings
+            </p>
+
+          </div>
+
+
+          <button
+            type="button"
+            className="view-all-readings-button"
+            onClick={() =>
+              navigate(
+                `${basePath}/dashboard/readings?device=${selectedDevice}&date=${endDate}`
+              )
+            }
+          >
+            View all readings →
+            
+          </button>
 
         </div>
 
 
 
-        {/* =================================
-            REAL TIME
-        ================================== */}
-
-        <div className="dashboard-card realtime-card">
-
-          <div className="card-heading">
-
-            <div>
-
-              <h2>
-                Real-Time
-              </h2>
-
-              <p>
-                Current readings from live data
-              </p>
-
-            </div>
+        <div className="readings-list">
 
 
-            <span className="live-indicator">
+          {dashboardReadings.map((reading) => (
 
-              <span>
-              </span>
-
-              Live
-
-            </span>
-
-          </div>
+              <div
+                key={reading.id}
+                className="reading-wrapper"
+              >
 
 
-          {latestReading ? (
+                <div className="reading-row">
 
-            <div className="realtime-grid">
 
-              {realtimeMetrics.map(
-                (metric) => {
+                  {/* TIME */}
 
-                  const info =
-                    metricInformation[
-                      metric
-                    ]
+                  <div className="reading-time">
 
-                  return (
+                    <strong>
+                      {reading.time}
+                    </strong>
 
-                    <button
-                      type="button"
+                    <small>
+                      {reading.date}
+                    </small>
 
-                      key={metric}
+                  </div>
 
-                      className={
-                        selectedMetric === metric
-                          ? "realtime-reading selected-reading"
-                          : "realtime-reading"
-                      }
 
-                      onClick={() =>
-                        setSelectedMetric(metric)
-                      }
-                    >
 
-                      <strong>
-                        {info.label}
-                      </strong>
+                  {/* SITE */}
 
-                      <span>
-                        {
-                          latestReading
-                            .values[metric]
-                        }
-                      </span>
+                  <div className="reading-site">
 
-                      <small>
-                        {info.unit}
-                      </small>
+                    <strong>
+                      {reading.site}
+                    </strong>
 
-                    </button>
+                    <small>
+                      {reading.deviceId}
+                    </small>
 
-                  )
-                }
-              )}
+                  </div>
 
-            </div>
 
-          ) : (
+
+                  {/* STATUS */}
+
+                  <span
+                    className={`
+                      reading-status
+                      ${getStatusClass(
+                        reading.status
+                      )}
+                    `}
+                  >
+                    {reading.status}
+                  </span>
+
+
+
+                  {/* VALUES */}
+
+                  <div className="reading-value">
+
+                    <small>
+                      CO
+                    </small>
+
+                    <strong>
+                      {formatValue(
+                        reading.values.co
+                      )}
+                    </strong>
+
+                  </div>
+
+
+                  <div className="reading-value">
+
+                    <small>
+                      NO2
+                    </small>
+
+                    <strong>
+                      {formatValue(
+                        reading.values.no2
+                      )}
+                    </strong>
+
+                  </div>
+
+
+                  <div className="reading-value">
+
+                    <small>
+                      PM2.5
+                    </small>
+
+                    <strong>
+                      {formatValue(
+                        reading.values.pm25
+                      )}
+                    </strong>
+
+                  </div>
+
+
+                  <div className="reading-value">
+
+                    <small>
+                      PM10
+                    </small>
+
+                    <strong>
+                      {formatValue(
+                        reading.values.pm10
+                      )}
+                    </strong>
+
+                  </div>
+
+
+
+                
+
+                </div>
+
+
+              </div>
+
+            ))}
+
+
+          {filteredReadings.length === 0 && (
 
             <div className="dashboard-empty">
 
-              No readings available for
-              this device and date range.
+              No readings found.
 
             </div>
 
@@ -603,6 +631,10 @@ function Dashboard() {
         </div>
 
       </section>
+
+            </div>
+
+    </section>
 
 
 
@@ -802,196 +834,176 @@ function Dashboard() {
 
 
       {/* ===================================
-          READINGS LIST
+          SUPPORTING VISUALIZATIONS
       ==================================== */}
 
-      <section className="dashboard-card readings-card">
+      <section className="dashboard-rose-grid">
 
 
-        <div className="readings-header">
+        {/* =================================
+            WIND ROSE
+        ================================== */}
 
-          <div>
+        <div className="dashboard-card rose-card">
 
-            <h2>
-              Recent Readings
-            </h2>
+          <div className="card-heading">
 
-            <p>
-              Latest recorded sensor readings
-            </p>
+            <div>
+
+              <h2>
+                Wind Rose
+              </h2>
+
+              <p>
+                Wind direction distribution
+              </p>
+
+            </div>
+
+            <Wind size={19} />
 
           </div>
 
 
-          <button
-            type="button"
-            className="view-all-readings-button"
-            onClick={() =>
-              navigate(
-                `${basePath}/dashboard/readings?device=${selectedDevice}&date=${endDate}`
-              )
-            }
-          >
-            View all readings
-            <span>→</span>
-          </button>
+          {/* Temporary visual */}
+
+          <div className="wind-rose-placeholder">
+
+            <span className="north">
+              N
+            </span>
+
+            <span className="east">
+              E
+            </span>
+
+            <span className="south">
+              S
+            </span>
+
+            <span className="west">
+              W
+            </span>
+
+            <div className="rose-circle rose-one">
+            </div>
+
+            <div className="rose-circle rose-two">
+            </div>
+
+            <div className="rose-line">
+            </div>
+
+          </div>
 
         </div>
 
 
 
-        <div className="readings-list">
+        {/* =================================
+            POLLUTION ROSE
+        ================================== */}
 
+        <div className="dashboard-card rose-card">
 
-          {dashboardReadings.map((reading) => (
+          <div className="card-heading">
 
-              <div
-                key={reading.id}
-                className="reading-wrapper"
-              >
+            <div>
 
+              <h2>
+                Pollution Rose
+              </h2>
 
-                <div className="reading-row">
-
-
-                  {/* TIME */}
-
-                  <div className="reading-time">
-
-                    <strong>
-                      {reading.time}
-                    </strong>
-
-                    <small>
-                      {reading.date}
-                    </small>
-
-                  </div>
-
-
-
-                  {/* SITE */}
-
-                  <div className="reading-site">
-
-                    <strong>
-                      {reading.site}
-                    </strong>
-
-                    <small>
-                      {reading.deviceId}
-                    </small>
-
-                  </div>
-
-
-
-                  {/* STATUS */}
-
-                  <span
-                    className={`
-                      reading-status
-                      ${getStatusClass(
-                        reading.status
-                      )}
-                    `}
-                  >
-                    {reading.status}
-                  </span>
-
-
-
-                  {/* VALUES */}
-
-                  <div className="reading-value">
-
-                    <small>
-                      CO
-                    </small>
-
-                    <strong>
-                      {reading.values.co}
-                    </strong>
-
-                  </div>
-
-
-                  <div className="reading-value">
-
-                    <small>
-                      NO2
-                    </small>
-
-                    <strong>
-                      {reading.values.no2}
-                    </strong>
-
-                  </div>
-
-
-                  <div className="reading-value">
-
-                    <small>
-                      PM2.5
-                    </small>
-
-                    <strong>
-                      {reading.values.pm25}
-                    </strong>
-
-                  </div>
-
-
-                  <div className="reading-value">
-
-                    <small>
-                      PM10
-                    </small>
-
-                    <strong>
-                      {reading.values.pm10}
-                    </strong>
-
-                  </div>
-
-
-
-                  {/* DETAILS */}
-
-                  <button
-                    type="button"
-                    className="view-reading-button"
-
-                    onClick={() =>
-                      navigate(
-                        `${basePath}/dashboard/readings/${reading.id}`
-                      )
-                    }
-                  >
-                    View details
-
-                    <ChevronDown size={15} />
-                  </button>
-
-                </div>
-
-
-              </div>
-
-            ))}
-
-
-          {filteredReadings.length === 0 && (
-
-            <div className="dashboard-empty">
-
-              No readings found.
+              <p>
+                Air pollution distribution
+              </p>
 
             </div>
 
-          )}
+            <Activity size={19} />
+
+          </div>
+
+
+          <div className="pollution-content">
+
+            <div className="pollution-rose-chart">
+
+              <ResponsiveContainer
+                width="100%"
+                height="100%"
+              >
+
+                <RadarChart
+                  data={pollutionRoseData}
+                  outerRadius="70%"
+                >
+
+                  <PolarGrid />
+
+                  <PolarAngleAxis
+                    dataKey="direction"
+
+                    tick={{
+                      fontSize: 9,
+                    }}
+                  />
+
+                  <PolarRadiusAxis
+                    angle={90}
+                    tick={false}
+                    axisLine={false}
+                  />
+
+                  <Radar
+                    name="Pollution"
+                    dataKey="value"
+
+                    stroke="#2563eb"
+                    fill="#2563eb"
+                    fillOpacity={0.45}
+                  />
+
+                </RadarChart>
+
+              </ResponsiveContainer>
+
+            </div>
+
+
+            <div className="pollution-legend">
+
+              <span>
+                <i className="legend-dangerous"></i>
+                Dangerous
+              </span>
+
+              <span>
+                <i className="legend-very-unhealthy"></i>
+                Very Unhealthy
+              </span>
+
+              <span>
+                <i className="legend-unhealthy"></i>
+                Unhealthy
+              </span>
+
+              <span>
+                <i className="legend-moderate"></i>
+                Moderate
+              </span>
+
+              <span>
+                <i className="legend-good"></i>
+                Good
+              </span>
+
+            </div>
+
+          </div>
 
         </div>
+
 
       </section>
 

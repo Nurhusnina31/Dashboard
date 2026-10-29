@@ -40,7 +40,7 @@ function AllReadings() {
 
   /*
     =====================================
-    FILTER STATES
+    FILTER READINGS FOR SELECTED DEVICE AND DATE
     =====================================
   */
 
