@@ -56,9 +56,10 @@ function UserManagement() {
   const [
     selectedUserId,
     setSelectedUserId,
-  ] = useState<number>(
-    mockUsers[0]?.id ?? 0
-  )
+  ] =
+    useState<number | null>(
+      null
+    )
 
 
   /*
@@ -80,10 +81,13 @@ function UserManagement() {
   */
 
   const selectedUser =
-    users.find(
-      (user) =>
-        user.id === selectedUserId
-    ) ?? users[0]
+  selectedUserId === null
+    ? null
+    : users.find(
+        (user) =>
+          user.id ===
+          selectedUserId
+      ) ?? null
 
 
   /*

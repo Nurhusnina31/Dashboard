@@ -1,7 +1,7 @@
 import {useMemo, useState,} from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import "./dashboard.css"
-import {Wind, Activity,} from "lucide-react"
+import {Wind, Activity, ArrowRight} from "lucide-react"
 import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,} from "recharts"
 import {mockDashboardReadings, metricInformation, mockThresholds, pollutionRoseData,} from "../data/mockDashboard"
 import type {MetricKey, DashboardReading,} from "../data/mockDashboard"
@@ -476,7 +476,9 @@ function Dashboard() {
               )
             }
           >
-            View all readings →
+            View all readings
+
+          <ArrowRight size={15} />
             
           </button>
 

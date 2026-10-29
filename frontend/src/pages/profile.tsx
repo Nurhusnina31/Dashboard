@@ -2,12 +2,54 @@ import { useState } from "react"
 import "./profile.css"
 import { mockProfile, parameters,} from "../data/mockProfile"
 import EditProfileModal from "../components/profile/editProfile"
-import type {ProfileData,} from "../types/profile"
+import EditParameterModal from "../components/profile/editParameter"
+import type {ProfileData, ParameterData} from "../types/profile"
 
-import {UserRound, Mail, Phone, MapPin, Building2, Globe2, Clock, Languages, Palette, LockKeyhole, Pencil,} from "lucide-react"
+import {UserRound, Mail, Phone, MapPin, Building2, Globe2, Clock, Languages, Palette, LockKeyhole, Pencil, MoreVertical} from "lucide-react"
 
 
 function Profile() {
+
+/*
+  =====================================
+  PARAMETER SETTINGS
+  =====================================
+*/
+
+const [
+  parameterSettings,
+  setParameterSettings,
+] =
+  useState<ParameterData[]>(
+    parameters
+  )
+
+
+const [
+  selectedParameter,
+  setSelectedParameter,
+] =
+  useState<ParameterData | null>(
+    null
+  )
+
+
+const [
+  showEditParameter,
+  setShowEditParameter,
+] =
+  useState(false)
+
+
+const [
+  openParameterMenuId,
+  setOpenParameterMenuId,
+] =
+  useState<number | null>(
+    null
+  )
+
+
 
  const [profile, setProfile] =
     useState<ProfileData>(mockProfile)
@@ -33,6 +75,56 @@ const handleSaveProfile = (
 
   const [activeTab, setActiveTab] =
     useState<"profile" | "parameters">("profile")
+
+  const handleEditParameter = (
+  parameter: ParameterData
+) => {
+
+  setSelectedParameter(
+    parameter
+  )
+
+  setShowEditParameter(
+    true
+  )
+
+  setOpenParameterMenuId(
+    null
+  )
+}
+
+
+
+const handleSaveParameter = (
+  updatedParameter:
+    ParameterData
+) => {
+
+  setParameterSettings(
+    (currentParameters) =>
+
+      currentParameters.map(
+        (parameter) =>
+
+          parameter.id ===
+          updatedParameter.id
+
+            ? updatedParameter
+
+            : parameter
+      )
+  )
+
+
+  setShowEditParameter(
+    false
+  )
+
+
+  setSelectedParameter(
+    null
+  )
+}
 
 
   return (
@@ -396,9 +488,22 @@ const handleSaveProfile = (
               <thead>
 
                 <tr>
-                  <th>Parameter</th>
-                  <th>Unit</th>
-                  <th>Description</th>
+
+                  <th className="parameter-menu-column">
+                  </th>
+
+                  <th>
+                    Parameter
+                  </th>
+
+                  <th>
+                    Formula
+                  </th>
+
+                  <th>
+                    Unit
+                  </th>
+
                 </tr>
 
               </thead>
@@ -406,38 +511,127 @@ const handleSaveProfile = (
 
               <tbody>
 
-                {parameters.map((parameter) => (
+                {
+                  parameterSettings.map(
+                    (parameter) => (
 
-                  <tr key={parameter.id}>
-
-                    <td>
-
-                      <div className="parameter-name">
-
-                        <span className="parameter-dot">
-                        </span>
-
-                        {parameter.name}
-
-                      </div>
-
-                    </td>
+                      <tr key={parameter.id}>
 
 
-                    <td>
-                      <span className="parameter-unit">
-                        {parameter.unit}
-                      </span>
-                    </td>
+                        {/* ACTION MENU */}
+
+                        <td
+                          className="parameter-action-cell"
+                        >
+
+                          <button
+                            type="button"
+
+                            className="parameter-menu-button"
+
+                            aria-label={
+                              `Options for ${parameter.name}`
+                            }
+
+                            onClick={() =>
+                              setOpenParameterMenuId(
+                                openParameterMenuId ===
+                                  parameter.id
+
+                                  ? null
+
+                                  : parameter.id
+                              )
+                            }
+                          >
+
+                            <MoreVertical
+                              size={18}
+                            />
+
+                          </button>
 
 
-                    <td>
-                      {parameter.description}
-                    </td>
+                          {
+                            openParameterMenuId ===
+                              parameter.id && (
 
-                  </tr>
+                              <div className="parameter-row-menu">
 
-                ))}
+                                <button
+                                  type="button"
+
+                                  onClick={() =>
+                                    handleEditParameter(
+                                      parameter
+                                    )
+                                  }
+                                >
+
+                                  <Pencil size={14} />
+
+                                  Edit Unit & Precision
+
+                                </button>
+
+                              </div>
+
+                            )
+                          }
+
+                        </td>
+
+
+
+                        {/* PARAMETER */}
+
+                        <td>
+
+                          <div className="parameter-name">
+
+                            <span className="parameter-dot">
+                            </span>
+
+                            {parameter.name}
+
+                          </div>
+
+                        </td>
+
+
+
+                        {/* FORMULA */}
+
+                        <td>
+
+                          <span className="parameter-formula">
+
+                            {parameter.formula}
+
+                          </span>
+
+                        </td>
+
+
+
+                        {/* UNIT */}
+
+                        <td>
+
+                          <span className="parameter-unit">
+
+                            {parameter.unit}
+
+                          </span>
+
+                        </td>
+
+
+                      </tr>
+
+                    )
+                  )
+                }
 
               </tbody>
 
@@ -460,6 +654,34 @@ const handleSaveProfile = (
 
           onSave={handleSaveProfile}
         />
+
+        <EditParameterModal
+
+            isOpen={
+              showEditParameter
+            }
+
+            parameter={
+              selectedParameter
+            }
+
+            onClose={() => {
+
+              setShowEditParameter(
+                false
+              )
+
+              setSelectedParameter(
+                null
+              )
+
+            }}
+
+            onSave={
+              handleSaveParameter
+            }
+
+          />
 
     </div>
   )

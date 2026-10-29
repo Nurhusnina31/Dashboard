@@ -14,3 +14,12 @@ export type ProfileData = {
   theme: string
 }
 
+export type ParameterData = {
+  id: number
+  name: string
+  formula: string
+  unit: string
+  decimalPlaces: number
+  availableUnits: string[]
+  description: string
+}

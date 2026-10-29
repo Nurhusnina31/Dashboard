@@ -55,6 +55,11 @@ function AllReadings() {
     setSelectedDate,
   ] = useState(dateFromUrl)
 
+  const [
+    selectedInterval,
+    setSelectedInterval,
+  ] = useState("60")
+
 
   /*
     =====================================
@@ -86,6 +91,48 @@ function AllReadings() {
     ])
 
     /*
+        =====================================
+        FILTER READINGS - selected average time
+        =====================================
+      */
+
+    const intervalReadings =
+      useMemo(() => {
+
+        const intervalMinutes =
+          Number(selectedInterval)
+
+
+        return dailyReadings.filter(
+          (reading) => {
+
+            const [
+              hour,
+              minute,
+            ] =
+              reading.time
+                .split(":")
+                .map(Number)
+
+
+            const totalMinutes =
+              hour * 60 + minute
+
+
+            return (
+              totalMinutes %
+                intervalMinutes ===
+              0
+            )
+          }
+        )
+
+      }, [
+        dailyReadings,
+        selectedInterval,
+      ])
+
+    /*
       =====================================
       EXPORT READINGS TO CSV
       =====================================
@@ -94,7 +141,7 @@ function AllReadings() {
     const handleExportReadings = () => {
 
       if (
-        dailyReadings.length === 0
+        intervalReadings.length === 0
       ) {
         return
       }
@@ -119,7 +166,7 @@ function AllReadings() {
 
 
       const rows =
-        dailyReadings.map(
+        intervalReadings.map(
           (reading) => [
 
             reading.date,
@@ -144,7 +191,7 @@ function AllReadings() {
 
 
       downloadCsv(
-        `air-quality-${selectedDevice}-${selectedDate}`,
+        `air-quality-${selectedDevice}-${selectedDate}-${selectedInterval}min`,
         headers,
         rows
       )
@@ -256,6 +303,44 @@ function AllReadings() {
 
         </div>
 
+        {/* INTERVAL */}
+
+        <div className="all-readings-filter-item">
+
+          <label>
+            Reading Frequency
+          </label>
+
+          <select
+            value={selectedInterval}
+
+            onChange={(e) =>
+              setSelectedInterval(
+                e.target.value
+              )
+            }
+          >
+
+            <option value="15">
+              15 minutes avg
+            </option>
+
+            <option value="30">
+              30 minutes avg
+            </option>
+
+            <option value="60">
+              1 hour avg
+            </option>
+
+            <option value="480">
+              8 hours avg
+            </option>
+
+          </select>
+
+        </div>
+
 
 
         {/* RECORD COUNT */}
@@ -267,7 +352,7 @@ function AllReadings() {
           </small>
 
           <strong>
-            {dailyReadings.length}
+            {intervalReadings.length}
           </strong>
 
         </div>
@@ -283,7 +368,7 @@ function AllReadings() {
           }
 
           disabled={
-            dailyReadings.length === 0
+            intervalReadings.length === 0
           }
         >
 
@@ -320,7 +405,7 @@ function AllReadings() {
 
 
           <span>
-            {dailyReadings.length}
+            {intervalReadings.length}
             {" "}records
           </span>
 
@@ -331,7 +416,7 @@ function AllReadings() {
         <div className="all-readings-list">
 
 
-          {dailyReadings.map(
+          {intervalReadings.map(
             (reading) => (
 
               <div
@@ -481,7 +566,7 @@ function AllReadings() {
 
           {/* EMPTY */}
 
-          {dailyReadings.length === 0 && (
+          {intervalReadings.length === 0 && (
 
             <div className="all-readings-empty">
 

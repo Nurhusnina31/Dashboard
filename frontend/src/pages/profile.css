@@ -555,6 +555,118 @@
   font-weight: 600;
 }
 
+/* =========================================
+   PARAMETER ACTION MENU
+========================================= */
+
+.parameter-menu-column {
+  width: 52px;
+}
+
+
+.parameter-action-cell {
+  position: relative;
+
+  width: 52px;
+}
+
+
+.parameter-menu-button {
+  width: 34px;
+  height: 34px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: transparent;
+
+  border: none;
+  border-radius: 7px;
+
+  color: #667085;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+
+.parameter-menu-button:hover {
+  background-color: #f1f5f9;
+
+  color: #2563eb;
+}
+
+
+.parameter-row-menu {
+  position: absolute;
+
+  top: 40px;
+  left: 8px;
+
+  min-width: 200px;
+
+  padding: 6px;
+
+  background-color: #ffffff;
+
+  border: 1px solid #e4e7ec;
+  border-radius: 9px;
+
+  box-shadow:
+    0 10px 24px
+    rgba(15, 23, 42, 0.12);
+
+  z-index: 30;
+}
+
+
+.parameter-row-menu button {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 9px 10px;
+
+  background-color: transparent;
+
+  border: none;
+  border-radius: 6px;
+
+  color: #344054;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+
+.parameter-row-menu button:hover {
+  background-color: #f8fafc;
+
+  color: #2563eb;
+}
+
+
+/* =========================================
+   PARAMETER FORMULA
+========================================= */
+
+.parameter-formula {
+  font-size: 13px;
+
+  color: #475467;
+}
+
 
 /* =====================================
    RESPONSIVE
