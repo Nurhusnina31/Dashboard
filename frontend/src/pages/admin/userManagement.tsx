@@ -1,5 +1,5 @@
 import {useMemo,useState,} from "react"
-import {Plus, Search, Pencil, UserRound, Activity,} from "lucide-react"
+import {Plus, Search, Pencil, UserRound, Activity, X} from "lucide-react"
 import {useNavigate,} from "react-router-dom"
 
 import {mockUsers,} from "../../data/mockUser"
@@ -10,6 +10,19 @@ import EditUserModal from "../../components/admin/editUser.tsx"
 
 
 function UserManagement() {
+
+  const [
+  pendingEditUser,
+  setPendingEditUser,
+] =
+  useState<SystemUser | null>(
+    null
+  )
+
+  const [
+    isDrawerClosing,
+    setIsDrawerClosing,
+  ] = useState(false)
 
   const handleSaveUser = (
     updatedUser: SystemUser
@@ -497,218 +510,287 @@ function UserManagement() {
 
 
         {/* =================================
-            RIGHT USER DETAILS
-        ================================== */}
-
-        <aside className="admin-user-details">
-
-
-          <h2>
-            User Details
-          </h2>
-
+              USER DETAILS DRAWER
+          ================================== */}
 
           {selectedUser && (
-            <>
 
+            <div
+              className="admin-user-drawer-overlay"
 
-              <div className="admin-user-detail-avatar">
+              onClick={() =>
+                setSelectedUserId(null)
+              }
+            >
 
-                {
-                  selectedUser.name
-                    .charAt(0)
-                    .toUpperCase()
+              <aside
+                className={
+                  isDrawerClosing
+                    ? "admin-user-details-drawer drawer-closing"
+                    : "admin-user-details-drawer"
                 }
 
-              </div>
+                onClick={(e) =>
+                  e.stopPropagation()
+                }
 
+                onAnimationEnd={() => {
 
+                  if (
+                    isDrawerClosing &&
+                    pendingEditUser
+                  ) {
 
-              <div className="admin-detail-row">
-
-                <span>
-                  Name :
-                </span>
-
-                <strong>
-                  {selectedUser.name}
-                </strong>
-
-              </div>
-
-
-
-              <div className="admin-detail-row">
-
-                <span>
-                  Company Name :
-                </span>
-
-                <strong>
-                  {selectedUser.companyName}
-                </strong>
-
-              </div>
-
-
-
-              <div className="admin-detail-row">
-
-                <span>
-                  Email :
-                </span>
-
-                <strong>
-                  {selectedUser.email}
-                </strong>
-
-              </div>
-
-
-
-              <div className="admin-detail-row">
-
-                <span>
-                  Contact :
-                </span>
-
-                <strong>
-                  {selectedUser.contact}
-                </strong>
-
-              </div>
-
-
-
-              <div className="admin-detail-row">
-
-                <span>
-                  Status :
-                </span>
-
-                <strong
-                  className={
-                    selectedUser.status ===
-                    "Active"
-                      ? "admin-detail-status active"
-                      : "admin-detail-status inactive"
-                  }
-                >
-                  {selectedUser.status}
-                </strong>
-
-              </div>
-
-
-
-              <div className="admin-detail-row">
-
-                <span>
-                  Role :
-                </span>
-
-                <strong className="admin-role-badge">
-                  {selectedUser.role}
-                </strong>
-
-              </div>
-
-
-
-              <div className="admin-detail-row">
-
-                <span>
-                  Created At :
-                </span>
-
-                <strong>
-                  {selectedUser.createdAt}
-                </strong>
-
-              </div>
-
-
-
-              <div className="admin-detail-row">
-
-                <span>
-                  Last Login :
-                </span>
-
-                <strong>
-                  {selectedUser.lastLogin}
-                </strong>
-
-              </div>
-
-
-
-              {/* BUTTONS */}
-
-              <div className="admin-detail-actions">
-
-
-                <button
-                  type="button"
-                  className="admin-edit-user-button"
-
-                  onClick={() =>
                     setEditingUser(
-                      selectedUser
+                      pendingEditUser
                     )
+
+                    setSelectedUserId(
+                      null
+                    )
+
+                    setPendingEditUser(
+                      null
+                    )
+
+                    setIsDrawerClosing(
+                      false
+                    )
+
                   }
-                >
 
-                  <Pencil size={14} />
-
-                  Edit User
-
-                </button>
+                }}
+              >
 
 
-                 <button
+                {/* HEADER */}
+
+                <div className="admin-user-drawer-header">
+
+                  <div>
+
+                    <h2>
+                      User Details
+                    </h2>
+
+                    <p>
+                      View and manage user information.
+                    </p>
+
+                  </div>
+
+
+                  <button
+                    type="button"
+                    className="admin-user-drawer-close"
+
+                    onClick={() =>
+                      setSelectedUserId(null)
+                    }
+                  >
+                    <X size={18} />
+                  </button>
+
+                </div>
+
+
+
+                {/* AVATAR */}
+
+                <div className="admin-user-detail-avatar">
+
+                  {
+                    selectedUser.name
+                      .charAt(0)
+                      .toUpperCase()
+                  }
+
+                </div>
+
+
+
+                {/* DETAILS */}
+
+                <div className="admin-detail-row">
+
+                  <span>
+                    Name
+                  </span>
+
+                  <strong>
+                    {selectedUser.name}
+                  </strong>
+
+                </div>
+
+
+                <div className="admin-detail-row">
+
+                  <span>
+                    Company Name
+                  </span>
+
+                  <strong>
+                    {selectedUser.companyName}
+                  </strong>
+
+                </div>
+
+
+                <div className="admin-detail-row">
+
+                  <span>
+                    Email
+                  </span>
+
+                  <strong>
+                    {selectedUser.email}
+                  </strong>
+
+                </div>
+
+
+                <div className="admin-detail-row">
+
+                  <span>
+                    Contact
+                  </span>
+
+                  <strong>
+                    {selectedUser.contact}
+                  </strong>
+
+                </div>
+
+
+                <div className="admin-detail-row">
+
+                  <span>
+                    Status
+                  </span>
+
+                  <strong
+                    className={
+                      selectedUser.status === "Active"
+                        ? "admin-detail-status active"
+                        : "admin-detail-status inactive"
+                    }
+                  >
+                    {selectedUser.status}
+                  </strong>
+
+                </div>
+
+
+                <div className="admin-detail-row">
+
+                  <span>
+                    Role
+                  </span>
+
+                  <strong className="admin-role-badge">
+                    {selectedUser.role}
+                  </strong>
+
+                </div>
+
+
+                <div className="admin-detail-row">
+
+                  <span>
+                    Created At
+                  </span>
+
+                  <strong>
+                    {selectedUser.createdAt}
+                  </strong>
+
+                </div>
+
+
+                <div className="admin-detail-row">
+
+                  <span>
+                    Last Login
+                  </span>
+
+                  <strong>
+                    {selectedUser.lastLogin}
+                  </strong>
+
+                </div>
+
+
+
+                {/* ACTIONS */}
+
+                <div className="admin-detail-actions">
+
+                  <button
+                    type="button"
+                    className="admin-edit-user-button"
+
+                    onClick={() => {
+
+                      setPendingEditUser(
+                        selectedUser
+                      )
+
+                      setIsDrawerClosing(
+                        true
+                      )
+
+                    }}
+                  >
+                    <Pencil size={14} />
+
+                    Edit User
+                  </button>
+
+
+                  <button
                     type="button"
                     className="admin-view-activity-button"
 
                     onClick={() =>
-                    navigate(
+                      navigate(
                         `/admin/activity-logs?user=${selectedUser.id}`
-                    )
+                      )
                     }
-                >
+                  >
                     <Activity size={14} />
 
                     View Activity
-                </button>
+                  </button>
 
 
+                  <button
+                    type="button"
+                    className="admin-toggle-user-button"
 
-                <button
-                  type="button"
-                  className="admin-toggle-user-button"
+                    onClick={() =>
+                      toggleUserStatus(
+                        selectedUser.id
+                      )
+                    }
+                  >
 
-                  onClick={() =>
-                    toggleUserStatus(
-                      selectedUser.id
-                    )
-                  }
-                >
+                    {
+                      selectedUser.status === "Active"
+                        ? "Disable User"
+                        : "Activate User"
+                    }
 
-                  {
-                    selectedUser.status ===
-                    "Active"
-                      ? "Disable User"
-                      : "Activate User"
-                  }
+                  </button>
 
-                </button>
+                </div>
 
-              </div>
 
-            </>
-          )}
+              </aside>
 
-        </aside>
+  </div>
+
+)}
 
       </div>
 
