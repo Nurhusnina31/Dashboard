@@ -3,7 +3,7 @@ import "./devices.css"
 import { devices } from "../data/mockDevices"
 import { useNavigate, useLocation } from "react-router-dom"
 
-import {Search,  Cpu, ChevronRight, MapPin, BatteryMedium, Wifi, WifiOff, Map,} from "lucide-react"
+import {Search,  Cpu, ChevronRight, MapPin, BatteryMedium, Wifi, WifiOff, Map, X} from "lucide-react"
 
 
 
@@ -23,8 +23,13 @@ function Devices() {
   const [deviceType, setDeviceType] =
     useState("All")
 
-  const [selectedDeviceId, setSelectedDeviceId] =
-    useState("PD001")
+  const [
+  selectedDeviceId,
+  setSelectedDeviceId,
+] =
+  useState<string | null>(
+    null
+  )
 
 
   /*
@@ -63,9 +68,12 @@ function Devices() {
   */
 
   const selectedDevice =
-    devices.find(
-      (device) => device.id === selectedDeviceId
-    )
+  selectedDeviceId === null
+    ? null
+    : devices.find(
+        (device) =>
+          device.id === selectedDeviceId
+      ) ?? null
 
 
   return (
@@ -284,198 +292,240 @@ function Devices() {
 
 
         {/* =========================
-            DEVICE DETAILS
-        ========================== */}
-
-        <div className="device-details-card">
-
-
-          <div className="device-details-header">
-
-            <div>
-              <h2>Device Details</h2>
-
-              <p>
-                Selected device information
-              </p>
-            </div>
-
-          </div>
-
-
+              DEVICE DETAILS DRAWER
+          ========================== */}
 
           {selectedDevice && (
 
-            <>
+            <div
+              className="device-drawer-overlay"
 
+              onClick={() =>
+                setSelectedDeviceId(null)
+              }
+            >
 
-              {/* DEVICE IMAGE */}
+              <aside
+                className="device-details-drawer"
 
-              <div className="selected-device-image">
-
-                <Cpu size={55} />
-
-              </div>
-
-
-
-              {/* ONLINE / OFFLINE */}
-
-              <div
-                className={
-                  selectedDevice.status === "Online"
-                    ? "details-status online"
-                    : "details-status offline"
+                onClick={(e) =>
+                  e.stopPropagation()
                 }
               >
 
-                {selectedDevice.status === "Online"
-                  ? <Wifi size={15} />
-                  : <WifiOff size={15} />
-                }
 
-                {selectedDevice.status}
+                {/* HEADER */}
 
-              </div>
+                <div className="device-drawer-header">
 
+                  <div>
 
+                    <h2>
+                      Device Details
+                    </h2>
 
-              {/* DEVICE NAME */}
+                    <p>
+                      Selected device information
+                    </p>
 
-              <div className="selected-device-name">
-
-                <h3>
-                  {selectedDevice.name}
-                </h3>
-
-                <span>
-                  {selectedDevice.deviceType}
-                </span>
-
-              </div>
+                  </div>
 
 
+                  <button
+                    type="button"
+                    className="device-drawer-close"
 
-              {/* DETAILS */}
+                    onClick={() =>
+                      setSelectedDeviceId(null)
+                    }
+                  >
 
-              <div className="device-information">
+                    <X size={18} />
 
-
-                <div className="information-row">
-
-                  <span>
-                    Device ID
-                  </span>
-
-                  <strong>
-                    {selectedDevice.id}
-                  </strong>
+                  </button>
 
                 </div>
 
 
 
-                <div className="information-row">
+                {/* DEVICE IMAGE */}
 
-                  <span>
-                    <MapPin size={15} />
-                    Location
-                  </span>
+                <div className="selected-device-image">
 
-                  <strong>
-                    {selectedDevice.location}
-                  </strong>
+                  <Cpu size={55} />
 
                 </div>
 
 
 
-                <div className="information-row battery-row">
+                {/* ONLINE / OFFLINE */}
+
+                <div
+                  className={
+                    selectedDevice.status === "Online"
+                      ? "details-status online"
+                      : "details-status offline"
+                  }
+                >
+
+                  {
+                    selectedDevice.status === "Online"
+                      ? <Wifi size={15} />
+                      : <WifiOff size={15} />
+                  }
+
+                  {selectedDevice.status}
+
+                </div>
+
+
+
+                {/* DEVICE NAME */}
+
+                <div className="selected-device-name">
+
+                  <h3>
+                    {selectedDevice.name}
+                  </h3>
 
                   <span>
-                    <BatteryMedium size={16} />
-                    Battery
+                    {selectedDevice.deviceType}
                   </span>
 
+                </div>
 
-                  <div className="battery-information">
+
+
+                {/* INFORMATION */}
+
+                <div className="device-information">
+
+
+                  <div className="information-row">
+
+                    <span>
+                      Device ID
+                    </span>
 
                     <strong>
-                      {selectedDevice.battery}%
+                      {selectedDevice.id}
                     </strong>
 
+                  </div>
 
-                    <div className="battery-bar">
 
-                      <div
-                        className="battery-level"
 
-                        style={{
-                          width:
-                            `${selectedDevice.battery}%`,
-                        }}
-                      >
+                  <div className="information-row">
+
+                    <span>
+
+                      <MapPin size={15} />
+
+                      Location
+
+                    </span>
+
+                    <strong>
+                      {selectedDevice.location}
+                    </strong>
+
+                  </div>
+
+
+
+                  <div className="information-row battery-row">
+
+                    <span>
+
+                      <BatteryMedium size={16} />
+
+                      Battery
+
+                    </span>
+
+
+                    <div className="battery-information">
+
+                      <strong>
+                        {selectedDevice.battery}%
+                      </strong>
+
+
+                      <div className="battery-bar">
+
+                        <div
+                          className="battery-level"
+
+                          style={{
+                            width:
+                              `${selectedDevice.battery}%`,
+                          }}
+                        />
+
                       </div>
 
                     </div>
 
                   </div>
 
+
+
+                  <div className="information-row">
+
+                    <span>
+                      Latitude
+                    </span>
+
+                    <strong>
+                      {selectedDevice.latitude}
+                    </strong>
+
+                  </div>
+
+
+
+                  <div className="information-row">
+
+                    <span>
+                      Longitude
+                    </span>
+
+                    <strong>
+                      {selectedDevice.longitude}
+                    </strong>
+
+                  </div>
+
+
                 </div>
 
 
 
-                <div className="information-row">
+                {/* MAP BUTTON */}
 
-                  <span>
-                    Latitude
-                  </span>
+                <button
+                  type="button"
+                  className="view-map-button"
 
-                  <strong>
-                    {selectedDevice.latitude}
-                  </strong>
+                  onClick={() =>
+                    navigate(
+                      `${basePath}/overview?device=${selectedDevice.id}`
+                    )
+                  }
+                >
 
-                </div>
+                  <Map size={17} />
 
+                  View on Map
 
-
-                <div className="information-row">
-
-                  <span>
-                    Longitude
-                  </span>
-
-                  <strong>
-                    {selectedDevice.longitude}
-                  </strong>
-
-                </div>
+                </button>
 
 
-              </div>
+              </aside>
 
-
-            
-              {/* MAP BUTTON */}
-              {/*navigate to overview page with selected device id as query parameter*/}
-              <button
-                type="button"
-                className="view-map-button"
-                onClick={() => {navigate(`${basePath}/overview?device=${selectedDevice.id}`)
-  }}
-              >
-
-                <Map size={17} />
-
-                View on Map
-
-              </button>
-
-            </>
+            </div>
 
           )}
-
-        </div>
 
       </section>
 

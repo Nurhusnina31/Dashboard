@@ -205,6 +205,157 @@ function Dashboard() {
     return Number(value).toFixed(2)
   }
 
+  /*
+      =====================================
+      GET PARAMETER CONDITION
+      =====================================
+    */
+
+    const getMetricCondition = (
+      metric: MetricKey,
+      value: number
+    ) => {
+
+      const thresholds =
+        mockThresholds[metric]
+
+
+      /*
+        Some parameters do not
+        have thresholds yet.
+      */
+
+      if (
+        !thresholds ||
+        thresholds.length === 0
+      ) {
+        return null
+      }
+
+
+      const matchedThreshold =
+        thresholds.find(
+          (threshold) =>
+            value >= threshold.min &&
+            value <= threshold.max
+        )
+
+
+      return (
+        matchedThreshold?.status ??
+        null
+      )
+    }
+
+    /*
+        =====================================
+        CONDITION CSS CLASS
+        =====================================
+      */
+
+      const getMetricConditionClass = (
+        status:
+          | DashboardReading["status"]
+          | null
+      ) => {
+
+        if (!status) {
+          return "metric-neutral"
+        }
+
+
+        return `metric-${status
+          .toLowerCase()
+          .replaceAll(" ", "-")}`
+      }
+
+      /*
+        =====================================
+        GET PARAMETER RING PROGRESS
+        =====================================
+      */
+
+      const getMetricProgress = (
+        metric: MetricKey,
+        value: number
+      ) => {
+
+        const thresholds =
+          mockThresholds[metric]
+
+
+        // No threshold configured yet
+        if (
+          !thresholds ||
+          thresholds.length === 0
+        ) {
+          return 0
+        }
+
+
+        const levelIndex =
+          thresholds.findIndex(
+            (threshold) =>
+              value >= threshold.min &&
+              value <= threshold.max
+          )
+
+
+        // Value is higher than
+        // the maximum threshold
+        if (levelIndex === -1) {
+
+          const lastThreshold =
+            thresholds[
+              thresholds.length - 1
+            ]
+
+          return value >
+            lastThreshold.max
+              ? 100
+              : 0
+        }
+
+
+        const currentLevel =
+          thresholds[levelIndex]
+
+
+        const range =
+          currentLevel.max -
+          currentLevel.min
+
+
+        const positionInRange =
+          range > 0
+            ? (
+                value -
+                currentLevel.min
+              ) / range
+            : 0
+
+
+        const sectionSize =
+          100 /
+          thresholds.length
+
+
+        const progress =
+          levelIndex *
+            sectionSize +
+          positionInRange *
+            sectionSize
+
+
+        return Math.min(
+          100,
+          Math.max(
+            0,
+            progress
+          )
+        )
+      }
+
 
 
   return (
@@ -388,6 +539,30 @@ function Dashboard() {
                     metric
                   ]
 
+                  const value =
+                    latestReading.values[
+                      metric
+                    ]
+
+
+                  const condition =
+                    getMetricCondition(
+                      metric,
+                      value
+                    )
+
+
+                  const conditionClass =
+                    getMetricConditionClass(
+                      condition
+                    )
+
+                  const progress =
+                    getMetricProgress(
+                      metric,
+                      value
+                    )
+
                 return (
 
                   <button
@@ -402,27 +577,82 @@ function Dashboard() {
                     }
 
                     onClick={() =>
-                      setSelectedMetric(metric)
+                      setSelectedMetric(
+                        metric
+                      )
                     }
                   >
 
-                    <strong>
-                      {info.label}
-                    </strong>
 
-                    <span>
-                      {
-                        formatValue(
-                          latestReading.values[
-                            metric
-                          ]
-                        )
-                      }
-                    </span>
+                    {/* PARAMETER + CONDITION */}
 
-                    <small>
+                    <div className="realtime-reading-header">
+
+                      <strong className="realtime-parameter-name">
+
+                        {info.label}
+
+                      </strong>
+
+
+                      <span
+                        className={`
+                          realtime-condition
+                          ${conditionClass}
+                        `}
+                      >
+
+                        {
+                          condition ??
+                          "No threshold"
+                        }
+
+                      </span>
+
+                    </div>
+
+
+
+                    {/* COLORED READING */}
+
+                    <div
+                        className={`
+                          realtime-value-ring
+                          ${conditionClass}
+                        `}
+
+                        style={{
+                          "--ring-progress":
+                            `${progress * 3.6}deg`,
+                        } as React.CSSProperties}
+                      >
+
+                        <div className="realtime-value-ring-inner">
+
+                          <span className="realtime-value">
+
+                            {
+                              formatValue(
+                                value
+                              )
+                            }
+
+                          </span>
+
+                        </div>
+
+                      </div>
+
+
+
+                    {/* UNIT */}
+
+                    <small className="realtime-unit">
+
                       {info.unit}
+
                     </small>
+
 
                   </button>
 

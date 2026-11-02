@@ -482,20 +482,20 @@
 }
 
 .realtime-reading {
-  min-height: 100px;
+  min-height: 145px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
 
-  gap: 6px;
-  padding: 12px;
+  gap: 8px;
+  padding: 13px;
 
   background-color: #f8fafc;
 
   border: 1px solid #e3e8ef;
-  border-radius: 10px;
+  border-radius: 12px;
 
   cursor: pointer;
 
@@ -526,30 +526,207 @@
     0 0 0 2px rgba(37, 99, 235, 0.08);
 }
 
-.realtime-reading strong {
+/* =========================================
+   REAL-TIME PARAMETER HEADER
+========================================= */
+
+.realtime-reading-header {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+}
+
+
+.realtime-parameter-name {
   font-size: 12px;
   font-weight: 600;
 
-  color: #475467;
+  color: #344054;
 }
 
-.realtime-reading span {
-  font-size: 21px;
+
+.realtime-condition {
+  padding: 4px 7px;
+
+  border-radius: 20px;
+
+  font-size: 9px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.realtime-value-ring {
+  width: 76px;
+  height: 76px;
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background:
+    conic-gradient(   /* progress ring */
+      var(--ring-color)
+        0deg
+        var(--ring-progress),
+
+      #e5e7eb
+        var(--ring-progress)
+        360deg
+    );
+
+  transform:
+    rotate(-90deg);
+}
+
+.realtime-value-ring-inner {
+  width: 62px;
+  height: 62px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #ffffff;
+
+  border-radius: 50%;
+
+  transform:
+    rotate(90deg);
+}
+
+
+.realtime-value {
+  font-size: 18px;
   font-weight: 700;
 
-  color: #16a34a;
-
-  max-width: 100%;
+  line-height: 1;
 
   text-align: center;
-
-  overflow-wrap: anywhere;
 }
 
-.realtime-reading small {
+
+.realtime-unit {
   font-size: 10px;
 
   color: #98a2b3;
+}
+
+/* =========================================
+   GOOD
+========================================= */
+
+.realtime-condition.metric-good {
+  background-color: #dcfce7;
+
+  color: #16a34a;
+}
+
+
+.realtime-value-ring.metric-good {
+  --ring-color: #22c55e;
+
+  color: #15803d;
+}
+
+
+/* =========================================
+   MODERATE
+========================================= */
+
+.realtime-condition.metric-moderate {
+  background-color: #e0e7ff;
+
+  color: #4f46e5;
+}
+
+
+.realtime-value-ring.metric-moderate {
+  --ring-color: #6366f1;
+
+  color: #4f46e5;
+}
+
+
+/* =========================================
+   UNHEALTHY
+========================================= */
+
+.realtime-condition.metric-unhealthy {
+  background-color: #fef3c7;
+
+  color: #d97706;
+}
+
+
+.realtime-value-ring.metric-unhealthy {
+  --ring-color: #f59e0b;
+
+  color: #b45309;
+}
+
+
+/* =========================================
+   VERY UNHEALTHY
+========================================= */
+
+.realtime-condition.metric-very-unhealthy {
+  background-color: #fee2e2;
+
+  color: #dc2626;
+}
+
+
+.realtime-value-ring.metric-very-unhealthy {
+  --ring-color: #ef4444;
+
+  color: #dc2626;
+}
+
+
+/* =========================================
+   DANGEROUS
+========================================= */
+
+.realtime-condition.metric-dangerous {
+  background-color: #e5e7eb;
+
+  color: #111827;
+}
+
+
+.realtime-value-ring.metric-dangerous {
+  --ring-color: #111827;
+
+  color: #111827;
+}
+
+
+/* =========================================
+   THRESHOLD NOT CONFIGURED
+========================================= */
+
+.realtime-condition.metric-neutral {
+  background-color: #f1f5f9;
+
+  color: #667085;
+}
+
+
+.realtime-value-ring.metric-neutral {
+  --ring-color: #94a3b8;
+
+  color: #344054;
 }
 
 
