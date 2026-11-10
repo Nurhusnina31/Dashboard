@@ -325,95 +325,9 @@
   display: grid;
 
   grid-template-columns:
-    repeat(8, minmax(80px, 1fr));
+    repeat(4, minmax(140px, 1fr));
 
-  gap: 10px;
-}
-
-
-/* Individual pollutant card */
-
-.reading-pollutant {
-  min-height: 96px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  gap: 5px;
-
-  padding: 12px 8px;
-
-  background-color: #f9fafb;
-
-  border: 1px solid #e8ecf2;
-  border-radius: 10px;
-
-  cursor: pointer;
-
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-
-.reading-pollutant:hover {
-  transform: translateY(-2px);
-
-  background-color: #ffffff;
-
-  border-color: #bfdbfe;
-
-  box-shadow:
-    0 6px 16px rgba(15, 23, 42, 0.07);
-}
-
-
-.reading-pollutant strong {
-  font-size: 12px;
-  font-weight: 600;
-
-  color: #475467;
-}
-
-
-.reading-pollutant span {
-  max-width: 100%;
-
-  font-size: 17px;
-  font-weight: 700;
-
-  color: #16a34a;
-
-  text-align: center;
-}
-
-
-.reading-pollutant small {
-  font-size: 10px;
-
-  color: #98a2b3;
-}
-
-
-/* Selected pollutant */
-
-.selected-pollutant {
-  background-color: #eff6ff;
-
-  border-color: #2563eb;
-
-  box-shadow:
-    0 0 0 2px
-    rgba(37, 99, 235, 0.08);
-}
-
-
-.selected-pollutant span {
-  color: #2563eb;
+  gap: 12px;
 }
 
 

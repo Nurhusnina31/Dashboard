@@ -2,9 +2,11 @@ import { useState } from "react"
 import {useNavigate, useParams,} from "react-router-dom"
 import {ArrowLeft,} from "lucide-react"
 import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,} from "recharts"
-import {mockDashboardReadings, metricInformation,} from "../data/mockDashboard"
+
+import {mockDashboardReadings, metricInformation, mockThresholds} from "../data/mockDashboard"
 import type {MetricKey,} from "../data/mockDashboard"
 import {devices,} from "../data/mockDevices"
+import RealtimeReadingCard from "../components/dashboard/realtimeReadingCard"
 
 import "./readingDetails.css"
 
@@ -433,51 +435,52 @@ function ReadingDetails() {
             (metric) => {
 
               const info =
-                metricInformation[metric]
-
-              const isSelected =
-                selectedMetric === metric
+                metricInformation[
+                  metric
+                ]
 
 
               return (
 
-                <button
-                  type="button"
-
+                <RealtimeReadingCard
                   key={metric}
 
-                  className={
-                    isSelected
-                      ? "reading-pollutant selected-pollutant"
-                      : "reading-pollutant"
+                  metric={metric}
+
+                  label={
+                    info.label
+                  }
+
+                  unit={
+                    info.unit
+                  }
+
+                  value={
+                    reading.values[
+                      metric
+                    ]
+                  }
+
+                  thresholds={
+                    mockThresholds[
+                      metric
+                    ] ?? []
+                  }
+
+                  selected={
+                    selectedMetric ===
+                    metric
                   }
 
                   onClick={() =>
-                    setSelectedMetric(metric)
+                    setSelectedMetric(
+                      metric
+                    )
                   }
-                >
-
-                  <strong>
-                    {info.label}
-                  </strong>
-
-
-                  <span>
-                    {
-                      Number(
-                        reading.values[metric]
-                      ).toFixed(2)
-                    }
-                  </span>
-
-
-                  <small>
-                    {info.unit}
-                  </small>
-
-                </button>
+                />
 
               )
+
             }
           )}
 
