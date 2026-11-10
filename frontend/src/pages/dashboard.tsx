@@ -8,6 +8,7 @@ import {mockDashboardReadings, metricInformation, mockThresholds, pollutionRoseD
 import type {MetricKey, DashboardReading,} from "../data/mockDashboard"
 import {devices,} from "../data/mockDevices"
 
+import DashboardFilter from "../components/dashboard/DashboardFilter"
 import RealtimeReadingCard from "../components/dashboard/realtimeReadingCard"
 
 import "./dashboard.css"
@@ -212,146 +213,72 @@ function Dashboard() {
 
 
   return (
-    <div className="dashboard-page">
+    <div className="
+  min-h-screen
+    w-full
+    box-border
+    bg-[#f6f8fc]
+    px-7
+    pt-6
+    pb-9
+
+    max-[650px]:p-[18px]
+  "
+>
 
 
 
-      {/* ===================================
-          FILTER BAR
-      ==================================== */}
+      <DashboardFilter
 
-      <section className="dashboard-filter-bar">
+        devices={devices}
 
+        selectedDevice={
+          selectedDevice
+        }
 
-        {/* DEVICE */}
+        onDeviceChange={
+          setSelectedDevice
+        }
 
-        <div className="dashboard-filter">
+        location={
+          selectedDeviceData?.location ??
+          "-"
+        }
 
-          <label>
-            Device
-          </label>
+        startDate={
+          startDate
+        }
 
-          <select
-            value={selectedDevice}
+        onStartDateChange={
+          setStartDate
+        }
 
-            onChange={(e) =>
-              setSelectedDevice(
-                e.target.value
-              )
-            }
-          >
+        endDate={
+          endDate
+        }
 
-            {devices.map((device) => (
+        onEndDateChange={
+          setEndDate
+        }
 
-              <option
-                key={device.id}
-                value={device.id}
-              >
-                {device.name}
-              </option>
+        lastUpdated={
+          latestReading
+            ? `${latestReading.date} ${latestReading.time}`
+            : "No data"
+        }
 
-            ))}
-
-          </select>
-
-        </div>
-        
-        {/* LOCATION */}
-        <div className="dashboard-filter">
-          <label>
-            Location
-          </label>
-
-          <div className="dashboard-location-display">
-            {selectedDeviceData?.location ?? "-"}
-          </div>
-        </div>
-
-
-
-        {/* DATE RANGE */}
-
-        <div className="dashboard-date-range">
-
-          <div className="dashboard-filter">
-
-            <label>
-              Start Date
-            </label>
-
-            <input
-              type="date"
-
-              value={startDate}
-
-              onChange={(e) =>
-                setStartDate(
-                  e.target.value
-                )
-              }
-            />
-
-          </div>
-
-
-          <span className="date-separator">
-            -
-          </span>
-
-
-          <div className="dashboard-filter">
-
-            <label>
-              End Date
-            </label>
-
-            <input
-              type="date"
-
-              value={endDate}
-
-              onChange={(e) =>
-                setEndDate(
-                  e.target.value
-                )
-              }
-            />
-
-          </div>
-
-        </div>
-
-
-
-        {/* LAST UPDATED */}
-
-        <div className="last-updated">
-
-          <small>
-            Last Updated
-          </small>
-
-          <strong>
-
-            {latestReading
-              ? `${latestReading.date} ${latestReading.time}`
-              : "No data"
-            }
-
-          </strong>
-
-        </div>
-
-      </section>
+      />
 
       {/* =================================
           REAL TIME
       ================================== */}
-    <section className="dashboard-top-readings">
+    <section className="mb-[18px] w-full">
 
-      <div className="dashboard-top-readings-grid">
+  <div className="grid grid-cols-[minmax(400px,0.9fr)_minmax(600px,1.35fr)] items-stretch gap-[18px]
+max-[1150px]:grid-cols-1">
 
-      <div className="dashboard-card realtime-card">
+      <div className="flex h-[420px] min-h-0 w-full flex-col overflow-hidden rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]
+max-[1150px]:h-auto">
 
         <div className="card-heading">
 
