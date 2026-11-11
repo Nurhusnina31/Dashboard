@@ -4,12 +4,12 @@ import { useNavigate, useLocation } from "react-router-dom"
 import {Wind, Activity, ArrowRight} from "lucide-react"
 import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,} from "recharts"
 
-import {mockDashboardReadings, metricInformation, mockThresholds, pollutionRoseData,} from "../data/mockDashboard"
-import type {MetricKey, DashboardReading,} from "../data/mockDashboard"
-import {devices,} from "../data/mockDevices"
+import {mockDashboardReadings, metricInformation, mockThresholds, pollutionRoseData,} from "../../data/mockDashboard"
+import type {MetricKey, DashboardReading,} from "../../data/mockDashboard"
+import {devices,} from "../../data/mockDevices"
 
-import DashboardFilter from "../components/dashboard/DashboardFilter"
-import RealtimeReadingCard from "../components/dashboard/realtimeReadingCard"
+import DashboardFilter from "../../components/dashboard/DashboardFilter"
+import RealtimeReadingCard from "../../components/widgets/realtimeReadingCard"
 
 import "./dashboard.css"
 
@@ -280,7 +280,7 @@ max-[1150px]:grid-cols-1">
       <div className="flex h-[420px] min-h-0 w-full flex-col overflow-hidden rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]
 max-[1150px]:h-auto">
 
-        <div className="card-heading">
+        <div className="mb-[14px] flex items-center justify-between">
 
           <div>
 
@@ -324,9 +324,7 @@ max-[1150px]:h-auto">
 
                   <RealtimeReadingCard
                     key={metric}
-
                     metric={metric}
-
                     label={
                       info.label
                     }

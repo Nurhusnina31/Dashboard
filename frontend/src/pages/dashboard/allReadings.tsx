@@ -1,12 +1,12 @@
 import {useMemo, useState,} from "react"
 import {useNavigate, useSearchParams, useLocation} from "react-router-dom"
 import {ArrowLeft, ChevronRight, Download,} from "lucide-react"
-import {mockDashboardReadings,} from "../data/mockDashboard"
-import {devices,} from "../data/mockDevices"
+import {mockDashboardReadings,} from "../../data/mockDashboard"
+import {devices,} from "../../data/mockDevices"
  
 import "./allReadings.css"
 
-import {downloadCsv,} from "../utils/downloadCsv"
+import {downloadCsv,} from "../../utils/downloadCsv"
 
 
 

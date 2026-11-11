@@ -3,10 +3,10 @@ import {useNavigate, useParams,} from "react-router-dom"
 import {ArrowLeft,} from "lucide-react"
 import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,} from "recharts"
 
-import {mockDashboardReadings, metricInformation, mockThresholds} from "../data/mockDashboard"
-import type {MetricKey,} from "../data/mockDashboard"
-import {devices,} from "../data/mockDevices"
-import RealtimeReadingCard from "../components/dashboard/realtimeReadingCard"
+import {mockDashboardReadings, metricInformation, mockThresholds} from "../../data/mockDashboard"
+import type {MetricKey,} from "../../data/mockDashboard"
+import {devices,} from "../../data/mockDevices"
+import RealtimeReadingCard from "../../components/widgets/realtimeReadingCard"
 
 import "./readingDetails.css"
 
