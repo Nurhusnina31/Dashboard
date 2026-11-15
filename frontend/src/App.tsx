@@ -1,9 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
-import Login from "./pages/login"
-import Overview from "./pages/overview"
+import Login from "./pages/login/login"
+import Overview from "./pages/overview/overview"
 import Dashboard from "./pages/dashboard/dashboard"
-import Devices from "./pages/devices"
-import Profile from "./pages/profile"
+import Devices from "./pages/devices/devices"
+import Profile from "./pages/profile/profile"
 import ReadingDetails from "./pages/dashboard/readingDetails"
 import AllReadings from "./pages/dashboard/allReadings"
 

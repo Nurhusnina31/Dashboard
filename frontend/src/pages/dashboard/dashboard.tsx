@@ -284,22 +284,20 @@ max-[1150px]:h-auto">
 
           <div>
 
-            <h2>
+            <h2  className="m-0 text-base font-semibold text-[#344054]">
               Real-Time
             </h2>
 
-            <p>
+            <p className="mt-[5px] mb-0 text-xs leading-5 text-[#98a2b3]">
               Current readings from live data
             </p>
 
           </div>
 
 
-          <span className="live-indicator">
+          <span className="flex items-center gap-1.5 rounded-lg bg-green-50 px-2.5 py-1.5 text-[11px] font-medium text-green-600">
 
-            <span>
-            </span>
-
+            <span className="h-[7px] w-[7px] rounded-full bg-green-500"/>
             Live
 
           </span>
@@ -309,7 +307,19 @@ max-[1150px]:h-auto">
 
         {latestReading ? (
 
-          <div className="realtime-grid">
+          <div className="grid min-h-0 flex-1 grid-cols-2 gap-2.5
+          overflow-y-auto
+          overflow-x-hidden
+          pr-[5px]
+          max-[1150px]:grid-cols-4
+          max-[1150px]:overflow-y-visible
+          max-[850px]:grid-cols-2
+          max-[650px]:grid-cols-2
+          [&::-webkit-scrollbar]:w-[5px]
+          [&::-webkit-scrollbar-track]:bg-transparent
+          [&::-webkit-scrollbar-thumb]:rounded-full
+          [&::-webkit-scrollbar-thumb]:bg-[#d0d5dd]
+          hover:[&::-webkit-scrollbar-thumb]:bg-[#98a2b3]">
 
             {realtimeMetrics.map(
               (metric) => {

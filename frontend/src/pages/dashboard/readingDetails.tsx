@@ -413,23 +413,23 @@ function ReadingDetails() {
           POLLUTANT READINGS
       ==================================== */}
 
-      <section className="reading-pollutants-card">
+      <section className="mb-4 rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
-        <div className="reading-section-heading">
+        <div className="mb-[14px] flex items-center justify-between">
 
-          <h2>
+          <h2 className="m-0 text-base font-semibold text-[#344054]">
             Pollutant Readings
           </h2>
 
-          <p>
+          <p className="mt-[5px] mb-0 text-xs leading-5 text-[#98a2b3]">
             Select a parameter to display
             it in the graph.
           </p>
 
         </div>
 
-
-        <div className="reading-pollutants-grid">
+        {/*reading Card*/}
+        <div className=" grid grid-cols-4 gap-3 max-[900px]:grid-cols-2 max-[650px]:grid-cols-2">
 
           {pollutantMetrics.map(
             (metric) => {

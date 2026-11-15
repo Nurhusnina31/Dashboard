@@ -1,9 +1,9 @@
 import { useState } from "react"
 import "./profile.css"
-import { mockProfile, parameters,} from "../data/mockProfile"
-import EditProfileModal from "../components/profile/editProfile"
-import EditParameterModal from "../components/profile/editParameter"
-import type {ProfileData, ParameterData} from "../types/profile"
+import { mockProfile, parameters,} from "../../data/mockProfile"
+import EditProfileModal from "../../components/profile/editProfile"
+import EditParameterModal from "../../components/profile/editParameter"
+import type {ProfileData, ParameterData} from "../../types/profile"
 
 import {UserRound, Mail, Phone, MapPin, Building2, Globe2, Clock, Languages, Palette, LockKeyhole, Pencil, MoreVertical} from "lucide-react"
 

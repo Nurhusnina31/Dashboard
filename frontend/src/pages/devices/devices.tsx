@@ -1,6 +1,6 @@
 import { useState } from "react"
 import "./devices.css"
-import { devices } from "../data/mockDevices"
+import { devices } from "../../data/mockDevices"
 import { useNavigate, useLocation } from "react-router-dom"
 
 import {Search,  Cpu, ChevronRight, MapPin, BatteryMedium, Wifi, WifiOff, Map, X} from "lucide-react"

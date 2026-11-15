@@ -1,6 +1,6 @@
 import "./overview.css"
 import { useSearchParams } from "react-router-dom"
-import { devices } from "../data/mockDevices"
+import { devices } from "../../data/mockDevices"
 
 import {Search, Bell, RadioTower, MonitorCheck, TriangleAlert, MapPin, Thermometer, X,} from "lucide-react"
 
