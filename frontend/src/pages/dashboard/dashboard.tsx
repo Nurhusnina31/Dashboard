@@ -1,17 +1,19 @@
 import {useMemo, useState,} from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 
-import {Wind, Activity, ArrowRight} from "lucide-react"
-import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,} from "recharts"
+import {Wind, Activity,} from "lucide-react"
+import {ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,} from "recharts"
 
 import {mockDashboardReadings, metricInformation, mockThresholds, pollutionRoseData,} from "../../data/mockDashboard"
 import type {MetricKey, DashboardReading,} from "../../data/mockDashboard"
 import {devices,} from "../../data/mockDevices"
 
 import DashboardFilter from "../../components/dashboard/DashboardFilter"
-import RealtimeReadingCard from "../../components/widgets/realtimeReadingCard"
+import RecentReadings from "../../components/dashboard/RecentReadings"
+import DashboardRealtimeSection from "../../components/dashboard/DashboardRealTimeSection"
+import ParameterTrendChart from "../../components/widgets/ParameterTrendChart"
 
-import "./dashboard.css"
+
 
 
 function Dashboard() {
@@ -101,6 +103,7 @@ function Dashboard() {
         ]
       : null
   
+  //take latest 4
   const dashboardReadings =
   [...filteredReadings]
     .reverse()
@@ -134,25 +137,6 @@ function Dashboard() {
     metricInformation[selectedMetric]
 
 
-
-  /*
-    Pollutants displayed in
-    the Real-Time cards.
-  */
-
-  const realtimeMetrics: MetricKey[] = [
-    "co",
-    "no2",
-    "so2",
-    "pm25",
-    "pm10",
-    "co2",
-    "nh3",
-    "h2s",
-  ]
-
-
-
   /*
     Metrics shown above graph
   */
@@ -182,49 +166,27 @@ function Dashboard() {
   ]
 
 
+const thresholdDotStyles:
+  Record<
+    DashboardReading["status"],
+    string
+  > = {
 
-  /*
-    =====================================
-    STATUS CLASS
-    =====================================
-  */
+  Good: "bg-[#22c55e]",
 
-  const getStatusClass = (
-    status: DashboardReading["status"]
-  ) => {
+  Moderate: "bg-[#6366f1]",
 
-    return status
-      .toLowerCase()
-      .replaceAll(" ", "-")
-  }
+  Unhealthy: "bg-[#f59e0b]",
 
-  /*
-    =====================================
-    FORMAT READING -0.00
-    =====================================
-  */
+  "Very Unhealthy": "bg-[#ef4444]",
 
-  const formatValue = (
-    value: number
-  ) => {
-
-    return Number(value).toFixed(2)
-  }
+  Dangerous: "bg-[#111827]",
+}
 
 
   return (
-    <div className="
-  min-h-screen
-    w-full
-    box-border
-    bg-[#f6f8fc]
-    px-7
-    pt-6
-    pb-9
-
-    max-[650px]:p-[18px]
-  "
->
+    <div className="min-h-screen w-full box-border bg-[#f6f8fc] px-7 pt-6 pb-9
+    max-[650px]:p-[18px]">
 
 
 
@@ -277,305 +239,21 @@ function Dashboard() {
   <div className="grid grid-cols-[minmax(400px,0.9fr)_minmax(600px,1.35fr)] items-stretch gap-[18px]
 max-[1150px]:grid-cols-1">
 
-      <div className="flex h-[420px] min-h-0 w-full flex-col overflow-hidden rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]
-max-[1150px]:h-auto">
+      <DashboardRealtimeSection
 
-        <div className="mb-[14px] flex items-center justify-between">
+        reading={
+          latestReading
+        }
 
-          <div>
+        selectedMetric={
+          selectedMetric
+        }
 
-            <h2  className="m-0 text-base font-semibold text-[#344054]">
-              Real-Time
-            </h2>
+        onMetricSelect={
+          setSelectedMetric
+        }
 
-            <p className="mt-[5px] mb-0 text-xs leading-5 text-[#98a2b3]">
-              Current readings from live data
-            </p>
-
-          </div>
-
-
-          <span className="flex items-center gap-1.5 rounded-lg bg-green-50 px-2.5 py-1.5 text-[11px] font-medium text-green-600">
-
-            <span className="h-[7px] w-[7px] rounded-full bg-green-500"/>
-            Live
-
-          </span>
-
-        </div>
-
-
-        {latestReading ? (
-
-          <div className="grid min-h-0 flex-1 grid-cols-2 gap-2.5
-          overflow-y-auto
-          overflow-x-hidden
-          pr-[5px]
-          max-[1150px]:grid-cols-4
-          max-[1150px]:overflow-y-visible
-          max-[850px]:grid-cols-2
-          max-[650px]:grid-cols-2
-          [&::-webkit-scrollbar]:w-[5px]
-          [&::-webkit-scrollbar-track]:bg-transparent
-          [&::-webkit-scrollbar-thumb]:rounded-full
-          [&::-webkit-scrollbar-thumb]:bg-[#d0d5dd]
-          hover:[&::-webkit-scrollbar-thumb]:bg-[#98a2b3]">
-
-            {realtimeMetrics.map(
-              (metric) => {
-
-                const info =
-                  metricInformation[
-                    metric
-                  ]
-
-
-                return (
-
-                  <RealtimeReadingCard
-                    key={metric}
-                    metric={metric}
-                    label={
-                      info.label
-                    }
-
-                    unit={
-                      info.unit
-                    }
-
-                    value={
-                      latestReading
-                        .values[
-                          metric
-                        ]
-                    }
-
-                    thresholds={
-                      mockThresholds[
-                        metric
-                      ] ?? []
-                    }
-
-                    selected={
-                      selectedMetric ===
-                      metric
-                    }
-
-                    onClick={() =>
-                      setSelectedMetric(
-                        metric
-                      )
-                    }
-                  />
-
-                )
-
-              }
-            )}
-
-          </div>
-
-        ) : (
-
-          <div className="dashboard-empty">
-
-            No readings available for
-            this device and date range.
-
-          </div>
-
-        )}
-
-      </div>
-
-      {/* ===================================
-          READINGS LIST
-      ==================================== */}
-
-      <section className="dashboard-card readings-card">
-
-
-        <div className="readings-header">
-
-          <div>
-
-            <h2>
-              Recent Readings
-            </h2>
-
-            <p>
-              Latest recorded sensor readings
-            </p>
-
-          </div>
-
-
-          <button
-            type="button"
-            className="view-all-readings-button"
-            onClick={() =>
-              navigate(
-                `${basePath}/dashboard/readings?device=${selectedDevice}&date=${endDate}`
-              )
-            }
-          >
-            View all readings
-
-          <ArrowRight size={15} />
-            
-          </button>
-
-        </div>
-
-
-
-        <div className="readings-list">
-
-
-          {dashboardReadings.map((reading) => (
-
-              <div
-                key={reading.id}
-                className="reading-wrapper"
-              >
-
-
-                <div className="reading-row">
-
-
-                  {/* TIME */}
-
-                  <div className="reading-time">
-
-                    <strong>
-                      {reading.time}
-                    </strong>
-
-                    <small>
-                      {reading.date}
-                    </small>
-
-                  </div>
-
-
-
-                  {/* SITE */}
-
-                  <div className="reading-site">
-
-                    <strong>
-                      {reading.site}
-                    </strong>
-
-                    <small>
-                      {reading.deviceId}
-                    </small>
-
-                  </div>
-
-
-
-                  {/* STATUS */}
-
-                  <span
-                    className={`
-                      reading-status
-                      ${getStatusClass(
-                        reading.status
-                      )}
-                    `}
-                  >
-                    {reading.status}
-                  </span>
-
-
-
-                  {/* VALUES */}
-
-                  <div className="reading-value">
-
-                    <small>
-                      CO
-                    </small>
-
-                    <strong>
-                      {formatValue(
-                        reading.values.co
-                      )}
-                    </strong>
-
-                  </div>
-
-
-                  <div className="reading-value">
-
-                    <small>
-                      NO2
-                    </small>
-
-                    <strong>
-                      {formatValue(
-                        reading.values.no2
-                      )}
-                    </strong>
-
-                  </div>
-
-
-                  <div className="reading-value">
-
-                    <small>
-                      PM2.5
-                    </small>
-
-                    <strong>
-                      {formatValue(
-                        reading.values.pm25
-                      )}
-                    </strong>
-
-                  </div>
-
-
-                  <div className="reading-value">
-
-                    <small>
-                      PM10
-                    </small>
-
-                    <strong>
-                      {formatValue(
-                        reading.values.pm10
-                      )}
-                    </strong>
-
-                  </div>
-
-
-
-                
-
-                </div>
-
-
-              </div>
-
-            ))}
-
-
-          {filteredReadings.length === 0 && (
-
-            <div className="dashboard-empty">
-
-              No readings found.
-
-            </div>
-
-          )}
-
-        </div>
-
-      </section>
+      />
 
             </div>
 
@@ -587,19 +265,30 @@ max-[1150px]:h-auto">
           GRAPH
       ==================================== */}
 
-      <section className="dashboard-card graph-card">
+      <section className="mb-[18px] rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
 
-        <div className="graph-header">
+        <div className="mb-4 flex items-start justify-between gap-5 max-[900px]:flex-col">
 
 
           <div>
 
-            <h2>
+            <h2 className="
+              m-0
+              text-base
+              font-semibold
+              text-[#344054]
+            ">
               Live Data - {currentMetric.label}
             </h2>
 
-            <p>
+            <p className="
+              mt-[5px]
+              mb-0
+              text-xs
+              leading-5
+              text-[#98a2b3]
+            ">
               Historical reading trend for
               selected parameter
             </p>
@@ -610,7 +299,14 @@ max-[1150px]:h-auto">
 
           {/* PARAMETER BUTTONS */}
 
-          <div className="metric-selector">
+          <div className="flex
+          max-w-[520px]
+          flex-wrap
+          justify-end
+          gap-[5px]
+
+          max-[900px]:max-w-none
+          max-[900px]:justify-start">
 
             {selectableMetrics.map(
               (metric) => (
@@ -620,11 +316,32 @@ max-[1150px]:h-auto">
 
                   key={metric}
 
-                  className={
+                  className={`
+                  cursor-pointer
+
+                  rounded-md
+                  border
+                  border-transparent
+
+                  px-[11px]
+                  py-[7px]
+
+                  text-[11px]
+                  font-medium
+
+                  transition-colors
+                  duration-200
+
+                  ${
                     selectedMetric === metric
-                      ? "metric-button metric-active"
-                      : "metric-button"
+                      ? "bg-[#183b70] text-white"
+                      : `
+                          bg-[#f1f4f8]
+                          text-[#667085]
+                          hover:text-[#183b70]
+                        `
                   }
+                `}
 
                   onClick={() =>
                     setSelectedMetric(metric)
@@ -648,80 +365,44 @@ max-[1150px]:h-auto">
 
 
 
-        <div className="graph-content">
+        <div className="grid grid-cols-[minmax(0,1fr)_170px] gap-5 max-[900px]:grid-cols-1">
 
 
           {/* REAL GRAPH */}
 
-          <div className="graph-container">
+            <ParameterTrendChart
 
-            {chartData.length > 0 ? (
+              data={
+                chartData
+              }
 
-              <ResponsiveContainer
-                width="100%"
-                height="100%"
-              >
+              label={
+                currentMetric.label
+              }
 
-                <LineChart
-                  data={chartData}
-                >
+              unit={
+                currentMetric.unit
+              }
 
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                  />
+              containerClassName="
+                h-[280px]
+                p-[14px]
+              "
 
-
-                  <XAxis
-                    dataKey="time"
-                  />
-
-
-                  <YAxis />
-
-
-                  <Tooltip
-                    formatter={(value) => [
-                      `${value} ${currentMetric.unit}`,
-                      currentMetric.label,
-                    ]}
-                  />
-
-
-                  <Line
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#2563eb"
-                    strokeWidth={2.5}
-                    dot={{
-                      r: 3,
-                    }}
-                    activeDot={{
-                      r: 5,
-                    }}
-                  />
-
-                </LineChart>
-
-              </ResponsiveContainer>
-
-            ) : (
-
-              <div className="dashboard-empty">
-                No graph data available.
-              </div>
-
-            )}
-
-          </div>
+            />
 
 
 
           {/* STATUS LEGEND */}
 
-          <div className="graph-legend">
+          <div className="flex flex-col px-2 py-3">
 
-            <h3>
+            <h3 className="
+              mb-[14px]
+              text-xs
+              font-semibold
+              text-[#475467]
+            ">
               Threshold
             </h3>
 
@@ -734,26 +415,42 @@ max-[1150px]:h-auto">
 
                   <span
                     key={threshold.status}
+                    className="
+                      mb-[7px]
+                      grid
+                      grid-cols-[8px_78px_1fr]
+                      items-center
+                      gap-2
+                    "
                   >
 
                     <i
-                      className={
-                        `legend-${
+                      className={`
+                        h-[7px]
+                        w-[7px]
+                        rounded-full
+
+                        ${thresholdDotStyles[
                           threshold.status
-                            .toLowerCase()
-                            .replaceAll(" ", "-")
-                        }`
-                      }
-                    >
-                    </i>
+                        ]}
+                      `}
+                    />
+                    
 
 
-                    <strong>
+                    <strong className="
+                            text-[11px]
+                            font-semibold
+                            text-[#344054]
+                          ">
                       {threshold.min} - {threshold.max}
                     </strong>
 
 
-                    <small>
+                    <small className="
+                      text-[11px]
+                      text-[#667085]
+                    ">
                       {threshold.status}
                     </small>
 
@@ -763,7 +460,10 @@ max-[1150px]:h-auto">
 
             ) : (
 
-              <p className="threshold-unavailable">
+              <p className="m-0
+                  text-[11px]
+                  leading-5
+                  text-[#98a2b3]">
                 Threshold information will be
                 available from parameter data.
               </p>
@@ -782,24 +482,52 @@ max-[1150px]:h-auto">
           SUPPORTING VISUALIZATIONS
       ==================================== */}
 
-      <section className="dashboard-rose-grid">
+      <section className="mt-[18px]
+          grid
+          grid-cols-2
+          gap-[18px]
+
+          max-[650px]:grid-cols-1">
 
 
         {/* =================================
             WIND ROSE
         ================================== */}
 
-        <div className="dashboard-card rose-card">
+        <div className="min-w-0
 
-          <div className="card-heading">
+          rounded-xl
+          border
+          border-[#edf0f5]
+          bg-white
+
+          p-5
+
+          shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
+
+          <div className="mb-[14px]
+            flex
+            items-center
+            justify-between">
 
             <div>
 
-              <h2>
+              <h2 className="
+                  m-0
+                  text-base
+                  font-semibold
+                  text-[#344054]
+                ">
                 Wind Rose
               </h2>
 
-              <p>
+              <p className="
+                mt-[5px]
+                mb-0
+                text-xs
+                leading-5
+                text-[#98a2b3]
+              ">
                 Wind direction distribution
               </p>
 
@@ -812,31 +540,103 @@ max-[1150px]:h-auto">
 
           {/* Temporary visual */}
 
-          <div className="wind-rose-placeholder">
+          <div className="relative
 
-            <span className="north">
+              mx-auto
+              my-[18px]
+
+              h-[175px]
+              w-[175px]
+
+              rounded-full
+              border
+              border-[#e5e7eb]
+              bg-slate-50">
+
+            <span className="absolute
+              top-[5px]
+              left-1/2
+              -translate-x-1/2
+
+              text-[9px]
+              font-semibold
+              text-[#667085]">
               N
             </span>
 
-            <span className="east">
+            <span className="absolute
+              top-1/2
+              right-[7px]
+
+              text-[9px]
+              font-semibold
+              text-[#667085]">
               E
             </span>
 
-            <span className="south">
+            <span className="absolute
+              bottom-[5px]
+              left-1/2
+              -translate-x-1/2
+
+              text-[9px]
+              font-semibold
+              text-[#667085]">
               S
             </span>
 
-            <span className="west">
+            <span className="absolute
+              top-1/2
+              left-[7px]
+
+              text-[9px]
+              font-semibold
+              text-[#667085]">
               W
             </span>
 
-            <div className="rose-circle rose-one">
+            <div className="absolute
+              top-1/2
+              left-1/2
+
+              h-[95px]
+              w-[95px]
+
+              -translate-x-1/2
+              -translate-y-1/2
+
+              rounded-full
+              border
+              border-[#dbe2ea]">
             </div>
 
-            <div className="rose-circle rose-two">
+            <div className="absolute
+              top-1/2
+              left-1/2
+
+              h-[50px]
+              w-[50px]
+
+              -translate-x-1/2
+              -translate-y-1/2
+
+              rounded-full
+              border
+              border-[#dbe2ea]">
             </div>
 
-            <div className="rose-line">
+            <div className="absolute
+              top-[22px]
+              left-[70px]
+
+              h-[65px]
+              w-1
+
+              origin-bottom
+              rotate-[25deg]
+
+              rounded-[10px]
+              bg-blue-600">
             </div>
 
           </div>
@@ -849,17 +649,40 @@ max-[1150px]:h-auto">
             POLLUTION ROSE
         ================================== */}
 
-        <div className="dashboard-card rose-card">
+        <div className="min-w-0
 
-          <div className="card-heading">
+          rounded-xl
+          border
+          border-[#edf0f5]
+          bg-white
+
+          p-5
+
+          shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
+
+          <div className="mb-[14px]
+            flex
+            items-center
+            justify-between">
 
             <div>
 
-              <h2>
+              <h2 className="
+                  m-0
+                  text-base
+                  font-semibold
+                  text-[#344054]
+                ">
                 Pollution Rose
               </h2>
 
-              <p>
+              <p className="
+                mt-[5px]
+                mb-0
+                text-xs
+                leading-5
+                text-[#98a2b3]
+              ">
                 Air pollution distribution
               </p>
 
@@ -870,9 +693,18 @@ max-[1150px]:h-auto">
           </div>
 
 
-          <div className="pollution-content">
+          <div className="flex
+            items-center
+            gap-5
 
-            <div className="pollution-rose-chart">
+            max-[650px]:flex-col">
+
+            <div className="h-[210px]
+              w-[210px]
+              shrink-0
+
+              rounded-full
+              bg-[#fafcff]">
 
               <ResponsiveContainer
                 width="100%"
@@ -916,30 +748,67 @@ max-[1150px]:h-auto">
             </div>
 
 
-            <div className="pollution-legend">
+            <div className="flex
+            flex-col
+            gap-[9px]">
 
-              <span>
-                <i className="legend-dangerous"></i>
+              <span className="
+                flex
+                items-center
+                gap-2
+
+                text-[11px]
+                text-[#667085]
+              ">
+                <i className="h-2 w-2 shrink-0 rounded-full bg-[#111827]"></i>
                 Dangerous
               </span>
 
-              <span>
-                <i className="legend-very-unhealthy"></i>
+              <span className="
+                flex
+                items-center
+                gap-2
+
+                text-[11px]
+                text-[#667085]
+              ">
+                <i className="h-2 w-2 shrink-0 rounded-full bg-[#ef4444]"></i>
                 Very Unhealthy
               </span>
 
-              <span>
-                <i className="legend-unhealthy"></i>
+              <span className="
+                flex
+                items-center
+                gap-2
+
+                text-[11px]
+                text-[#667085]
+              ">
+                <i className="h-2 w-2 shrink-0 rounded-full bg-[#f59e0b]"></i>
                 Unhealthy
               </span>
 
-              <span>
-                <i className="legend-moderate"></i>
+              <span className="
+                flex
+                items-center
+                gap-2
+
+                text-[11px]
+                text-[#667085]
+              ">
+                <i className="h-2 w-2 shrink-0 rounded-full bg-[#6366f1]"></i>
                 Moderate
               </span>
 
-              <span>
-                <i className="legend-good"></i>
+              <span className="
+                flex
+                items-center
+                gap-2
+
+                text-[11px]
+                text-[#667085]
+              ">
+                <i className="h-2 w-2 shrink-0 rounded-full bg-[#22c55e]"></i>
                 Good
               </span>
 

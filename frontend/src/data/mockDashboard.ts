@@ -199,7 +199,7 @@ export const pollutionRoseData = [
   These are MOCK READINGS.
 
   Later this array will be replaced by
-  readings returned from your backend.
+  readings returned from backend.
 */
 
 /*export const mockDashboardReadings: DashboardReading[] = [
@@ -375,6 +375,15 @@ export const pollutionRoseData = [
     },
   },
 ]*/
+
+const roundToTwo = (
+  value: number
+) => {
+  return Math.round(
+    (value + Number.EPSILON) * 100
+  ) / 100
+}
+
 const hourlyMockValues = [
   3.25,
   3.18,
@@ -433,35 +442,44 @@ DashboardReading[] =
 
         values: {
 
-          aqi:
-            hour >= 8 &&
-            hour <= 10
-              ? 108
-              : 72,
+            aqi:
+              hour >= 8 &&
+              hour <= 10
+                ? 108
+                : 72,
 
-          co: coValue,
+            co: roundToTwo(
+              coValue
+            ),
 
-          no2:
-            20 + hour * 0.7,
+            no2: roundToTwo(
+              20 + hour * 0.7
+            ),
 
-          so2:
-            12 + hour * 0.3,
+            so2: roundToTwo(
+              12 + hour * 0.3
+            ),
 
-          pm25:
-            35 + hour * 1.2,
+            pm25: roundToTwo(
+              35 + hour * 1.2
+            ),
 
-          pm10:
-            60 + hour * 1.8,
+            pm10: roundToTwo(
+              60 + hour * 1.8
+            ),
 
-          co2:
-            350 + hour * 1.1,
+            co2: roundToTwo(
+              350 + hour * 1.1
+            ),
 
-          nh3:
-            1.1 + hour * 0.02,
+            nh3: roundToTwo(
+              1.1 + hour * 0.02
+            ),
 
-          h2s:
-            0.4 + hour * 0.01,
-        },
+            h2s: roundToTwo(
+              0.4 + hour * 0.01
+            ),
+          },
       }
     }
   )

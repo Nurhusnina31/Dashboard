@@ -1,10 +1,10 @@
 import {useMemo, useState,} from "react"
 import {useNavigate, useSearchParams, useLocation} from "react-router-dom"
-import {ArrowLeft, ChevronRight, Download,} from "lucide-react"
+import {ArrowLeft, Download,} from "lucide-react"
 import {mockDashboardReadings,} from "../../data/mockDashboard"
 import {devices,} from "../../data/mockDevices"
  
-import "./allReadings.css"
+import ReadingRow from "../../components/readings/ReadingRow"
 
 import {downloadCsv,} from "../../utils/downloadCsv"
 
@@ -198,34 +198,30 @@ function AllReadings() {
     }
 
 
-  /*
-    =====================================
-    STATUS CLASS
-    =====================================
-  */
-
-  const getStatusClass = (
-    status: string
-  ) => {
-
-    return status
-      .toLowerCase()
-      .replaceAll(" ", "-")
-  }
-
-
   return (
 
-    <div className="all-readings-page">
+    <div className="min-h-screen w-full box-border bg-[#f6f8fc] px-7 py-6 max-[650px]:p-[18px]">
 
 
     {/* BACK TO DASHBOARD */}
 
-    <div className="all-readings-back-row">
+    <div className=" mb-[14px] flex items-center">
 
       <button
         type="button"
-        className="all-readings-back"
+        className="inline-flex cursor-pointer items-center gap-[7px] border-0 bg-transparent
+        px-1
+        py-1.5
+
+        text-[13px]
+        font-semibold
+        text-[#475467]
+
+        transition-all
+        duration-200
+
+        hover:-translate-x-0.5
+        hover:text-blue-600"
 
         onClick={() =>
           navigate(`${basePath}/dashboard`)
@@ -243,18 +239,43 @@ function AllReadings() {
           FILTER
       ==================================== */}
 
-      <section className="all-readings-filter">
+      <section className="mb-4 flex items-end gap-4 rounded-[10px] border border-[#edf0f5] bg-white
+        px-4
+        py-[14px]
+
+        shadow-[0_2px_8px_rgba(15,23,42,0.04)]
+
+        max-[850px]:flex-wrap
+
+        max-[650px]:flex-col
+        max-[650px]:items-stretch">
 
 
         {/* DEVICE */}
 
-        <div className="all-readings-filter-item">
+        <div className="flex flex-col gap-[5px]">
 
-          <label>
+          <label className="text-xs font-semibold text-[#475467]">
             Device
           </label>
 
-          <select
+          <select className="h-[42px] min-w-[180px] box-border rounded-lg border
+              border-[#d9dee8]
+              bg-white
+
+              px-[13px]
+
+              text-[13px]
+              text-[#344054]
+
+              outline-none
+
+              focus:border-blue-600
+              focus:ring-[3px]
+              focus:ring-blue-600/10
+
+              max-[650px]:w-full
+            "
             value={selectedDevice}
 
             onChange={(e) =>
@@ -283,14 +304,29 @@ function AllReadings() {
 
         {/* DATE */}
 
-        <div className="all-readings-filter-item">
+        <div className="flex flex-col gap-[5px]">
 
-          <label>
+          <label className="text-xs font-semibold text-[#475467]">
             Date
           </label>
 
           <input
             type="date"
+            className="h-[42px] min-w-[160px] box-border rounded-lg border border-[#d9dee8] bg-white
+
+              px-[13px]
+
+              text-[13px]
+              text-[#344054]
+
+              outline-none
+
+              focus:border-blue-600
+              focus:ring-[3px]
+              focus:ring-blue-600/10
+
+              max-[650px]:w-full
+            "
 
             value={selectedDate}
 
@@ -305,13 +341,26 @@ function AllReadings() {
 
         {/* INTERVAL */}
 
-        <div className="all-readings-filter-item">
+        <div className="flex flex-col gap-[5px]">
 
-          <label>
+          <label className="text-xs font-semibold text-[#475467]">
             Reading Frequency
           </label>
 
-          <select
+          <select className="h-[42px] min-w-[180px] box-border rounded-lg border border-[#d9dee8]
+            bg-white
+            px-[13px]
+
+            text-[13px]
+            text-[#344054]
+            outline-none
+
+            focus:border-blue-600
+            focus:ring-[3px]
+            focus:ring-blue-600/10
+
+            max-[650px]:w-full"
+
             value={selectedInterval}
 
             onChange={(e) =>
@@ -345,13 +394,20 @@ function AllReadings() {
 
         {/* RECORD COUNT */}
 
-        <div className="all-readings-count">
+        <div className="ml-auto flex flex-col gap-[3px] rounded-lg border border-[#edf0f5] bg-slate-50
+        px-[14px]
+        py-[7px]
 
-          <small>
+        max-[850px]:ml-0
+
+        max-[650px]:w-full
+        max-[650px]:box-border">
+
+          <small className="text-[11px] text-[#98a2b3]">
             Total Readings
           </small>
 
-          <strong>
+          <strong className="text-lg font-bold text-[#183b70]">
             {intervalReadings.length}
           </strong>
 
@@ -361,7 +417,26 @@ function AllReadings() {
 
         <button
           type="button"
-          className="all-readings-export-button"
+          className="flex h-[42px] cursor-pointer items-center justify-center gap-[7px] rounded-lg border
+            border-[#183b70]
+            bg-[#183b70]
+
+            px-[15px]
+
+            text-xs
+            font-semibold
+            text-white
+
+            transition-colors
+            duration-200
+
+            hover:border-[#102f5c]
+            hover:bg-[#102f5c]
+
+            disabled:cursor-not-allowed
+            disabled:border-[#e5e7eb]
+            disabled:bg-[#e5e7eb]
+            disabled:text-[#98a2b3]"
 
           onClick={
             handleExportReadings
@@ -386,25 +461,25 @@ function AllReadings() {
           READINGS
       ==================================== */}
 
-      <section className="all-readings-card">
+      <section className="rounded-[10px] border border-[#edf0f5] bg-white p-4 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
 
-        <div className="all-readings-card-header">
+        <div className="mb-[14px] flex items-center justify-between">
 
           <div>
 
-            <h2>
+            <h2 className="m-0 text-base font-semibold text-[#344054]">
               Readings
             </h2>
 
-            <p>
+            <p className="mt-1 mb-0 text-xs leading-5 text-[#98a2b3]">
               {selectedDate}
             </p>
 
           </div>
 
 
-          <span>
+          <span className="rounded-full bg-slate-100 px-2.5 py-1.5 text-[11px] font-medium text-[#667085]">
             {intervalReadings.length}
             {" "}records
           </span>
@@ -413,151 +488,27 @@ function AllReadings() {
 
 
 
-        <div className="all-readings-list">
+        <div className="flex flex-col gap-[7px]">
 
 
           {intervalReadings.map(
             (reading) => (
 
-              <div
+              <ReadingRow
                 key={reading.id}
-                className="all-reading-row"
-              >
 
+                reading={reading}
 
-                {/* TIME */}
+                variant="full"
 
-                <div className="all-reading-time">
+                showDetailsButton
 
-                  <strong>
-                    {reading.time}
-                  </strong>
-
-                  <small>
-                    {reading.date}
-                  </small>
-
-                </div>
-
-
-
-                {/* SITE */}
-
-                <div className="all-reading-site">
-
-                  <strong>
-                    {reading.site}
-                  </strong>
-
-                  <small>
-                    {reading.deviceId}
-                  </small>
-
-                </div>
-
-
-
-                {/* STATUS */}
-
-                <span
-                  className={`
-                    reading-status
-                    ${getStatusClass(
-                      reading.status
-                    )}
-                  `}
-                >
-                  {reading.status}
-                </span>
-
-
-
-                {/* CO */}
-
-                <div className="all-reading-value">
-
-                  <small>
-                    CO
-                  </small>
-
-                  <strong>
-                    {reading.values.co}
-                  </strong>
-
-                </div>
-
-
-
-                {/* NO2 */}
-
-                <div className="all-reading-value">
-
-                  <small>
-                    NO2
-                  </small>
-
-                  <strong>
-                    {reading.values.no2}
-                  </strong>
-
-                </div>
-
-
-
-                {/* PM2.5 */}
-
-                <div className="all-reading-value">
-
-                  <small>
-                    PM2.5
-                  </small>
-
-                  <strong>
-                    {reading.values.pm25}
-                  </strong>
-
-                </div>
-
-
-
-                {/* PM10 */}
-
-                <div className="all-reading-value">
-
-                  <small>
-                    PM10
-                  </small>
-
-                  <strong>
-                    {reading.values.pm10}
-                  </strong>
-
-                </div>
-
-
-
-                {/* VIEW DETAILS */}
-
-                <button
-                  type="button"
-                  className="all-reading-details-button"
-
-                  onClick={() =>
-                    navigate(
-                      `${basePath}/dashboard/readings/${reading.id}`
-                    )
-                  }
-                >
-
-                  View details
-
-                  <ChevronRight
-                    size={14}
-                  />
-
-                </button>
-
-              </div>
+                onViewDetails={() =>
+                  navigate(
+                    `${basePath}/dashboard/readings/${reading.id}`
+                  )
+                }
+              />
 
             )
           )}
@@ -568,7 +519,7 @@ function AllReadings() {
 
           {intervalReadings.length === 0 && (
 
-            <div className="all-readings-empty">
+            <div className="flex min-h-[160px] items-center justify-center text-center text-[11px] text-[#98a2b3]">
 
               No readings were found for
               this device and date.

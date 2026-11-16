@@ -1,14 +1,15 @@
 import { useState } from "react"
 import {useNavigate, useParams,} from "react-router-dom"
 import {ArrowLeft,} from "lucide-react"
-import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,} from "recharts"
+//import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,} from "recharts"
 
 import {mockDashboardReadings, metricInformation, mockThresholds} from "../../data/mockDashboard"
-import type {MetricKey,} from "../../data/mockDashboard"
+import type {MetricKey, ReadingStatus,} from "../../data/mockDashboard"
 import {devices,} from "../../data/mockDevices"
 import RealtimeReadingCard from "../../components/widgets/realtimeReadingCard"
+import ParameterTrendChart from "../../components/widgets/ParameterTrendChart"
 
-import "./readingDetails.css"
+
 
 
 
@@ -67,21 +68,22 @@ function ReadingDetails() {
 
     return (
 
-      <div className="reading-details-page">
+      <div className="min-h-screen w-full box-border bg-[#f6f8fc] px-7 pt-[22px] pb-8 max-[650px]:p-[18px]">
 
-        <div className="reading-not-found">
+        <div className="mx-auto my-20 max-w-[500px] rounded-xl border border-[#edf0f5] bg-white p-[35px] text-center shadow-[0_3px_12px_rgba(15,23,42,0.06)]">
 
-          <h2>
+          <h2 className="mb-2 text-xl font-semibold text-[#344054]">
             Reading not found
           </h2>
 
-          <p>
+          <p className="mb-[18px] text-[13px] text-[#98a2b3]">
             The selected reading could not
             be found.
           </p>
 
           <button
             type="button"
+            className="h-10 cursor-pointer rounded-[7px] border-0 bg-[#183b70] px-[18px] text-[13px] font-medium text-white"
             onClick={() =>
               navigate("/dashboard")
             }
@@ -171,24 +173,51 @@ function ReadingDetails() {
     =====================================
   */
 
-  const statusClass =
-    reading.status
-      .toLowerCase()
-      .replaceAll(" ", "-")
+  const statusStyles:
+  Record<ReadingStatus, string> = {
+
+  Good:
+    "bg-[#dcfce7] text-[#16a34a]",
+
+  Moderate:
+    "bg-[#dbeafe] text-[#2563eb]",
+
+  Unhealthy:
+    "bg-[#fef3c7] text-[#d97706]",
+
+  "Very Unhealthy":
+    "bg-[#fee2e2] text-[#dc2626]",
+
+  Dangerous:
+    "bg-[#e5e7eb] text-[#111827]",
+}
 
 
   return (
 
-    <div className="reading-details-page">
+    <div className="min-h-screen w-full box-border bg-[#f6f8fc] px-7 pt-[22px] pb-8 max-[650px]:p-[18px]">
 
 
       {/* BACK BUTTON */}
 
-      <div className="reading-details-back-row">
+      <div className=" mb-[14px] flex items-center">
 
         <button
           type="button"
-          className="reading-back-button"
+          className="inline-flex cursor-pointer items-center gap-[7px] border-0 bg-transparent
+
+          px-1
+          py-1.5
+
+          text-[13px]
+          font-semibold
+          text-[#475467]
+
+          transition-all
+          duration-200
+
+          hover:-translate-x-0.5
+          hover:text-blue-600"
 
           onClick={() =>
             navigate(-1)
@@ -207,27 +236,28 @@ function ReadingDetails() {
           TOP SECTION
       ==================================== */}
 
-      <div className="reading-details-top">
+      <div className=" mb-[18px] grid grid-cols-[minmax(300px,0.75fr)_minmax(0,2fr)] gap-[18px]  max-[900px]:grid-cols-1">
 
 
         {/* =================================
             INFORMATION
         ================================== */}
 
-        <section className="reading-info-card">
+        <section className="rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
-          <h2>
+          <h2 className="mb-4 text-base font-semibold text-[#344054]">
             Information
           </h2>
 
 
-          <div className="reading-info-row">
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
+          max-[650px]:grid-cols-[95px_1fr]">
 
-            <span>
+            <span  className="text-xs font-medium text-[#667085]">
               Time
             </span>
 
-            <strong>
+            <strong className="text-[13px] font-semibold text-[#1f2937]">
               {reading.date}
               {" "}
               {reading.time}
@@ -236,56 +266,59 @@ function ReadingDetails() {
           </div>
 
 
-          <div className="reading-info-row">
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
+          max-[650px]:grid-cols-[95px_1fr]">
 
-            <span>
+            <span  className="text-xs font-medium text-[#667085]">
               Location
             </span>
 
-            <strong>
+            <strong className="text-[13px] font-semibold text-[#1f2937]">
               {reading.site}
             </strong>
 
           </div>
 
 
-          <div className="reading-info-row">
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
+          max-[650px]:grid-cols-[95px_1fr]">
 
-            <span>
+            <span className="text-xs font-medium text-[#667085]">
               Device
             </span>
 
-            <strong>
+            <strong className="text-[13px] font-semibold text-[#1f2937]">
               {reading.deviceId}
             </strong>
 
           </div>
 
 
-          <div className="reading-info-row">
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
+          max-[650px]:grid-cols-[95px_1fr]">
 
-            <span>
+            <span  className="text-xs font-medium text-[#667085]">
               AQI Category
             </span>
 
             <strong
-              className={
-                `reading-detail-status ${statusClass}`
-              }
-            >
+              className={`w-fit rounded-full px-2.5 py-1.5 text-[11px] font-semibold
+
+                ${statusStyles[reading.status]}`}>
               {reading.status}
             </strong>
 
           </div>
 
 
-          <div className="reading-info-row">
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
+          max-[650px]:grid-cols-[95px_1fr]">
 
-            <span>
+            <span  className="text-xs font-medium text-[#667085]">
               Latitude
             </span>
 
-            <strong>
+            <strong className="text-[13px] font-semibold text-[#1f2937]">
 
               {
                 selectedDevice
@@ -298,13 +331,14 @@ function ReadingDetails() {
           </div>
 
 
-          <div className="reading-info-row">
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
+          max-[650px]:grid-cols-[95px_1fr]">
 
-            <span>
+            <span  className="text-xs font-medium text-[#667085]">
               Longitude
             </span>
 
-            <strong>
+            <strong className="text-[13px] font-semibold text-[#1f2937]">
 
               {
                 selectedDevice
@@ -324,19 +358,19 @@ function ReadingDetails() {
             PARAMETER GRAPH
         ================================== */}
 
-        <section className="reading-chart-card">
+        <section className=" rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
-          <div className="reading-chart-heading">
+          <div className="mb-[14px]">
 
             <div>
 
-              <h2>
+              <h2 className="m-0 text-base font-semibold text-[#344054]">
                 Parameter -
                 {" "}
                 {selectedMetricInfo.label}
               </h2>
 
-              <p>
+              <p className="mt-[5px] mb-0 text-xs leading-5 text-[#98a2b3]">
                 Reading trend for the selected
                 parameter.
               </p>
@@ -345,63 +379,34 @@ function ReadingDetails() {
 
           </div>
 
+          {/*Chart-dashboard.tsx + readingDetails.tsx*/}
+          <ParameterTrendChart
 
-          <div className="reading-detail-chart">
+              data={
+                graphData
+              }
 
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
+              label={
+                selectedMetricInfo.label
+              }
 
-              <LineChart
-                data={graphData}
-              >
+              unit={
+                selectedMetricInfo.unit
+              }
 
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
+              containerClassName="
+                h-[270px]
 
+                border
+                border-[#f0f2f5]
 
-                <XAxis
-                  dataKey="time"
-                />
+                p-3
 
+                max-[900px]:h-[240px]
+                max-[650px]:h-[210px]
+              "
 
-                <YAxis />
-
-
-                <Tooltip
-                  formatter={(value) => [
-                    `${value} ${selectedMetricInfo.unit}`,
-                    selectedMetricInfo.label,
-                  ]}
-                />
-
-
-                <Line
-                  type="monotone"
-
-                  dataKey="value"
-
-                  stroke="#2563eb"
-
-                  strokeWidth={2.5}
-
-                  dot={{
-                    r: 3,
-                  }}
-
-                  activeDot={{
-                    r: 5,
-                  }}
-                />
-
-              </LineChart>
-
-            </ResponsiveContainer>
-
-          </div>
+            />
 
         </section>
 
@@ -494,54 +499,54 @@ function ReadingDetails() {
           ENVIRONMENTAL + NOISE
       ==================================== */}
 
-      <div className="reading-extra-sections">
+      <div className="grid grid-cols-2 gap-4 max-[900px]:grid-cols-1">
 
 
         {/* ENVIRONMENTAL */}
 
-        <section className="reading-extra-card">
+        <section className="rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
-          <h2>
+          <h2 className="mb-4 text-base font-semibold text-[#344054]">
             Environmental
           </h2>
 
 
-          <div className="reading-extra-grid">
+          <div className="grid grid-cols-3 gap-2.5 max-[650px]:grid-cols-1">
 
 
-            <div>
+            <div  className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
 
-              <small>
+              <small className="text-[11px] text-[#667085]">
                 Temperature
               </small>
 
-              <strong>
+              <strong className="text-sm font-semibold text-[#344054]">
                 -
               </strong>
 
             </div>
 
 
-            <div>
+            <div className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
 
-              <small>
+              <small className="text-[11px] text-[#667085]">
                 Humidity
               </small>
 
-              <strong>
+              <strong className="text-sm font-semibold text-[#344054]">
                 -
               </strong>
 
             </div>
 
 
-            <div>
+            <div className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
 
-              <small>
+              <small className="text-[11px] text-[#667085]">
                 Wind Speed
               </small>
 
-              <strong>
+              <strong className="text-sm font-semibold text-[#344054]">
                 -
               </strong>
 
@@ -556,49 +561,49 @@ function ReadingDetails() {
 
         {/* NOISE */}
 
-        <section className="reading-extra-card">
+        <section className="rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
-          <h2>
+          <h2 className="mb-4 text-base font-semibold text-[#344054]">
             Noise Measurements
           </h2>
 
 
-          <div className="reading-extra-grid">
+          <div className="grid grid-cols-3 gap-2.5 max-[650px]:grid-cols-1">
 
 
-            <div>
+            <div className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
 
-              <small>
+              <small className="text-[11px] text-[#667085]">
                 Leq
               </small>
 
-              <strong>
+              <strong className="text-sm font-semibold text-[#344054]">
                 -
               </strong>
 
             </div>
 
 
-            <div>
+            <div className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
 
-              <small>
+              <small className="text-[11px] text-[#667085]">
                 Lmin
               </small>
 
-              <strong>
+              <strong className="text-sm font-semibold text-[#344054]">
                 -
               </strong>
 
             </div>
 
 
-            <div>
+            <div className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
 
-              <small>
+              <small className="text-[11px] text-[#667085]">
                 Lmax
               </small>
 
-              <strong>
+              <strong className="text-sm font-semibold text-[#344054]">
                 -
               </strong>
 
