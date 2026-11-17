@@ -1,8 +1,15 @@
-import {useEffect,useState,} from "react"
-import {X,} from "lucide-react"
+import {
+  useEffect,
+  useState,
+} from "react"
 
-import type {ParameterData,} from "../../types/profile"
-import "./editParameter.css"
+import type {
+  ParameterData,
+} from "../../types/profile"
+
+import Drawer
+  from "../widgets/DrawerPanel"
+
 
 type EditParameterModalProps = {
 
@@ -13,10 +20,9 @@ type EditParameterModalProps = {
 
   onClose: () => void
 
-  onSave:
-    (
-      parameter: ParameterData
-    ) => void
+  onSave: (
+    parameter: ParameterData
+  ) => void
 }
 
 
@@ -26,6 +32,13 @@ function EditParameterModal({
   onClose,
   onSave,
 }: EditParameterModalProps) {
+
+
+  /*
+    =====================================
+    EDIT STATE
+    =====================================
+  */
 
   const [
     selectedUnit,
@@ -39,6 +52,15 @@ function EditParameterModal({
   ] = useState(2)
 
 
+
+  /*
+    =====================================
+    LOAD PARAMETER VALUES
+    =====================================
+
+    Whenever another parameter is selected,
+    copy its current settings into the form.
+  */
 
   useEffect(() => {
 
@@ -60,14 +82,22 @@ function EditParameterModal({
 
 
 
-  if (
-    !isOpen ||
-    !parameter
-  ) {
+  /*
+    If no parameter is selected,
+    nothing should be displayed.
+  */
+
+  if (!parameter) {
     return null
   }
 
 
+
+  /*
+    =====================================
+    SAVE
+    =====================================
+  */
 
   const handleSave = () => {
 
@@ -82,401 +112,713 @@ function EditParameterModal({
         decimalPlaces,
 
     })
+
   }
 
 
+
+  /*
+    =====================================
+    PREVIEW VALUE
+    =====================================
+  */
 
   const exampleValue =
     21.4353454
 
 
 
+  /*
+    Options used for decimal precision.
+  */
+
+  const decimalOptions = [
+
+    {
+      value: 0,
+      format: "XX",
+      example: "21",
+    },
+
+    {
+      value: 1,
+      format: "XX.X",
+      example: "21.4",
+    },
+
+    {
+      value: 2,
+      format: "XX.XX",
+      example: "21.44",
+    },
+
+    {
+      value: 3,
+      format: "XX.XXX",
+      example: "21.435",
+    },
+
+    {
+      value: 4,
+      format: "XX.XXXX",
+      example: "21.4354",
+    },
+
+  ]
+
+
+
   return (
 
-    <div
-      className="parameter-modal-overlay"
+    <Drawer
 
-      onClick={onClose}
-    >
+      isOpen={
+        isOpen
+      }
 
-      <div
-        className="parameter-modal"
+      onClose={
+        onClose
+      }
 
-        onClick={(e) =>
-          e.stopPropagation()
-        }
-      >
+      title="Edit Parameter"
+
+      description={
+        `Configure display settings for ${parameter.name}.`
+      }
+
+      /*
+        Parameter editing needs less space
+        than Edit Profile.
+      */
+
+      widthClassName="
+        max-w-[520px]
+      "
 
 
-        {/* HEADER */}
+      /*
+        =====================================
+        DRAWER FOOTER
+        =====================================
+      */
 
-        <div className="parameter-modal-header">
+      footer={
 
-          <div>
-
-            <h3>
-              Edit Parameter
-            </h3>
-
-            <p>
-              Configure display settings for{" "}
-              {parameter.name}.
-            </p>
-
-          </div>
-
+        <>
 
           <button
             type="button"
-            className="parameter-modal-close"
+
+            className="
+              h-10
+              min-w-[105px]
+
+              cursor-pointer
+
+              rounded-lg
+
+              border
+              border-[#d9dee8]
+
+              bg-white
+
+              px-4
+
+              text-xs
+              font-semibold
+              text-[#475467]
+
+              transition-colors
+              duration-200
+
+              hover:bg-slate-50
+
+              max-[650px]:w-full
+            "
 
             onClick={
               onClose
             }
           >
 
-            <X size={18} />
-
-          </button>
-
-        </div>
-
-
-
-        {/* BODY */}
-
-        <div className="parameter-modal-body">
-
-
-          {/* PARAMETER */}
-
-          <div className="parameter-form-group">
-
-            <label>
-              Parameter
-            </label>
-
-            <input
-              type="text"
-
-              value={
-                parameter.name
-              }
-
-              disabled
-            />
-
-          </div>
-
-
-
-          {/* FORMULA */}
-
-          <div className="parameter-form-group">
-
-            <label>
-              Formula
-            </label>
-
-            <input
-              type="text"
-
-              value={
-                parameter.formula
-              }
-
-              disabled
-            />
-
-          </div>
-
-
-
-          {/* DESCRIPTION */}
-
-          <div className="parameter-form-group">
-
-            <label>
-              Description
-            </label>
-
-            <input
-              type="text"
-
-              value={
-                parameter.description
-              }
-
-              disabled
-            />
-
-          </div>
-
-
-
-          {/* UNIT */}
-
-          <div className="parameter-form-group">
-
-            <label>
-              Display Unit
-            </label>
-
-            <select
-              value={
-                selectedUnit
-              }
-
-              onChange={(e) =>
-                setSelectedUnit(
-                  e.target.value
-                )
-              }
-            >
-
-              {
-                parameter
-                  .availableUnits
-                  .map(
-                    (unit) => (
-
-                      <option
-                        key={unit}
-                        value={unit}
-                      >
-
-                        {unit}
-
-                      </option>
-
-                    )
-                  )
-              }
-
-            </select>
-
-          </div>
-
-
-
-          {/* DECIMAL PRECISION */}
-
-          <div className="parameter-form-group">
-
-            <label>
-              Decimal Precision
-            </label>
-
-
-            <div className="decimal-options">
-
-
-              <button
-                type="button"
-
-                className={
-                  decimalPlaces === 0
-                    ? "decimal-option decimal-option-active"
-                    : "decimal-option"
-                }
-
-                onClick={() =>
-                  setDecimalPlaces(0)
-                }
-              >
-
-                <strong>
-                  XX
-                </strong>
-
-                <span>
-                  21
-                </span>
-
-              </button>
-
-
-
-              <button
-                type="button"
-
-                className={
-                  decimalPlaces === 1
-                    ? "decimal-option decimal-option-active"
-                    : "decimal-option"
-                }
-
-                onClick={() =>
-                  setDecimalPlaces(1)
-                }
-              >
-
-                <strong>
-                  XX.X
-                </strong>
-
-                <span>
-                  21.4
-                </span>
-
-              </button>
-
-
-
-              <button
-                type="button"
-
-                className={
-                  decimalPlaces === 2
-                    ? "decimal-option decimal-option-active"
-                    : "decimal-option"
-                }
-
-                onClick={() =>
-                  setDecimalPlaces(2)
-                }
-              >
-
-                <strong>
-                  XX.XX
-                </strong>
-
-                <span>
-                  21.44
-                </span>
-
-              </button>
-
-
-
-              <button
-                type="button"
-
-                className={
-                  decimalPlaces === 3
-                    ? "decimal-option decimal-option-active"
-                    : "decimal-option"
-                }
-
-                onClick={() =>
-                  setDecimalPlaces(3)
-                }
-              >
-
-                <strong>
-                  XX.XXX
-                </strong>
-
-                <span>
-                  21.435
-                </span>
-
-              </button>
-
-
-
-              <button
-                type="button"
-
-                className={
-                  decimalPlaces === 4
-                    ? "decimal-option decimal-option-active"
-                    : "decimal-option"
-                }
-
-                onClick={() =>
-                  setDecimalPlaces(4)
-                }
-              >
-
-                <strong>
-                  XX.XXXX
-                </strong>
-
-                <span>
-                  21.4354
-                </span>
-
-              </button>
-
-
-            </div>
-
-          </div>
-
-
-
-          {/* PREVIEW */}
-
-          <div className="parameter-preview">
-
-            <div>
-
-              <small>
-                Preview
-              </small>
-
-              <p>
-                How the value will
-                appear in the dashboard.
-              </p>
-
-            </div>
-
-
-            <strong>
-
-              {
-                exampleValue.toFixed(
-                  decimalPlaces
-                )
-              }
-
-              {" "}
-
-              {selectedUnit}
-
-            </strong>
-
-          </div>
-
-        </div>
-
-
-
-        {/* ACTIONS */}
-
-        <div className="parameter-modal-actions">
-
-          <button
-            type="button"
-            className="parameter-cancel-button"
-
-            onClick={
-              onClose
-            }
-          >
             Cancel
+
           </button>
+
 
 
           <button
             type="button"
-            className="parameter-save-button"
+
+            className="
+              h-10
+              min-w-[115px]
+
+              cursor-pointer
+
+              rounded-lg
+
+              border
+              border-blue-600
+
+              bg-blue-600
+
+              px-4
+
+              text-xs
+              font-semibold
+              text-white
+
+              transition-colors
+              duration-200
+
+              hover:border-blue-700
+              hover:bg-blue-700
+
+              max-[650px]:w-full
+            "
 
             onClick={
               handleSave
             }
           >
+
             Save Changes
+
           </button>
+
+        </>
+
+      }
+
+    >
+
+
+      {/* =====================================
+          PARAMETER
+      ====================================== */}
+
+      <div
+        className="
+          mb-[18px]
+
+          flex
+          flex-col
+          gap-[7px]
+        "
+      >
+
+        <label
+          htmlFor="parameter-name"
+
+          className="
+            text-xs
+            font-semibold
+            text-[#344054]
+          "
+        >
+          Parameter
+        </label>
+
+
+        <input
+          id="parameter-name"
+
+          type="text"
+
+          value={
+            parameter.name
+          }
+
+          disabled
+
+          className="
+            h-[42px]
+            w-full
+            box-border
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-slate-50
+
+            px-3
+
+            text-[13px]
+            text-[#667085]
+
+            outline-none
+
+            disabled:cursor-not-allowed
+          "
+        />
+
+      </div>
+
+
+
+      {/* =====================================
+          FORMULA
+      ====================================== */}
+
+      <div
+        className="
+          mb-[18px]
+
+          flex
+          flex-col
+          gap-[7px]
+        "
+      >
+
+        <label
+          htmlFor="parameter-formula"
+
+          className="
+            text-xs
+            font-semibold
+            text-[#344054]
+          "
+        >
+          Formula
+        </label>
+
+
+        <input
+          id="parameter-formula"
+
+          type="text"
+
+          value={
+            parameter.formula
+          }
+
+          disabled
+
+          className="
+            h-[42px]
+            w-full
+            box-border
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-slate-50
+
+            px-3
+
+            text-[13px]
+            text-[#667085]
+
+            outline-none
+
+            disabled:cursor-not-allowed
+          "
+        />
+
+      </div>
+
+
+
+      {/* =====================================
+          DESCRIPTION
+      ====================================== */}
+
+      <div
+        className="
+          mb-[18px]
+
+          flex
+          flex-col
+          gap-[7px]
+        "
+      >
+
+        <label
+          htmlFor="parameter-description"
+
+          className="
+            text-xs
+            font-semibold
+            text-[#344054]
+          "
+        >
+          Description
+        </label>
+
+
+        <input
+          id="parameter-description"
+
+          type="text"
+
+          value={
+            parameter.description
+          }
+
+          disabled
+
+          className="
+            h-[42px]
+            w-full
+            box-border
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-slate-50
+
+            px-3
+
+            text-[13px]
+            text-[#667085]
+
+            outline-none
+
+            disabled:cursor-not-allowed
+          "
+        />
+
+      </div>
+
+
+
+      {/* =====================================
+          DISPLAY UNIT
+      ====================================== */}
+
+      <div
+        className="
+          mb-[18px]
+
+          flex
+          flex-col
+          gap-[7px]
+        "
+      >
+
+        <label
+          htmlFor="parameter-unit"
+
+          className="
+            text-xs
+            font-semibold
+            text-[#344054]
+          "
+        >
+          Display Unit
+        </label>
+
+
+        <select
+          id="parameter-unit"
+
+          value={
+            selectedUnit
+          }
+
+          className="
+            h-[42px]
+            w-full
+            box-border
+
+            cursor-pointer
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-white
+
+            px-3
+
+            text-[13px]
+            text-[#344054]
+
+            outline-none
+
+            transition-all
+            duration-200
+
+            focus:border-blue-600
+            focus:ring-[3px]
+            focus:ring-blue-600/10
+          "
+
+          onChange={(e) =>
+            setSelectedUnit(
+              e.target.value
+            )
+          }
+        >
+
+          {
+            parameter
+              .availableUnits
+              .map(
+                (unit) => (
+
+                  <option
+                    key={
+                      unit
+                    }
+
+                    value={
+                      unit
+                    }
+                  >
+
+                    {unit}
+
+                  </option>
+
+                )
+              )
+          }
+
+        </select>
+
+      </div>
+
+
+
+      {/* =====================================
+          DECIMAL PRECISION
+      ====================================== */}
+
+      <div
+        className="
+          mb-[18px]
+
+          flex
+          flex-col
+          gap-[7px]
+        "
+      >
+
+        <label
+          className="
+            text-xs
+            font-semibold
+            text-[#344054]
+          "
+        >
+          Decimal Precision
+        </label>
+
+
+
+        <div
+          className="
+            grid
+            grid-cols-2
+            gap-2.5
+
+            max-[650px]:grid-cols-1
+          "
+        >
+
+          {
+            decimalOptions.map(
+              (option) => (
+
+                <button
+                  key={
+                    option.value
+                  }
+
+                  type="button"
+
+                  className={`
+                    flex
+                    min-h-[72px]
+                    cursor-pointer
+                    flex-col
+
+                    items-start
+                    justify-center
+
+                    gap-[5px]
+
+                    rounded-[9px]
+
+                    border
+
+                    px-[14px]
+                    py-3
+
+                    text-left
+
+                    transition-all
+                    duration-200
+
+                    ${
+                      decimalPlaces ===
+                      option.value
+
+                        ? `
+                            border-blue-600
+                            bg-blue-50
+
+                            shadow-[0_0_0_2px_rgba(37,99,235,0.08)]
+                          `
+
+                        : `
+                            border-[#e4e7ec]
+                            bg-slate-50
+
+                            hover:border-blue-200
+                            hover:bg-slate-100
+                          `
+                    }
+                  `}
+
+                  onClick={() =>
+                    setDecimalPlaces(
+                      option.value
+                    )
+                  }
+                >
+
+                  <strong
+                    className={`
+                      text-[13px]
+                      font-bold
+
+                      ${
+                        decimalPlaces ===
+                        option.value
+
+                          ? "text-blue-600"
+
+                          : "text-[#344054]"
+                      }
+                    `}
+                  >
+
+                    {option.format}
+
+                  </strong>
+
+
+                  <span
+                    className="
+                      text-[11px]
+                      text-[#98a2b3]
+                    "
+                  >
+
+                    {option.example}
+
+                  </span>
+
+                </button>
+
+              )
+            )
+          }
+
+        </div>
+
+      </div>
+
+
+
+      {/* =====================================
+          PREVIEW
+      ====================================== */}
+
+      <div
+        className="
+          flex
+          items-center
+          justify-between
+
+          gap-5
+
+          rounded-[9px]
+
+          border
+          border-[#e4e7ec]
+
+          bg-slate-50
+
+          px-4
+          py-[14px]
+
+          max-[650px]:flex-col
+          max-[650px]:items-start
+        "
+      >
+
+
+        <div>
+
+          <small
+            className="
+              block
+
+              text-[11px]
+              font-semibold
+              text-[#475467]
+            "
+          >
+            Preview
+          </small>
+
+
+          <p
+            className="
+              mt-[3px]
+              mb-0
+
+              text-[10px]
+              text-[#98a2b3]
+            "
+          >
+            How the value will
+            appear in the dashboard.
+          </p>
 
         </div>
 
 
+
+        <strong
+          className="
+            whitespace-nowrap
+
+            text-lg
+            font-bold
+            text-blue-600
+          "
+        >
+
+          {
+            exampleValue.toFixed(
+              decimalPlaces
+            )
+          }
+
+          {" "}
+
+          {selectedUnit}
+
+        </strong>
+
+
       </div>
 
-    </div>
+
+    </Drawer>
+
   )
 }
 

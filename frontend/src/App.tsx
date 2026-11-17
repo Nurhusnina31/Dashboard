@@ -13,7 +13,7 @@ import ActivityLogs from "./pages/admin/activityLogs"
 
 
 import MainLayout from "./layouts/MainLayout"
-import TitleManager from "./components/titleManager"
+import TitleManager from "./components/widgets/titleManager"
 
 
 

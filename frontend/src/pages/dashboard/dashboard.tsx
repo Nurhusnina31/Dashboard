@@ -255,6 +255,20 @@ max-[1150px]:grid-cols-1">
 
       />
 
+      <RecentReadings
+
+      readings={
+        dashboardReadings
+      }
+
+      onViewAll={() =>
+        navigate(
+          `${basePath}/dashboard/readings?device=${selectedDevice}&date=${endDate}`
+        )
+      }
+
+    />
+
             </div>
 
     </section>

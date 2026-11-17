@@ -16,10 +16,12 @@ import {
   mockActivityLogs,
 } from "../../data/mockActivityLogs"
 
-import "./activityLogs.css"
+import ActivityLogRow
+  from "../../components/admin/ActivityLogRow"
 
 
 function ActivityLogs() {
+
 
   /*
     =====================================
@@ -28,23 +30,28 @@ function ActivityLogs() {
 
     Example:
 
-    /admin/activity-logs?user=2
+      /admin/activity-logs?user=2
 
     userFromUrl = "2"
 
     If there is no ?user=...
     all activity logs will be shown.
+
+    This can remain even after the
+    backend/API is connected.
   */
 
-  const [searchParams] =
+  const [
+    searchParams,
+  ] =
     useSearchParams()
 
 
   const userFromUrl =
-    searchParams.get("user")
+    searchParams.get(
+      "user"
+    )
 
-    const [roleFilter, setRoleFilter] =
-  useState("All")
 
 
   /*
@@ -53,19 +60,38 @@ function ActivityLogs() {
     =====================================
   */
 
-  const [search, setSearch] =
+  const [
+    search,
+    setSearch,
+  ] =
     useState("")
 
 
-  const [moduleFilter, setModuleFilter] =
+  const [
+    roleFilter,
+    setRoleFilter,
+  ] =
     useState("All")
 
 
-  const [statusFilter, setStatusFilter] =
+  const [
+    moduleFilter,
+    setModuleFilter,
+  ] =
     useState("All")
 
 
-  const [dateFilter, setDateFilter] =
+  const [
+    statusFilter,
+    setStatusFilter,
+  ] =
+    useState("All")
+
+
+  const [
+    dateFilter,
+    setDateFilter,
+  ] =
     useState("")
 
 
@@ -74,6 +100,32 @@ function ActivityLogs() {
     =====================================
     FILTER ACTIVITY LOGS
     =====================================
+
+    BACKEND / API LATER:
+
+    CURRENT:
+    Filtering is performed on
+    mockActivityLogs.
+
+    LATER:
+
+    Option 1:
+    Fetch all logs from backend and
+    continue filtering here.
+
+    Option 2:
+    Send filters to backend:
+
+      GET /activity-logs
+        ?search=...
+        &role=...
+        &module=...
+        &status=...
+        &date=...
+        &user=...
+
+    Then frontend filtering may no
+    longer be necessary.
   */
 
   const filteredLogs =
@@ -81,6 +133,7 @@ function ActivityLogs() {
 
       return mockActivityLogs.filter(
         (log) => {
+
 
           /*
             SEARCH
@@ -93,65 +146,84 @@ function ActivityLogs() {
           const matchesSearch =
             log.user
               .toLowerCase()
-              .includes(searchValue) ||
+              .includes(
+                searchValue
+              ) ||
 
             log.action
               .toLowerCase()
-              .includes(searchValue) ||
+              .includes(
+                searchValue
+              ) ||
 
             log.module
               .toLowerCase()
-              .includes(searchValue) ||
+              .includes(
+                searchValue
+              ) ||
 
             log.description
               .toLowerCase()
-              .includes(searchValue)
+              .includes(
+                searchValue
+              )
+
 
 
           /*
-            MODULE FILTER
+            ROLE
           */
-        
-            const matchesRole =
-                roleFilter === "All" ||
-                log.role === roleFilter
+
+          const matchesRole =
+            roleFilter === "All" ||
+            log.role ===
+              roleFilter
+
+
+
+          /*
+            MODULE
+          */
 
           const matchesModule =
             moduleFilter === "All" ||
-            log.module === moduleFilter
+            log.module ===
+              moduleFilter
+
 
 
           /*
-            STATUS FILTER
+            STATUS
           */
 
           const matchesStatus =
             statusFilter === "All" ||
-            log.status === statusFilter
+            log.status ===
+              statusFilter
+
 
 
           /*
-            DATE FILTER
+            DATE
           */
 
           const matchesDate =
             dateFilter === "" ||
-            log.date === dateFilter
+            log.date ===
+              dateFilter
+
 
 
           /*
-            USER FILTER
-
-            If userFromUrl does not exist,
-            show all users.
-
-            If userFromUrl exists,
-            show only that user's logs.
+            USER FROM URL
           */
 
           const matchesUser =
             !userFromUrl ||
-            log.userId === Number(userFromUrl)
+            log.userId ===
+              Number(
+                userFromUrl
+              )
 
 
           return (
@@ -162,6 +234,7 @@ function ActivityLogs() {
             matchesDate &&
             matchesUser
           )
+
         }
       )
 
@@ -175,6 +248,7 @@ function ActivityLogs() {
     ])
 
 
+
   /*
     =====================================
     CLEAR FILTERS
@@ -183,12 +257,28 @@ function ActivityLogs() {
 
   const clearFilters = () => {
 
-    setSearch("")
-    setRoleFilter("All")
-    setModuleFilter("All")
-    setStatusFilter("All")
-    setDateFilter("")
+    setSearch(
+      ""
+    )
+
+    setRoleFilter(
+      "All"
+    )
+
+    setModuleFilter(
+      "All"
+    )
+
+    setStatusFilter(
+      "All"
+    )
+
+    setDateFilter(
+      ""
+    )
+
   }
+
 
 
   /*
@@ -196,55 +286,173 @@ function ActivityLogs() {
     GET SELECTED USER NAME
     =====================================
 
-    This is only used to show:
-    "Activity for Sample User"
+    Used when Activity Logs is opened
+    from User Management.
 
-    when opened from User Management.
+    BACKEND / API LATER:
+
+    CURRENT:
+    User name is found from mockActivityLogs.
+
+    LATER:
+    This can use API-loaded activity logs
+    or a separate user endpoint.
   */
 
   const selectedUserName =
     userFromUrl
+
       ? mockActivityLogs.find(
           (log) =>
-            log.userId === Number(userFromUrl)
+            log.userId ===
+            Number(
+              userFromUrl
+            )
         )?.user
+
       : null
+
 
 
   return (
 
-    <div className="activity-logs-page">
+    <div
+      className="
+        min-h-screen
+        w-full
+        box-border
+
+        bg-[#f6f8fc]
+
+        px-7
+        py-6
+
+        max-[700px]:p-[18px]
+      "
+    >
+
+
+      {/* =====================================
+          SELECTED USER CONTEXT
+      ====================================== */}
+
+      {
+        selectedUserName && (
+
+          <div
+            className="
+              mb-3
+
+              flex
+              items-center
+              gap-[5px]
+
+              rounded-lg
+
+              border
+              border-blue-100
+
+              bg-blue-50
+
+              px-[14px]
+              py-2.5
+
+              text-xs
+              text-[#475467]
+            "
+          >
+
+            Viewing activity history for
+
+            <strong
+              className="
+                font-semibold
+                text-blue-700
+              "
+            >
+              {selectedUserName}
+            </strong>
+
+          </div>
+
+        )
+      }
 
 
 
+      {/* =====================================
+          FILTER CARD
+      ====================================== */}
 
+      <section
+        className="
+          mb-4
 
-      {/* =================================
-          FILTER SECTION
-      ================================== */}
+          flex
+          items-center
+          gap-2.5
 
-      {selectedUserName && (
+          rounded-xl
 
-        <div className="activity-user-context">
+          border
+          border-[#edf0f5]
 
-          Viewing activity history for
+          bg-white
 
-          <strong>
-            {selectedUserName}
-          </strong>
+          p-4
 
-        </div>
+          shadow-[0_2px_8px_rgba(15,23,42,0.04)]
 
-      )}
+          max-[1050px]:flex-wrap
 
-      <section className="activity-filter-card">
+          max-[700px]:flex-col
+          max-[700px]:items-stretch
+        "
+      >
 
 
         {/* SEARCH */}
 
-        <div className="activity-search-box">
+        <div
+          className="
+            flex
+            h-10
+            flex-1
 
-          <Search size={15} />
+            items-center
+            gap-[7px]
+
+            rounded-[7px]
+
+            border
+            border-[#d9dee8]
+
+            bg-white
+
+            px-[11px]
+
+            text-[#98a2b3]
+
+            transition-all
+            duration-200
+
+            focus-within:border-[#1683f3]
+            focus-within:ring-[3px]
+            focus-within:ring-[#1683f3]/10
+
+            max-[1050px]:basis-full
+
+            max-[700px]:w-full
+          "
+        >
+
+          <Search
+            size={15}
+
+            className="
+              shrink-0
+            "
+          />
 
 
           <input
@@ -252,7 +460,24 @@ function ActivityLogs() {
 
             placeholder="Search activity..."
 
-            value={search}
+            value={
+              search
+            }
+
+            className="
+              w-full
+
+              border-0
+
+              bg-transparent
+
+              text-[13px]
+              text-[#344054]
+
+              outline-none
+
+              placeholder:text-[#98a2b3]
+            "
 
             onChange={(e) =>
               setSearch(
@@ -265,10 +490,47 @@ function ActivityLogs() {
 
 
 
-        {/* MODULE FILTER */}
+        {/* =====================================
+            MODULE FILTER
+        ====================================== */}
 
         <select
-          value={moduleFilter}
+          value={
+            moduleFilter
+          }
+
+          className="
+            h-10
+            min-w-[120px]
+
+            cursor-pointer
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-white
+
+            px-[11px]
+
+            text-[13px]
+            text-[#475467]
+
+            outline-none
+
+            transition-all
+            duration-200
+
+            focus:border-[#1683f3]
+            focus:ring-[3px]
+            focus:ring-[#1683f3]/10
+
+            max-[1050px]:flex-1
+
+            max-[700px]:w-full
+            max-[700px]:min-w-0
+          "
 
           onChange={(e) =>
             setModuleFilter(
@@ -299,29 +561,114 @@ function ActivityLogs() {
 
         </select>
 
+
+
+        {/* =====================================
+            ROLE FILTER
+        ====================================== */}
+
         <select
-            value={roleFilter}
-            onChange={(e) =>
-                setRoleFilter(e.target.value)
-            }
-            >
-            <option value="All">
-                All Roles
-            </option>
+          value={
+            roleFilter
+          }
 
-            <option value="Admin">
-                Admin
-            </option>
+          className="
+            h-10
+            min-w-[120px]
 
-            <option value="User">
-                User
-            </option>
+            cursor-pointer
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-white
+
+            px-[11px]
+
+            text-[13px]
+            text-[#475467]
+
+            outline-none
+
+            transition-all
+            duration-200
+
+            focus:border-[#1683f3]
+            focus:ring-[3px]
+            focus:ring-[#1683f3]/10
+
+            max-[1050px]:flex-1
+
+            max-[700px]:w-full
+            max-[700px]:min-w-0
+          "
+
+          onChange={(e) =>
+            setRoleFilter(
+              e.target.value
+            )
+          }
+        >
+
+          <option value="All">
+            All Roles
+          </option>
+
+          <option value="Admin">
+            Admin
+          </option>
+
+          <option value="User">
+            User
+          </option>
+
         </select>
 
-        {/* STATUS FILTER */}
+
+
+        {/* =====================================
+            STATUS FILTER
+        ====================================== */}
 
         <select
-          value={statusFilter}
+          value={
+            statusFilter
+          }
+
+          className="
+            h-10
+            min-w-[120px]
+
+            cursor-pointer
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-white
+
+            px-[11px]
+
+            text-[13px]
+            text-[#475467]
+
+            outline-none
+
+            transition-all
+            duration-200
+
+            focus:border-[#1683f3]
+            focus:ring-[3px]
+            focus:ring-[#1683f3]/10
+
+            max-[1050px]:flex-1
+
+            max-[700px]:w-full
+            max-[700px]:min-w-0
+          "
 
           onChange={(e) =>
             setStatusFilter(
@@ -346,14 +693,47 @@ function ActivityLogs() {
 
 
 
-        {/* DATE FILTER */}
+        {/* =====================================
+            DATE FILTER
+        ====================================== */}
 
         <input
           type="date"
 
-          className="activity-date-filter"
+          value={
+            dateFilter
+          }
 
-          value={dateFilter}
+          className="
+            h-10
+            min-w-[135px]
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-white
+
+            px-[11px]
+
+            text-[13px]
+            text-[#475467]
+
+            outline-none
+
+            transition-all
+            duration-200
+
+            focus:border-[#1683f3]
+            focus:ring-[3px]
+            focus:ring-[#1683f3]/10
+
+            max-[1050px]:flex-1
+
+            max-[700px]:w-full
+            max-[700px]:min-w-0
+          "
 
           onChange={(e) =>
             setDateFilter(
@@ -364,45 +744,125 @@ function ActivityLogs() {
 
 
 
-        {/* CLEAR FILTER */}
+        {/* =====================================
+            CLEAR FILTER
+        ====================================== */}
 
         <button
           type="button"
 
-          className="activity-clear-button"
+          className="
+            flex
+            h-10
 
-          onClick={clearFilters}
+            cursor-pointer
+
+            items-center
+            justify-center
+            gap-1.5
+
+            rounded-lg
+
+            border
+            border-[#d9dee8]
+
+            bg-white
+
+            px-[13px]
+
+            text-xs
+            font-semibold
+            text-[#475467]
+
+            transition-all
+            duration-150
+
+            hover:border-[#cfd5df]
+            hover:bg-slate-50
+
+            max-[700px]:w-full
+          "
+
+          onClick={
+            clearFilters
+          }
         >
 
-          <RotateCcw size={14} />
+          <RotateCcw
+            size={14}
+          />
 
           Clear
 
         </button>
 
+
       </section>
 
 
 
-      {/* =================================
-          TABLE CARD
-      ================================== */}
+      {/* =====================================
+          ACTIVITY TABLE CARD
+      ====================================== */}
 
-      <section className="activity-table-card">
+      <section
+        className="
+          rounded-xl
+
+          border
+          border-[#edf0f5]
+
+          bg-white
+
+          p-[18px]
+
+          shadow-[0_2px_8px_rgba(15,23,42,0.04)]
+        "
+      >
 
 
-        {/* TABLE HEADER */}
+        {/* =====================================
+            TABLE HEADER
+        ====================================== */}
 
-        <div className="activity-table-header">
+        <div
+          className="
+            mb-[14px]
+
+            flex
+            items-center
+            justify-between
+            gap-[15px]
+
+            max-[700px]:flex-col
+            max-[700px]:items-start
+          "
+        >
 
           <div>
 
-            <h2>
+            <h2
+              className="
+                m-0
+
+                text-base
+                font-semibold
+                text-[#344054]
+              "
+            >
               Activity History
             </h2>
 
 
-            <p>
+            <p
+              className="
+                mt-1
+                mb-0
+
+                text-xs
+                text-[#98a2b3]
+              "
+            >
               Recent activities recorded
               by the system.
             </p>
@@ -410,60 +870,236 @@ function ActivityLogs() {
           </div>
 
 
-          <span>
+
+          {/* RECORD COUNT */}
+
+          <span
+            className="
+              inline-flex
+              items-center
+
+              whitespace-nowrap
+
+              rounded-full
+
+              bg-slate-100
+
+              px-2.5
+              py-1.5
+
+              text-[11px]
+              font-semibold
+              text-[#667085]
+            "
+          >
+
             {filteredLogs.length}
             {" "}
             records
+
           </span>
 
         </div>
 
 
 
-        {/* =================================
+        {/* =====================================
             TABLE
-        ================================== */}
+        ====================================== */}
 
-        <div className="activity-table-wrapper">
+        <div
+          className="
+            w-full
+            overflow-x-auto
+          "
+        >
 
-          <table className="activity-table">
+          <table
+            className="
+              w-full
+              min-w-[850px]
 
+              border-collapse
+            "
+          >
+
+
+            {/* =====================================
+                TABLE HEADER
+            ====================================== */}
 
             <thead>
 
               <tr>
 
-                <th>
+
+                <th
+                  className="
+                    border-b
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-2.5
+                    py-3
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    whitespace-nowrap
+                    text-[#475467]
+                  "
+                >
                   User
                 </th>
 
-                <th>
+
+                <th
+                  className="
+                    border-b
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-2.5
+                    py-3
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    whitespace-nowrap
+                    text-[#475467]
+                  "
+                >
                   Role
                 </th>
 
-                <th>
+
+                <th
+                  className="
+                    border-b
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-2.5
+                    py-3
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    whitespace-nowrap
+                    text-[#475467]
+                  "
+                >
                   Action
                 </th>
 
-                <th>
+
+                <th
+                  className="
+                    border-b
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-2.5
+                    py-3
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    whitespace-nowrap
+                    text-[#475467]
+                  "
+                >
                   Module
                 </th>
 
-                <th>
+
+                <th
+                  className="
+                    border-b
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-2.5
+                    py-3
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    whitespace-nowrap
+                    text-[#475467]
+                  "
+                >
                   Description
                 </th>
 
-                <th>
+
+                <th
+                  className="
+                    border-b
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-2.5
+                    py-3
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    whitespace-nowrap
+                    text-[#475467]
+                  "
+                >
                   Status
                 </th>
 
-                <th>
+
+                <th
+                  className="
+                    border-b
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-2.5
+                    py-3
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    whitespace-nowrap
+                    text-[#475467]
+                  "
+                >
                   Date
                 </th>
 
-                <th>
+
+                <th
+                  className="
+                    border-b
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-2.5
+                    py-3
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    whitespace-nowrap
+                    text-[#475467]
+                  "
+                >
                   Time
                 </th>
+
 
               </tr>
 
@@ -471,131 +1107,79 @@ function ActivityLogs() {
 
 
 
+            {/* =====================================
+                TABLE BODY
+            ====================================== */}
+
             <tbody>
 
-              {filteredLogs.map(
-                (log) => (
+              {
+                filteredLogs.map(
+                  (log) => (
 
-                  <tr key={log.id}>
+                    <ActivityLogRow
 
+                      key={
+                        log.id
+                      }
 
-                    {/* USER */}
+                      log={
+                        log
+                      }
 
-                    <td>
+                    />
 
-                      <strong className="activity-user-name">
-                        {log.user}
-                      </strong>
-
-                    </td>
-
-                    {/* ROLE */}
-
-                    <td>
-                        <span
-                            className={
-                            log.role === "Admin"
-                                ? "activity-role admin"
-                                : "activity-role user"
-                            }
-                        >
-                            {log.role}
-                        </span>
-                    </td>
-
-
-
-                    {/* ACTION */}
-
-                    <td>
-                      {log.action}
-                    </td>
-
-
-
-                    {/* MODULE */}
-
-                    <td>
-
-                      <span className="activity-module">
-                        {log.module}
-                      </span>
-
-                    </td>
-
-
-
-                    {/* DESCRIPTION */}
-
-                    <td className="activity-description">
-                      {log.description}
-                    </td>
-
-
-
-                    {/* STATUS */}
-
-                    <td>
-
-                      <span
-                        className={
-                          log.status === "Success"
-                            ? "activity-status success"
-                            : "activity-status failed"
-                        }
-                      >
-                        {log.status}
-                      </span>
-
-                    </td>
-
-
-
-                    {/* DATE */}
-
-                    <td>
-                      {log.date}
-                    </td>
-
-
-
-                    {/* TIME */}
-
-                    <td>
-                      {log.time}
-                    </td>
-
-
-                  </tr>
-
+                  )
                 )
-              )}
+              }
 
             </tbody>
+
 
           </table>
 
 
 
-          {/* =================================
+          {/* =====================================
               EMPTY STATE
-          ================================== */}
+          ====================================== */}
 
-          {filteredLogs.length === 0 && (
+          {
+            filteredLogs.length === 0 && (
 
-            <div className="activity-empty">
+              <div
+                className="
+                  flex
+                  min-h-[150px]
 
-              No activity logs found.
+                  items-center
+                  justify-center
 
-            </div>
+                  p-5
 
-          )}
+                  text-center
+
+                  text-[13px]
+                  text-[#98a2b3]
+                "
+              >
+
+                No activity logs found.
+
+              </div>
+
+            )
+          }
+
 
         </div>
 
+
       </section>
 
+
     </div>
+
   )
 }
 

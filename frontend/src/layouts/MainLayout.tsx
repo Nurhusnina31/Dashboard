@@ -2,8 +2,8 @@ import {
   Outlet,
 } from "react-router-dom"
 
-import Sidebar from "../components/Sidebar"
-import TopBar from "../components/topBar"
+import Sidebar from "../components/widgets/Sidebar"
+import TopBar from "../components/widgets/topBar"
 
 
 type MainLayoutProps = {

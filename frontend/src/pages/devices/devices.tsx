@@ -1,103 +1,267 @@
-import { useState } from "react"
-import "./devices.css"
-import { devices } from "../../data/mockDevices"
-import { useNavigate, useLocation } from "react-router-dom"
+import {
+  useState,
+} from "react"
 
-import {Search,  Cpu, ChevronRight, MapPin, BatteryMedium, Wifi, WifiOff, Map, X} from "lucide-react"
+import {
+  useNavigate,
+  useLocation,
+} from "react-router-dom"
+
+import {
+  Search,
+  Cpu,
+} from "lucide-react"
+
+
+
+import {
+  devices,
+} from "../../data/mockDevices"
+
+
+import DeviceListItem
+  from "../../components/devices/DeviceListItem"
+
+import DeviceDetails
+  from "../../components/devices/DeviceDetails"
 
 
 
 function Devices() {
 
-  const location = useLocation()
+
+  /*
+    =====================================
+    ROUTING
+    =====================================
+  */
+
+  const location =
+    useLocation()
+
+
+  const navigate =
+    useNavigate()
+
 
   const basePath =
-    location.pathname.startsWith("/admin")
+    location.pathname.startsWith(
+      "/admin"
+    )
       ? "/admin"
       : "/user"
 
-  const [search, setSearch] = useState("")
-
-  const navigate = useNavigate()
-
-  const [deviceType, setDeviceType] =
-    useState("All")
-
-  const [
-  selectedDeviceId,
-  setSelectedDeviceId,
-] =
-  useState<string | null>(
-    null
-  )
 
 
   /*
-    Filter devices based on
-    search and device type
+    =====================================
+    FILTER STATE
+    =====================================
   */
 
-  const filteredDevices = devices.filter((device) => {
-
-    const matchesSearch =
-      device.id
-        .toLowerCase()
-        .includes(search.toLowerCase()) ||
-
-      device.name
-        .toLowerCase()
-        .includes(search.toLowerCase()) ||
-
-      device.location
-        .toLowerCase()
-        .includes(search.toLowerCase())
+  const [
+    search,
+    setSearch,
+  ] =
+    useState("")
 
 
-    const matchesType =
-      deviceType === "All" ||
-      device.deviceType === deviceType
+  const [
+    deviceType,
+    setDeviceType,
+  ] =
+    useState("All")
 
-
-    return matchesSearch && matchesType
-
-  })
 
 
   /*
-    Find the device selected by the user
+    =====================================
+    SELECTED DEVICE
+    =====================================
+  */
+
+  const [
+    selectedDeviceId,
+    setSelectedDeviceId,
+  ] =
+    useState<string | null>(
+      null
+    )
+
+
+
+  /*
+    =====================================
+    BACKEND / API LATER
+    =====================================
+
+    CURRENT:
+    "devices" comes directly from
+    mockDevices.ts.
+
+    LATER:
+    will be modify to get the device list
+    from backend/service.
+
+  */
+
+
+
+  /*
+    =====================================
+    FILTER DEVICES
+    =====================================
+  */
+  //will be modified when connect with backend....
+  const filteredDevices =
+    devices.filter(
+      (device) => {
+
+        const searchText =
+          search.toLowerCase()
+
+
+        const matchesSearch =
+          device.id
+            .toLowerCase()
+            .includes(
+              searchText
+            ) ||
+
+          device.name
+            .toLowerCase()
+            .includes(
+              searchText
+            ) ||
+
+          device.location
+            .toLowerCase()
+            .includes(
+              searchText
+            )
+
+
+        const matchesType =
+          deviceType === "All" ||
+          device.deviceType ===
+            deviceType
+
+
+        return (
+          matchesSearch &&
+          matchesType
+        )
+
+      }
+    )
+
+
+
+  /*
+    =====================================
+    FIND SELECTED DEVICE
+    =====================================
+
+    BACKEND / API LATER:
+
+    Currently the selected device
+    from the already-loaded mock array.
+
   */
 
   const selectedDevice =
-  selectedDeviceId === null
-    ? null
-    : devices.find(
-        (device) =>
-          device.id === selectedDeviceId
-      ) ?? null
+    selectedDeviceId === null
+
+      ? null
+
+      : devices.find(
+          (device) =>
+            device.id ===
+            selectedDeviceId
+        ) ?? null
+
 
 
   return (
-    <div className="devices-page">
+
+    <div
+      className="
+        min-h-screen
+        w-full
+        box-border
+
+        bg-[#f6f8fc]
+
+        px-7
+        py-6
+
+        max-[750px]:p-[18px]
+      "
+    >
 
 
-
-
-
-      {/* =========================
+      {/* =====================================
           FILTER AREA
-      ========================== */}
+      ====================================== */}
 
-      <div className="devices-controls">
+      <div
+        className="
+          mb-4
+
+          flex
+          items-center
+          justify-between
+          gap-[15px]
+
+          max-[750px]:flex-col
+          max-[750px]:items-stretch
+        "
+      >
 
 
         {/* DEVICE TYPE */}
 
         <select
-          className="device-type-filter"
+          value={
+            deviceType
+          }
 
-          value={deviceType}
+          className="
+            h-11
+            min-w-[170px]
 
-          onChange={(e) => setDeviceType(e.target.value)
+            cursor-pointer
+
+            rounded-[9px]
+
+            border
+            border-[#e4e8ef]
+
+            bg-white
+
+            py-0
+            pr-9
+            pl-[14px]
+
+            text-[13px]
+            text-[#344054]
+
+            outline-none
+
+            transition-all
+            duration-200
+
+            focus:border-[#4169a5]
+            focus:ring-[3px]
+            focus:ring-[#4169a5]/10
+
+            max-[750px]:w-full
+          "
+
+          onChange={(e) =>
+            setDeviceType(
+              e.target.value
+            )
           }
         >
 
@@ -115,421 +279,283 @@ function Devices() {
 
         {/* SEARCH */}
 
-        <div className="device-search">
+        <div
+          className="
+            flex
+            h-11
+            w-[280px]
 
-          <Search size={18} />
+            items-center
+            gap-[9px]
+
+            rounded-[9px]
+
+            border
+            border-[#e4e8ef]
+
+            bg-white
+
+            px-[14px]
+
+            text-[#98a2b3]
+
+            transition-all
+            duration-200
+
+            focus-within:border-[#4169a5]
+            focus-within:ring-[3px]
+            focus-within:ring-[#4169a5]/10
+
+            max-[750px]:w-full
+          "
+        >
+
+          <Search
+            size={18}
+
+            className="
+              shrink-0
+            "
+          />
+
 
           <input
             type="text"
 
             placeholder="Search devices..."
 
-            value={search}
+            value={
+              search
+            }
+
+            className="
+              w-full
+
+              border-0
+              bg-transparent
+
+              text-[13px]
+              text-[#344054]
+
+              outline-none
+
+              placeholder:text-[#98a2b3]
+            "
 
             onChange={(e) =>
-              setSearch(e.target.value)
+              setSearch(
+                e.target.value
+              )
             }
           />
 
         </div>
 
+
       </div>
 
 
 
-      {/* =========================
-          MAIN CONTENT
-      ========================== */}
+      {/* =====================================
+          DEVICE LIST
+      ====================================== */}
 
-      <section className="devices-content">
+      <section
+        className="
+          w-full
+        "
+      >
+
+        <div
+          className="
+            rounded-xl
+
+            border
+            border-[#edf0f5]
+
+            bg-white
+
+            p-5
+
+            shadow-[0_2px_8px_rgba(15,23,42,0.04)]
+          "
+        >
 
 
-        {/* =========================
-            DEVICE LIST
-        ========================== */}
+          {/* LIST HEADER */}
 
-        <div className="device-list-card">
+          <div
+            className="
+              mb-4
+            "
+          >
+
+            <h2
+              className="
+                m-0
+
+                text-[17px]
+                font-semibold
+                text-[#344054]
+              "
+            >
+              Device List
+            </h2>
 
 
-          <div className="device-list-header">
+            <p
+              className="
+                mt-1
+                mb-0
 
-            <div>
-              <h2>Device List</h2>
+                text-[11px]
+                text-[#98a2b3]
+              "
+            >
 
-              <p>
-                {filteredDevices.length} devices
-              </p>
-            </div>
+              {
+                filteredDevices.length
+              }{" "}
+
+              devices
+
+            </p>
 
           </div>
 
 
 
-          <div className="device-list">
+          {/* =====================================
+              DEVICE ROWS
+          ====================================== */}
+
+          <div
+            className="
+              flex
+              flex-col
+              gap-2.5
+            "
+          >
+
+            {
+              filteredDevices.length > 0
+
+                ? (
+
+                  filteredDevices.map(
+                    (device) => (
+
+                      <DeviceListItem
+
+                        key={
+                          device.id
+                        }
+
+                        device={
+                          device
+                        }
+
+                        selected={
+                          selectedDeviceId ===
+                          device.id
+                        }
+
+                        onClick={() =>
+                          setSelectedDeviceId(
+                            device.id
+                          )
+                        }
+
+                      />
+
+                    )
+                  )
+
+                )
+
+                : (
+
+                  /* =========================
+                     NO DEVICES
+                  ========================== */
+
+                  <div
+                    className="
+                      flex
+                      min-h-[180px]
+                      flex-col
+
+                      items-center
+                      justify-center
+
+                      text-[#98a2b3]
+                    "
+                  >
+
+                    <Cpu
+                      size={30}
+                    />
 
 
-            {filteredDevices.length > 0 ? (
+                    <p
+                      className="
+                        mt-2
+                        mb-0
 
-              filteredDevices.map((device) => (
-
-                <button
-                  type="button"
-
-                  key={device.id}
-
-                  className={
-                    selectedDeviceId === device.id
-                      ? "device-item device-item-selected"
-                      : "device-item"
-                  }
-
-                  onClick={() =>
-                    setSelectedDeviceId(device.id)
-                  }
-                >
-
-
-                  {/* DEVICE IMAGE / ICON */}
-
-                  <div className="device-image">
-
-                    <Cpu size={28} />
-
-                  </div>
-
-
-
-                  {/* DEVICE INFORMATION */}
-
-                  <div className="device-basic-info">
-
-
-                    <div
-                      className={
-                        device.status === "Online"
-                          ? "device-status online"
-                          : "device-status offline"
-                      }
+                        text-xs
+                      "
                     >
-
-                      <span></span>
-
-                      {device.status}
-
-                    </div>
-
-
-                    <div className="device-item-details">
-
-
-                      <div>
-                        <small>
-                          Device ID
-                        </small>
-
-                        <strong>
-                          {device.id}
-                        </strong>
-                      </div>
-
-
-                      <div>
-                        <small>
-                          Location
-                        </small>
-
-                        <strong>
-                          {device.location}
-                        </strong>
-                      </div>
-
-
-                      <div>
-                        <small>
-                          Device Type
-                        </small>
-
-                        <strong>
-                          {device.deviceType}
-                        </strong>
-                      </div>
-
-
-                    </div>
+                      No devices found
+                    </p>
 
                   </div>
 
-
-
-                  <ChevronRight
-                    size={20}
-                    className="device-arrow"
-                  />
-
-                </button>
-
-              ))
-
-            ) : (
-
-              <div className="no-devices">
-
-                <Cpu size={30} />
-
-                <p>
-                  No devices found
-                </p>
-
-              </div>
-
-            )}
-
+                )
+            }
 
           </div>
+
 
         </div>
 
 
 
-        {/* =========================
-              DEVICE DETAILS DRAWER
-          ========================== */}
+        {/* =====================================
+            DEVICE DETAILS
+        ====================================== */}
 
-          {selectedDevice && (
+        {
+          selectedDevice && (
 
-            <div
-              className="device-drawer-overlay"
+            <DeviceDetails
 
-              onClick={() =>
-                setSelectedDeviceId(null)
+              device={
+                selectedDevice
               }
-            >
 
-              <aside
-                className="device-details-drawer"
+              onClose={() =>
+                setSelectedDeviceId(
+                  null
+                )
+              }
 
-                onClick={(e) =>
-                  e.stopPropagation()
-                }
-              >
+              onViewMap={() =>
+                navigate(
+                  `${basePath}/overview?device=${selectedDevice.id}`
+                )
+              }
 
+            />
 
-                {/* HEADER */}
+          )
+        }
 
-                <div className="device-drawer-header">
-
-                  <div>
-
-                    <h2>
-                      Device Details
-                    </h2>
-
-                    <p>
-                      Selected device information
-                    </p>
-
-                  </div>
-
-
-                  <button
-                    type="button"
-                    className="device-drawer-close"
-
-                    onClick={() =>
-                      setSelectedDeviceId(null)
-                    }
-                  >
-
-                    <X size={18} />
-
-                  </button>
-
-                </div>
-
-
-
-                {/* DEVICE IMAGE */}
-
-                <div className="selected-device-image">
-
-                  <Cpu size={55} />
-
-                </div>
-
-
-
-                {/* ONLINE / OFFLINE */}
-
-                <div
-                  className={
-                    selectedDevice.status === "Online"
-                      ? "details-status online"
-                      : "details-status offline"
-                  }
-                >
-
-                  {
-                    selectedDevice.status === "Online"
-                      ? <Wifi size={15} />
-                      : <WifiOff size={15} />
-                  }
-
-                  {selectedDevice.status}
-
-                </div>
-
-
-
-                {/* DEVICE NAME */}
-
-                <div className="selected-device-name">
-
-                  <h3>
-                    {selectedDevice.name}
-                  </h3>
-
-                  <span>
-                    {selectedDevice.deviceType}
-                  </span>
-
-                </div>
-
-
-
-                {/* INFORMATION */}
-
-                <div className="device-information">
-
-
-                  <div className="information-row">
-
-                    <span>
-                      Device ID
-                    </span>
-
-                    <strong>
-                      {selectedDevice.id}
-                    </strong>
-
-                  </div>
-
-
-
-                  <div className="information-row">
-
-                    <span>
-
-                      <MapPin size={15} />
-
-                      Location
-
-                    </span>
-
-                    <strong>
-                      {selectedDevice.location}
-                    </strong>
-
-                  </div>
-
-
-
-                  <div className="information-row battery-row">
-
-                    <span>
-
-                      <BatteryMedium size={16} />
-
-                      Battery
-
-                    </span>
-
-
-                    <div className="battery-information">
-
-                      <strong>
-                        {selectedDevice.battery}%
-                      </strong>
-
-
-                      <div className="battery-bar">
-
-                        <div
-                          className="battery-level"
-
-                          style={{
-                            width:
-                              `${selectedDevice.battery}%`,
-                          }}
-                        />
-
-                      </div>
-
-                    </div>
-
-                  </div>
-
-
-
-                  <div className="information-row">
-
-                    <span>
-                      Latitude
-                    </span>
-
-                    <strong>
-                      {selectedDevice.latitude}
-                    </strong>
-
-                  </div>
-
-
-
-                  <div className="information-row">
-
-                    <span>
-                      Longitude
-                    </span>
-
-                    <strong>
-                      {selectedDevice.longitude}
-                    </strong>
-
-                  </div>
-
-
-                </div>
-
-
-
-                {/* MAP BUTTON */}
-
-                <button
-                  type="button"
-                  className="view-map-button"
-
-                  onClick={() =>
-                    navigate(
-                      `${basePath}/overview?device=${selectedDevice.id}`
-                    )
-                  }
-                >
-
-                  <Map size={17} />
-
-                  View on Map
-
-                </button>
-
-
-              </aside>
-
-            </div>
-
-          )}
 
       </section>
 
+
     </div>
+
   )
 }
 

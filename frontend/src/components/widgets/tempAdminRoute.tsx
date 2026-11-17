@@ -1,6 +1,6 @@
 import {Navigate,Outlet,} from "react-router-dom"
 
-import {currentUser,} from "../data/mockCurrentUser"
+import {currentUser,} from "../../data/mockCurrentUser"
 
 
 function AdminRoute() {

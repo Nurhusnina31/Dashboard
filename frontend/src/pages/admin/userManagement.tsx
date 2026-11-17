@@ -1,69 +1,74 @@
-import {useMemo,useState,} from "react"
-import {Plus, Search, Pencil, UserRound, Activity, X} from "lucide-react"
-import {useNavigate,} from "react-router-dom"
+import {
+  useMemo,
+  useState,
+} from "react"
 
-import {mockUsers,} from "../../data/mockUser"
-import type {SystemUser,} from "../../data/mockUser"
+import {
+  Plus,
+  Search,
+} from "lucide-react"
 
-import "./userManagement.css"
-import EditUserModal from "../../components/admin/editUser.tsx"
+import {
+  useNavigate,
+} from "react-router-dom"
+
+import {
+  mockUsers,
+} from "../../data/mockUser"
+
+import type {
+  SystemUser,
+} from "../../data/mockUser"
+
+import EditUserModal
+  from "../../components/admin/editUser"
+
+import UserTableRow
+  from "../../components/admin/UserTableRow"
+
+import UserDetails
+  from "../../components/admin/UserDetails"
 
 
 function UserManagement() {
 
-  const [
-  pendingEditUser,
-  setPendingEditUser,
-] =
-  useState<SystemUser | null>(
-    null
-  )
-
-  const [
-    isDrawerClosing,
-    setIsDrawerClosing,
-  ] = useState(false)
-
-  const handleSaveUser = (
-    updatedUser: SystemUser
-  ) => {
-
-    setUsers(
-      (currentUsers) =>
-        currentUsers.map(
-          (user) =>
-            user.id ===
-            updatedUser.id
-              ? updatedUser
-              : user
-        )
-    )
-
-  setEditingUser(null)
-}
-
-  const [editingUser, setEditingUser] =
-  useState<SystemUser | null>(null)
-
-  const navigate = useNavigate()
-
 
   /*
     =====================================
-    TEMPORARY MOCK USERS
-
-    Later:
-    This data will come from backend API later.
+    ROUTING
     =====================================
   */
 
-  const [users, setUsers] =
-    useState<SystemUser[]>(mockUsers)
+  const navigate =
+    useNavigate()
+
 
 
   /*
-    Currently selected user shown
-    in the right-side User Details card.
+    =====================================
+    USERS
+    =====================================
+
+    BACKEND / API LATER:
+
+    CURRENT:
+    Users are loaded from mockUsers.
+  */
+
+  const [
+    users,
+    setUsers,
+  ] =
+    useState<SystemUser[]>(
+      mockUsers
+    )
+
+
+
+  /*
+    =====================================
+    SELECTED USER
+    =====================================
   */
 
   const [
@@ -75,38 +80,76 @@ function UserManagement() {
     )
 
 
+
   /*
-    Search + filter
+    =====================================
+    EDIT USER
+    =====================================
   */
 
-  const [search, setSearch] =
+  const [
+    editingUser,
+    setEditingUser,
+  ] =
+    useState<SystemUser | null>(
+      null
+    )
+
+
+
+  /*
+    =====================================
+    SEARCH
+    =====================================
+  */
+
+  const [
+    search,
+    setSearch,
+  ] =
     useState("")
 
 
-  const [statusFilter, setStatusFilter] =
+
+  /*
+    =====================================
+    STATUS FILTER
+    =====================================
+  */
+
+  const [
+    statusFilter,
+    setStatusFilter,
+  ] =
     useState("All")
+
 
 
   /*
     =====================================
-    SELECTED USER
+    FIND SELECTED USER
     =====================================
+    BACKEND / API LATER:
   */
 
   const selectedUser =
-  selectedUserId === null
-    ? null
-    : users.find(
-        (user) =>
-          user.id ===
-          selectedUserId
-      ) ?? null
+    selectedUserId === null
+
+      ? null
+
+      : users.find(
+          (user) =>
+            user.id ===
+            selectedUserId
+        ) ?? null
+
 
 
   /*
     =====================================
     FILTER USERS
     =====================================
+    BACKEND / API LATER:
   */
 
   const filteredUsers =
@@ -122,26 +165,34 @@ function UserManagement() {
           const matchesSearch =
             user.name
               .toLowerCase()
-              .includes(searchValue) ||
+              .includes(
+                searchValue
+              ) ||
 
             user.email
               .toLowerCase()
-              .includes(searchValue) ||
+              .includes(
+                searchValue
+              ) ||
 
             user.companyName
               .toLowerCase()
-              .includes(searchValue)
+              .includes(
+                searchValue
+              )
 
 
           const matchesStatus =
             statusFilter === "All" ||
-            user.status === statusFilter
+            user.status ===
+              statusFilter
 
 
           return (
             matchesSearch &&
             matchesStatus
           )
+
         }
       )
 
@@ -150,6 +201,7 @@ function UserManagement() {
       search,
       statusFilter,
     ])
+
 
 
   /*
@@ -165,24 +217,96 @@ function UserManagement() {
   const activeUsers =
     users.filter(
       (user) =>
-        user.status === "Active"
+        user.status ===
+        "Active"
     ).length
 
 
   const inactiveUsers =
     users.filter(
       (user) =>
-        user.status === "Inactive"
+        user.status ===
+        "Inactive"
     ).length
+
+
+
+  /*
+    =====================================
+    SAVE EDITED USER
+    =====================================
+
+    BACKEND / API LATER:
+    CURRENT:
+    Updates React state only.
+  */
+
+  const handleSaveUser = (
+    updatedUser: SystemUser
+  ) => {
+
+    setUsers(
+      (currentUsers) =>
+
+        currentUsers.map(
+          (user) =>
+
+            user.id ===
+            updatedUser.id
+
+              ? updatedUser
+
+              : user
+        )
+    )
+
+
+    setEditingUser(
+      null
+    )
+  }
+
+
+
+  /*
+    =====================================
+    OPEN EDIT USER
+    =====================================
+    UserDetails sends the edit event
+    back to this page.The page owns editingUser state.
+  */
+
+  const handleEditUser = (
+    user: SystemUser
+  ) => {
+
+    /*
+      Close User Details drawer.
+    */
+
+    setSelectedUserId(
+      null
+    )
+
+
+    /*
+      Open Edit User modal.
+    */
+
+    setEditingUser(
+      user
+    )
+  }
+
 
 
   /*
     =====================================
     DISABLE / ACTIVATE USER
-
-    Temporary frontend behavior.
-    Later this calls backend API.
     =====================================
+    BACKEND / API LATER:
+    CURRENT:
+    Changes frontend state only.
   */
 
   const toggleUserStatus = (
@@ -195,618 +319,735 @@ function UserManagement() {
         currentUsers.map(
           (user) => {
 
-            if (user.id !== userId) {
+            if (
+              user.id !== userId
+            ) {
+
               return user
+
             }
 
+
             return {
+
               ...user,
 
               status:
-                user.status === "Active"
+                user.status ===
+                "Active"
+
                   ? "Inactive"
+
                   : "Active",
             }
+
           }
         )
     )
   }
 
 
+
   return (
 
-    <div className="admin-users-page">
+    <div
+      className="
+        min-h-screen
+        w-full
+        box-border
 
+        bg-[#f6f8fc]
 
+        px-7
+        py-6
 
+        max-[700px]:p-[18px]
+      "
+    >
 
 
-      {/* ===================================
-          MAIN CONTENT
-      ==================================== */}
+      {/* =====================================
+          SUMMARY
+      ====================================== */}
 
-      <div className="admin-users-layout">
+      <div
+        className="
+          mb-[14px]
 
+          grid
+          grid-cols-3
+          gap-2.5
 
-        {/* =================================
-            LEFT SIDE
-        ================================== */}
+          max-[700px]:grid-cols-1
+        "
+      >
 
-        <div className="admin-users-main">
 
+        {/* TOTAL USERS */}
 
-          {/* SUMMARY */}
+        <div
+          className="
+            flex
+            min-h-[105px]
+            flex-col
 
-          <div className="admin-summary-grid">
+            items-center
+            justify-center
 
+            gap-2
 
-            <div className="admin-summary-card">
+            rounded-[10px]
 
-              <span>
-                Total Users
-              </span>
+            border
+            border-[#edf0f5]
 
-              <strong>
-                {totalUsers}
-              </strong>
+            bg-white
+          "
+        >
 
-            </div>
+          <span
+            className="
+              text-[11px]
+              font-semibold
+              text-[#344054]
+            "
+          >
+            Total Users
+          </span>
 
 
-            <div className="admin-summary-card">
-
-              <span>
-                Active Users
-              </span>
-
-              <strong>
-                {activeUsers}
-              </strong>
-
-            </div>
-
-
-            <div className="admin-summary-card">
-
-              <span>
-                Inactive Users
-              </span>
-
-              <strong>
-                {inactiveUsers}
-              </strong>
-
-            </div>
-
-
-          </div>
-
-
-
-          {/* =================================
-              USER TABLE CARD
-          ================================== */}
-
-          <section className="admin-user-table-card">
-
-
-            {/* TOOLBAR */}
-
-            <div className="admin-user-toolbar">
-
-
-              {/* SEARCH */}
-
-              <div className="admin-user-search">
-
-                <Search size={14} />
-
-                <input
-                  type="text"
-
-                  placeholder="Search users..."
-
-                  value={search}
-
-                  onChange={(e) =>
-                    setSearch(
-                      e.target.value
-                    )
-                  }
-                />
-
-              </div>
-
-
-
-              {/* STATUS */}
-
-              <select
-                value={statusFilter}
-
-                onChange={(e) =>
-                  setStatusFilter(
-                    e.target.value
-                  )
-                }
-              >
-
-                <option value="All">
-                  All Status
-                </option>
-
-                <option value="Active">
-                  Active
-                </option>
-
-                <option value="Inactive">
-                  Inactive
-                </option>
-
-              </select>
-
-
-
-              {/* ADD USER */}
-
-              <button
-                type="button"
-                className="admin-add-user-button"
-
-                onClick={() => {
-                  alert(
-                    "Add User page will be added next."
-                  )
-                }}
-              >
-
-                <Plus size={14} />
-
-                Add User
-
-              </button>
-
-            </div>
-
-
-
-            {/* TABLE */}
-
-            <div className="admin-table-wrapper">
-
-              <table className="admin-users-table">
-
-                <thead>
-
-                  <tr>
-
-                    <th>
-                      Name
-                    </th>
-
-                    <th>
-                      Email
-                    </th>
-
-                    <th>
-                      Role
-                    </th>
-
-                    <th>
-                      Status
-                    </th>
-
-                    <th>
-                      Last Activity
-                    </th>
-
-                    <th>
-                      Last Login
-                    </th>
-
-                  </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                  {filteredUsers.map(
-                    (user) => (
-
-                      <tr
-                        key={user.id}
-
-                        className={
-                          selectedUserId ===
-                          user.id
-                            ? "selected-user-row"
-                            : ""
-                        }
-
-                        onClick={() =>
-                          setSelectedUserId(
-                            user.id
-                          )
-                        }
-                      >
-
-                        <td>
-
-                          <div className="admin-table-name">
-
-                            <UserRound
-                              size={14}
-                            />
-
-                            {user.name}
-
-                          </div>
-
-                        </td>
-
-
-                        <td>
-                          {user.email}
-                        </td>
-
-
-                        <td>
-                          {user.role}
-                        </td>
-
-
-                        <td>
-
-                          <span
-                            className={
-                              user.status ===
-                              "Active"
-                                ? "admin-status active"
-                                : "admin-status inactive"
-                            }
-                          >
-                            {user.status}
-                          </span>
-
-                        </td>
-
-
-                        <td>
-                          {user.lastActivity}
-                        </td>
-
-
-                        <td>
-                          {user.lastLogin}
-                        </td>
-
-                      </tr>
-
-                    )
-                  )}
-
-                </tbody>
-
-              </table>
-
-
-              {filteredUsers.length === 0 && (
-
-                <div className="admin-users-empty">
-
-                  No users found.
-
-                </div>
-
-              )}
-
-            </div>
-
-          </section>
+          <strong
+            className="
+              text-[26px]
+              font-bold
+              text-[#111827]
+            "
+          >
+            {totalUsers}
+          </strong>
 
         </div>
 
 
 
-        {/* =================================
-              USER DETAILS DRAWER
-          ================================== */}
+        {/* ACTIVE USERS */}
 
-          {selectedUser && (
+        <div
+          className="
+            flex
+            min-h-[105px]
+            flex-col
 
-            <div
-              className="admin-user-drawer-overlay"
+            items-center
+            justify-center
 
-              onClick={() =>
-                setSelectedUserId(null)
-              }
-            >
+            gap-2
 
-              <aside
-                className={
-                  isDrawerClosing
-                    ? "admin-user-details-drawer drawer-closing"
-                    : "admin-user-details-drawer"
-                }
+            rounded-[10px]
 
-                onClick={(e) =>
-                  e.stopPropagation()
-                }
+            border
+            border-[#edf0f5]
 
-                onAnimationEnd={() => {
+            bg-white
+          "
+        >
 
-                  if (
-                    isDrawerClosing &&
-                    pendingEditUser
-                  ) {
+          <span
+            className="
+              text-[11px]
+              font-semibold
+              text-[#344054]
+            "
+          >
+            Active Users
+          </span>
 
-                    setEditingUser(
-                      pendingEditUser
-                    )
 
-                    setSelectedUserId(
-                      null
-                    )
+          <strong
+            className="
+              text-[26px]
+              font-bold
+              text-[#111827]
+            "
+          >
+            {activeUsers}
+          </strong>
 
-                    setPendingEditUser(
-                      null
-                    )
+        </div>
 
-                    setIsDrawerClosing(
-                      false
-                    )
 
-                  }
 
-                }}
-              >
+        {/* INACTIVE USERS */}
 
+        <div
+          className="
+            flex
+            min-h-[105px]
+            flex-col
 
-                {/* HEADER */}
+            items-center
+            justify-center
 
-                <div className="admin-user-drawer-header">
+            gap-2
 
-                  <div>
+            rounded-[10px]
 
-                    <h2>
-                      User Details
-                    </h2>
+            border
+            border-[#edf0f5]
 
-                    <p>
-                      View and manage user information.
-                    </p>
+            bg-white
+          "
+        >
 
-                  </div>
+          <span
+            className="
+              text-[11px]
+              font-semibold
+              text-[#344054]
+            "
+          >
+            Inactive Users
+          </span>
 
 
-                  <button
-                    type="button"
-                    className="admin-user-drawer-close"
+          <strong
+            className="
+              text-[26px]
+              font-bold
+              text-[#111827]
+            "
+          >
+            {inactiveUsers}
+          </strong>
 
-                    onClick={() =>
-                      setSelectedUserId(null)
-                    }
-                  >
-                    <X size={18} />
-                  </button>
+        </div>
 
-                </div>
-
-
-
-                {/* AVATAR */}
-
-                <div className="admin-user-detail-avatar">
-
-                  {
-                    selectedUser.name
-                      .charAt(0)
-                      .toUpperCase()
-                  }
-
-                </div>
-
-
-
-                {/* DETAILS */}
-
-                <div className="admin-detail-row">
-
-                  <span>
-                    Name
-                  </span>
-
-                  <strong>
-                    {selectedUser.name}
-                  </strong>
-
-                </div>
-
-
-                <div className="admin-detail-row">
-
-                  <span>
-                    Company Name
-                  </span>
-
-                  <strong>
-                    {selectedUser.companyName}
-                  </strong>
-
-                </div>
-
-
-                <div className="admin-detail-row">
-
-                  <span>
-                    Email
-                  </span>
-
-                  <strong>
-                    {selectedUser.email}
-                  </strong>
-
-                </div>
-
-
-                <div className="admin-detail-row">
-
-                  <span>
-                    Contact
-                  </span>
-
-                  <strong>
-                    {selectedUser.contact}
-                  </strong>
-
-                </div>
-
-
-                <div className="admin-detail-row">
-
-                  <span>
-                    Status
-                  </span>
-
-                  <strong
-                    className={
-                      selectedUser.status === "Active"
-                        ? "admin-detail-status active"
-                        : "admin-detail-status inactive"
-                    }
-                  >
-                    {selectedUser.status}
-                  </strong>
-
-                </div>
-
-
-                <div className="admin-detail-row">
-
-                  <span>
-                    Role
-                  </span>
-
-                  <strong className="admin-role-badge">
-                    {selectedUser.role}
-                  </strong>
-
-                </div>
-
-
-                <div className="admin-detail-row">
-
-                  <span>
-                    Created At
-                  </span>
-
-                  <strong>
-                    {selectedUser.createdAt}
-                  </strong>
-
-                </div>
-
-
-                <div className="admin-detail-row">
-
-                  <span>
-                    Last Login
-                  </span>
-
-                  <strong>
-                    {selectedUser.lastLogin}
-                  </strong>
-
-                </div>
-
-
-
-                {/* ACTIONS */}
-
-                <div className="admin-detail-actions">
-
-                  <button
-                    type="button"
-                    className="admin-edit-user-button"
-
-                    onClick={() => {
-
-                      setPendingEditUser(
-                        selectedUser
-                      )
-
-                      setIsDrawerClosing(
-                        true
-                      )
-
-                    }}
-                  >
-                    <Pencil size={14} />
-
-                    Edit User
-                  </button>
-
-
-                  <button
-                    type="button"
-                    className="admin-view-activity-button"
-
-                    onClick={() =>
-                      navigate(
-                        `/admin/activity-logs?user=${selectedUser.id}`
-                      )
-                    }
-                  >
-                    <Activity size={14} />
-
-                    View Activity
-                  </button>
-
-
-                  <button
-                    type="button"
-                    className="admin-toggle-user-button"
-
-                    onClick={() =>
-                      toggleUserStatus(
-                        selectedUser.id
-                      )
-                    }
-                  >
-
-                    {
-                      selectedUser.status === "Active"
-                        ? "Disable User"
-                        : "Activate User"
-                    }
-
-                  </button>
-
-                </div>
-
-
-              </aside>
-
-  </div>
-
-)}
 
       </div>
 
-      {/*edit user popup modal*/}
-      <EditUserModal
-          user={editingUser}
 
-          onClose={() =>
-            setEditingUser(null)
+
+      {/* =====================================
+          USER TABLE CARD
+      ====================================== */}
+
+      <section
+        className="
+          min-h-[420px]
+
+          rounded-[10px]
+
+          border
+          border-[#edf0f5]
+
+          bg-white
+
+          p-[15px]
+        "
+      >
+
+
+        {/* =====================================
+            TOOLBAR
+        ====================================== */}
+
+        <div
+          className="
+            mb-[15px]
+
+            flex
+            items-center
+            gap-2
+
+            max-[700px]:flex-col
+            max-[700px]:items-stretch
+          "
+        >
+
+
+          {/* SEARCH */}
+
+          <div
+            className="
+              flex
+              h-[38px]
+              flex-1
+
+              items-center
+              gap-[7px]
+
+              rounded-[7px]
+
+              border
+              border-[#d9dee8]
+
+              px-2.5
+
+              text-[#98a2b3]
+
+              transition-all
+              duration-200
+
+              focus-within:border-[#4169a5]
+              focus-within:ring-[3px]
+              focus-within:ring-[#4169a5]/10
+            "
+          >
+
+            <Search
+              size={14}
+
+              className="
+                shrink-0
+              "
+            />
+
+
+            <input
+              type="text"
+
+              placeholder="Search users..."
+
+              value={
+                search
+              }
+
+              className="
+                w-full
+
+                border-0
+                bg-transparent
+
+                text-[13px]
+                text-[#344054]
+
+                outline-none
+
+                placeholder:text-[#98a2b3]
+              "
+
+              onChange={(e) =>
+                setSearch(
+                  e.target.value
+                )
+              }
+            />
+
+          </div>
+
+
+
+          {/* STATUS FILTER */}
+
+          <select
+            value={
+              statusFilter
+            }
+
+            className="
+              h-[38px]
+              min-w-[110px]
+
+              cursor-pointer
+
+              rounded-[7px]
+
+              border
+              border-[#d9dee8]
+
+              bg-white
+
+              px-2.5
+
+              text-[13px]
+              text-[#344054]
+
+              outline-none
+
+              transition-all
+              duration-200
+
+              focus:border-[#4169a5]
+              focus:ring-[3px]
+              focus:ring-[#4169a5]/10
+            "
+
+            onChange={(e) =>
+              setStatusFilter(
+                e.target.value
+              )
+            }
+          >
+
+            <option value="All">
+              All Status
+            </option>
+
+            <option value="Active">
+              Active
+            </option>
+
+            <option value="Inactive">
+              Inactive
+            </option>
+
+          </select>
+
+
+
+          {/* =====================================
+              ADD USER
+          ====================================== */}
+
+          <button
+            type="button"
+
+            className="
+              flex
+              h-[38px]
+
+              cursor-pointer
+
+              items-center
+              justify-center
+              gap-1.5
+
+              rounded-[7px]
+
+              border-0
+
+              bg-[#1683f3]
+
+              px-[14px]
+
+              text-[13px]
+              font-semibold
+              text-white
+
+              transition-colors
+              duration-200
+
+              hover:bg-[#0d6fd3]
+            "
+
+            /*
+              BACKEND LATER:
+
+            */
+
+            onClick={() =>
+              alert(
+                "Add User page will be added next."
+              )
+            }
+          >
+
+            <Plus
+              size={14}
+            />
+
+            Add User
+
+          </button>
+
+
+        </div>
+
+
+
+        {/* =====================================
+            TABLE
+        ====================================== */}
+
+        <div
+          className="
+            w-full
+            overflow-x-auto
+          "
+        >
+
+          <table
+            className="
+              w-full
+              border-collapse
+            "
+          >
+
+
+            <thead>
+
+              <tr>
+
+
+                <th
+                  className="
+                    border
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-[7px]
+                    py-[9px]
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    text-[#475467]
+                  "
+                >
+                  Name
+                </th>
+
+
+                <th
+                  className="
+                    border
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-[7px]
+                    py-[9px]
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    text-[#475467]
+                  "
+                >
+                  Email
+                </th>
+
+
+                <th
+                  className="
+                    border
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-[7px]
+                    py-[9px]
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    text-[#475467]
+                  "
+                >
+                  Role
+                </th>
+
+
+                <th
+                  className="
+                    border
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-[7px]
+                    py-[9px]
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    text-[#475467]
+                  "
+                >
+                  Status
+                </th>
+
+
+                <th
+                  className="
+                    border
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-[7px]
+                    py-[9px]
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    text-[#475467]
+                  "
+                >
+                  Last Activity
+                </th>
+
+
+                <th
+                  className="
+                    border
+                    border-[#e7ebf0]
+
+                    bg-slate-50
+
+                    px-[7px]
+                    py-[9px]
+
+                    text-left
+                    text-xs
+                    font-semibold
+                    text-[#475467]
+                  "
+                >
+                  Last Login
+                </th>
+
+
+              </tr>
+
+            </thead>
+
+
+
+            <tbody>
+
+              {
+                filteredUsers.map(
+                  (user) => (
+
+                    <UserTableRow
+
+                      key={
+                        user.id
+                      }
+
+                      user={
+                        user
+                      }
+
+                      selected={
+                        selectedUserId ===
+                        user.id
+                      }
+
+                      onClick={() =>
+                        setSelectedUserId(
+                          user.id
+                        )
+                      }
+
+                    />
+
+                  )
+                )
+              }
+
+            </tbody>
+
+
+          </table>
+
+
+
+          {/* =====================================
+              EMPTY STATE
+          ====================================== */}
+
+          {
+            filteredUsers.length === 0 && (
+
+              <div
+                className="
+                  p-[35px]
+
+                  text-center
+
+                  text-[10px]
+                  text-[#98a2b3]
+                "
+              >
+
+                No users found.
+
+              </div>
+
+            )
           }
 
-          onSave={handleSaveUser}
-        />
 
-            </div>
+        </div>
+
+
+      </section>
+
+
+
+      {/* =====================================
+          USER DETAILS
+      ====================================== */}
+
+      {
+        selectedUser && (
+
+          <UserDetails
+
+            user={
+              selectedUser
+            }
+
+            onClose={() =>
+              setSelectedUserId(
+                null
+              )
+            }
+
+            onEdit={() =>
+              handleEditUser(
+                selectedUser
+              )
+            }
+
+            onViewActivity={() =>
+              navigate(
+                `/admin/activity-logs?user=${selectedUser.id}`
+              )
+            }
+
+            onToggleStatus={() =>
+              toggleUserStatus(
+                selectedUser.id
+              )
+            }
+
+          />
+
+        )
+      }
+
+
+
+      {/* =====================================
+          EDIT USER
+      ====================================== */}
+
+      <EditUserModal
+
+        user={
+          editingUser
+        }
+
+        onClose={() =>
+          setEditingUser(
+            null
           )
+        }
+
+        onSave={
+          handleSaveUser
+        }
+
+      />
+
+
+    </div>
+
+  )
 }
 
 

@@ -3,25 +3,27 @@ import {
   useState,
 } from "react"
 
-import {
-  X,
-} from "lucide-react"
-
 import type {
   SystemUser,
 } from "../../data/mockUser"
 
-import "./EditUser.css"
+import Drawer
+  from "../widgets/DrawerPanel"
 
 
 type EditUserModalProps = {
-  user: SystemUser | null
 
-  onClose: () => void
+  user:
+    SystemUser | null
+
+  onClose:
+    () => void
 
   onSave: (
-    updatedUser: SystemUser
+    updatedUser:
+      SystemUser
   ) => void
+
 }
 
 
@@ -31,149 +33,500 @@ function EditUserModal({
   onSave,
 }: EditUserModalProps) {
 
-  const [formData, setFormData] =
+
+  /*
+    =====================================
+    FORM STATE
+    =====================================
+  */
+
+  const [
+    formData,
+    setFormData,
+  ] =
     useState<SystemUser | null>(
       user
     )
 
 
+
   /*
-    Update modal data whenever
-    another user is selected.
+    =====================================
+    LOAD SELECTED USER
+    =====================================
+
+    Every time another user is selected,
+    copy that user's latest information
+    into the edit form.
   */
 
   useEffect(() => {
 
-    setFormData(user)
+    setFormData(
+      user
+    )
 
-  }, [user])
+  }, [
+    user,
+  ])
+
 
 
   /*
-    If no user is selected,
-    do not show the modal.
+    =====================================
+    HIDE DRAWER
+    =====================================
+
+    If there is no selected user,
+    do not display the Edit User drawer.
   */
 
   if (
     !user ||
     !formData
   ) {
+
     return null
+
   }
 
 
+
+  /*
+    =====================================
+    SUBMIT
+    =====================================
+
+    BACKEND / API LATER:
+
+    This component should normally NOT
+    perform the API request itself.
+
+    It sends the updated user back to
+    UserManagement.tsx using onSave().
+
+    UserManagement.tsx can later call:
+
+      await updateUser(formData)
+  */
+
   const handleSubmit = (
-    e: React.FormEvent
+    e:
+      React.FormEvent<HTMLFormElement>
   ) => {
 
     e.preventDefault()
 
-    onSave(formData)
+    onSave(
+      formData
+    )
+
   }
+
 
 
   return (
 
-    <div className="edit-user-modal-overlay">
+    <Drawer
 
-      <div className="edit-user-modal">
+      isOpen={
+        user !== null
+      }
+
+      onClose={
+        onClose
+      }
+
+      title="Edit User"
+
+      description="
+        Update user account information and access.
+      "
+
+      widthClassName="
+        max-w-[620px]
+      "
 
 
-        {/* =========================
-            HEADER
-        ========================== */}
+      /*
+        =====================================
+        DRAWER FOOTER
+        =====================================
 
-        <div className="edit-user-modal-header">
+        Because the buttons are outside the
+        <form>, the Save button uses:
 
-          <div>
+          form="edit-user-form"
 
-            <h2>
-              Edit User
-            </h2>
+        to submit the form.
+      */
 
-            <p>
-              Update user account
-              information and access.
-            </p>
+      footer={
 
-          </div>
+        <>
 
+          {/* CANCEL */}
 
           <button
             type="button"
-            className="edit-user-close-button"
-            onClick={onClose}
+
+            className="
+              h-10
+              min-w-[105px]
+
+              cursor-pointer
+
+              rounded-lg
+
+              border
+              border-[#d9dee8]
+
+              bg-white
+
+              px-[18px]
+
+              text-xs
+              font-semibold
+              text-[#475467]
+
+              transition-colors
+              duration-200
+
+              hover:bg-slate-50
+
+              max-[650px]:w-full
+            "
+
+            onClick={
+              onClose
+            }
           >
-            <X size={20} />
+
+            Cancel
+
           </button>
+
+
+
+          {/* SAVE */}
+
+          <button
+            type="submit"
+
+            form="edit-user-form"
+
+            className="
+              h-10
+              min-w-[120px]
+
+              cursor-pointer
+
+              rounded-lg
+
+              border
+              border-[#1683f3]
+
+              bg-[#1683f3]
+
+              px-[18px]
+
+              text-xs
+              font-semibold
+              text-white
+
+              transition-colors
+              duration-200
+
+              hover:border-[#0f74d9]
+              hover:bg-[#0f74d9]
+
+              max-[650px]:w-full
+            "
+          >
+
+            Save Changes
+
+          </button>
+
+        </>
+
+      }
+
+    >
+
+
+      {/* =====================================
+          EDIT USER FORM
+      ====================================== */}
+
+      <form
+        id="edit-user-form"
+
+        onSubmit={
+          handleSubmit
+        }
+      >
+
+
+        {/* =====================================
+            NAME
+        ====================================== */}
+
+        <div
+          className="
+            mb-4
+
+            flex
+            flex-col
+            gap-[7px]
+          "
+        >
+
+          <label
+            htmlFor="edit-user-name"
+
+            className="
+              text-xs
+              font-semibold
+              text-[#475467]
+            "
+          >
+            Name
+          </label>
+
+
+          <input
+            id="edit-user-name"
+
+            type="text"
+
+            value={
+              formData.name
+            }
+
+            className="
+              h-[42px]
+              w-full
+              box-border
+
+              rounded-lg
+
+              border
+              border-[#d9dee8]
+
+              bg-white
+
+              px-3
+
+              text-[13px]
+              text-[#344054]
+
+              outline-none
+
+              transition-all
+              duration-200
+
+              focus:border-blue-600
+              focus:ring-[3px]
+              focus:ring-blue-600/10
+            "
+
+            onChange={(e) =>
+              setFormData(
+                (current) =>
+
+                  current
+
+                    ? {
+                        ...current,
+
+                        name:
+                          e.target.value,
+                      }
+
+                    : current
+              )
+            }
+          />
 
         </div>
 
 
 
-        {/* =========================
-            FORM
-        ========================== */}
+        {/* =====================================
+            COMPANY NAME
+        ====================================== */}
 
-        <form
-          className="edit-user-form"
-          onSubmit={handleSubmit}
+        <div
+          className="
+            mb-4
+
+            flex
+            flex-col
+            gap-[7px]
+          "
+        >
+
+          <label
+            htmlFor="edit-user-company"
+
+            className="
+              text-xs
+              font-semibold
+              text-[#475467]
+            "
+          >
+            Company Name
+          </label>
+
+
+          <input
+            id="edit-user-company"
+
+            type="text"
+
+            value={
+              formData.companyName
+            }
+
+            className="
+              h-[42px]
+              w-full
+              box-border
+
+              rounded-lg
+
+              border
+              border-[#d9dee8]
+
+              bg-white
+
+              px-3
+
+              text-[13px]
+              text-[#344054]
+
+              outline-none
+
+              transition-all
+              duration-200
+
+              focus:border-blue-600
+              focus:ring-[3px]
+              focus:ring-blue-600/10
+            "
+
+            onChange={(e) =>
+              setFormData(
+                (current) =>
+
+                  current
+
+                    ? {
+                        ...current,
+
+                        companyName:
+                          e.target.value,
+                      }
+
+                    : current
+              )
+            }
+          />
+
+        </div>
+
+
+
+        {/* =====================================
+            TWO COLUMN AREA
+        ====================================== */}
+
+        <div
+          className="
+            grid
+            grid-cols-2
+            gap-x-4
+
+            max-[650px]:grid-cols-1
+          "
         >
 
 
-          {/* NAME */}
+          {/* EMAIL */}
 
-          <div className="edit-user-field full-width">
+          <div
+            className="
+              mb-4
 
-            <label>
-              Name
+              flex
+              flex-col
+              gap-[7px]
+            "
+          >
+
+            <label
+              htmlFor="edit-user-email"
+
+              className="
+                text-xs
+                font-semibold
+                text-[#475467]
+              "
+            >
+              Email Address
             </label>
 
-            <input
-              type="text"
-              value={formData.name}
-
-              onChange={(e) =>
-                setFormData(
-                  (current) =>
-                    current
-                      ? {
-                          ...current,
-                          name:
-                            e.target.value,
-                        }
-                      : current
-                )
-              }
-            />
-
-          </div>
-
-
-
-          {/* COMPANY */}
-
-          <div className="edit-user-field full-width">
-
-            <label>
-              Company Name
-            </label>
 
             <input
-              type="text"
+              id="edit-user-email"
+
+              type="email"
+
               value={
-                formData.companyName
+                formData.email
               }
+
+              className="
+                h-[42px]
+                w-full
+                box-border
+
+                rounded-lg
+
+                border
+                border-[#d9dee8]
+
+                bg-white
+
+                px-3
+
+                text-[13px]
+                text-[#344054]
+
+                outline-none
+
+                transition-all
+                duration-200
+
+                focus:border-blue-600
+                focus:ring-[3px]
+                focus:ring-blue-600/10
+              "
 
               onChange={(e) =>
                 setFormData(
                   (current) =>
+
                     current
+
                       ? {
                           ...current,
-                          companyName:
+
+                          email:
                             e.target.value,
                         }
+
                       : current
                 )
               }
@@ -183,192 +536,292 @@ function EditUserModal({
 
 
 
-          {/* TWO COLUMNS */}
+          {/* CONTACT */}
 
-          <div className="edit-user-form-grid">
+          <div
+            className="
+              mb-4
 
+              flex
+              flex-col
+              gap-[7px]
+            "
+          >
 
-            {/* EMAIL */}
+            <label
+              htmlFor="edit-user-contact"
 
-            <div className="edit-user-field">
-
-              <label>
-                Email Address
-              </label>
-
-              <input
-                type="email"
-                value={formData.email}
-
-                onChange={(e) =>
-                  setFormData(
-                    (current) =>
-                      current
-                        ? {
-                            ...current,
-                            email:
-                              e.target.value,
-                          }
-                        : current
-                  )
-                }
-              />
-
-            </div>
+              className="
+                text-xs
+                font-semibold
+                text-[#475467]
+              "
+            >
+              Contact
+            </label>
 
 
+            <input
+              id="edit-user-contact"
 
-            {/* CONTACT */}
+              type="text"
 
-            <div className="edit-user-field">
+              value={
+                formData.contact
+              }
 
-              <label>
-                Contact
-              </label>
+              className="
+                h-[42px]
+                w-full
+                box-border
 
-              <input
-                type="text"
-                value={formData.contact}
+                rounded-lg
 
-                onChange={(e) =>
-                  setFormData(
-                    (current) =>
-                      current
-                        ? {
-                            ...current,
-                            contact:
-                              e.target.value,
-                          }
-                        : current
-                  )
-                }
-              />
+                border
+                border-[#d9dee8]
 
-            </div>
+                bg-white
 
+                px-3
 
+                text-[13px]
+                text-[#344054]
 
-            {/* STATUS */}
+                outline-none
 
-            <div className="edit-user-field">
+                transition-all
+                duration-200
 
-              <label>
-                Status
-              </label>
+                focus:border-blue-600
+                focus:ring-[3px]
+                focus:ring-blue-600/10
+              "
 
-              <select
-                value={
-                  formData.status
-                }
+              onChange={(e) =>
+                setFormData(
+                  (current) =>
 
-                onChange={(e) =>
-                  setFormData(
-                    (current) =>
-                      current
-                        ? {
-                            ...current,
+                    current
 
-                            status:
-                              e.target.value ===
-                              "Active"
-                                ? "Active"
-                                : "Inactive",
-                          }
-                        : current
-                  )
-                }
-              >
+                      ? {
+                          ...current,
 
-                <option value="Active">
-                  Active
-                </option>
+                          contact:
+                            e.target.value,
+                        }
 
-                <option value="Inactive">
-                  Inactive
-                </option>
-
-              </select>
-
-            </div>
-
-
-
-            {/* ROLE */}
-
-            <div className="edit-user-field">
-
-              <label>
-                Role
-              </label>
-
-              <select
-                value={
-                  formData.role
-                }
-
-                onChange={(e) =>
-                  setFormData(
-                    (current) =>
-                      current
-                        ? {
-                            ...current,
-
-                            role:
-                              e.target.value ===
-                              "Admin"
-                                ? "Admin"
-                                : "User",
-                          }
-                        : current
-                  )
-                }
-              >
-
-                <option value="User">
-                  User
-                </option>
-
-                <option value="Admin">
-                  Admin
-                </option>
-
-              </select>
-
-            </div>
+                      : current
+                )
+              }
+            />
 
           </div>
 
 
 
-          {/* =========================
-              ACTIONS
-          ========================== */}
+          {/* STATUS */}
 
-          <div className="edit-user-modal-actions">
+          <div
+            className="
+              mb-4
 
-            <button
-              type="button"
-              className="edit-user-cancel-button"
-              onClick={onClose}
+              flex
+              flex-col
+              gap-[7px]
+            "
+          >
+
+            <label
+              htmlFor="edit-user-status"
+
+              className="
+                text-xs
+                font-semibold
+                text-[#475467]
+              "
             >
-              Cancel
-            </button>
+              Status
+            </label>
 
 
-            <button
-              type="submit"
-              className="edit-user-save-button"
+            <select
+              id="edit-user-status"
+
+              value={
+                formData.status
+              }
+
+              className="
+                h-[42px]
+                w-full
+                box-border
+
+                cursor-pointer
+
+                rounded-lg
+
+                border
+                border-[#d9dee8]
+
+                bg-white
+
+                px-3
+
+                text-[13px]
+                text-[#344054]
+
+                outline-none
+
+                transition-all
+                duration-200
+
+                focus:border-blue-600
+                focus:ring-[3px]
+                focus:ring-blue-600/10
+              "
+
+              onChange={(e) =>
+                setFormData(
+                  (current) =>
+
+                    current
+
+                      ? {
+                          ...current,
+
+                          status:
+                            e.target.value ===
+                            "Active"
+
+                              ? "Active"
+
+                              : "Inactive",
+                        }
+
+                      : current
+                )
+              }
             >
-              Save Changes
-            </button>
+
+              <option value="Active">
+                Active
+              </option>
+
+              <option value="Inactive">
+                Inactive
+              </option>
+
+            </select>
 
           </div>
 
-        </form>
 
-      </div>
 
-    </div>
+          {/* ROLE */}
+
+          <div
+            className="
+              mb-4
+
+              flex
+              flex-col
+              gap-[7px]
+            "
+          >
+
+            <label
+              htmlFor="edit-user-role"
+
+              className="
+                text-xs
+                font-semibold
+                text-[#475467]
+              "
+            >
+              Role
+            </label>
+
+
+            <select
+              id="edit-user-role"
+
+              value={
+                formData.role
+              }
+
+              className="
+                h-[42px]
+                w-full
+                box-border
+
+                cursor-pointer
+
+                rounded-lg
+
+                border
+                border-[#d9dee8]
+
+                bg-white
+
+                px-3
+
+                text-[13px]
+                text-[#344054]
+
+                outline-none
+
+                transition-all
+                duration-200
+
+                focus:border-blue-600
+                focus:ring-[3px]
+                focus:ring-blue-600/10
+              "
+
+              onChange={(e) =>
+                setFormData(
+                  (current) =>
+
+                    current
+
+                      ? {
+                          ...current,
+
+                          role:
+                            e.target.value ===
+                            "Admin"
+
+                              ? "Admin"
+
+                              : "User",
+                        }
+
+                      : current
+                )
+              }
+            >
+
+              <option value="User">
+                User
+              </option>
+
+              <option value="Admin">
+                Admin
+              </option>
+
+            </select>
+
+          </div>
+
+
+        </div>
+
+
+      </form>
+
+
+    </Drawer>
+
   )
 }
 
