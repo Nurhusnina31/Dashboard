@@ -1,15 +1,14 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import Login from "./pages/login/login"
-import Overview from "./pages/overview/overview"
-import Dashboard from "./pages/dashboard/dashboard"
-import Devices from "./pages/devices/devices"
-import Profile from "./pages/profile/profile"
-import ReadingDetails from "./pages/dashboard/readingDetails"
-import AllReadings from "./pages/dashboard/allReadings"
+import Overview from "./pages/overview/OverviewPage"
+import Dashboard from "./pages/dashboard/DashboardPage"
+import Devices from "./pages/devices/DevicesPage"
+import Profile from "./pages/profile/ProfilePage"
+import ReadingDetails from "./pages/dashboard/ReadingDetailsPage"
+import AllReadings from "./pages/dashboard/AllReadingsPage"
 
-import UserManagement from "./pages/admin/userManagement"
-
-import ActivityLogs from "./pages/admin/activityLogs"
+import UserManagement from "./pages/admin/UserManagementPage"
+import ActivityLogs from "./pages/admin/ActivityLogsPage"
 
 
 import MainLayout from "./layouts/MainLayout"

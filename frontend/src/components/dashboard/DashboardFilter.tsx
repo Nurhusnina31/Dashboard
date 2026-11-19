@@ -1,3 +1,10 @@
+import SelectFilter
+  from "../widgets/filters/SelectFilter"
+
+import DateFilter
+  from "../widgets/filters/DateFilter"
+
+
 type DeviceOption = {
   id: string
   name: string
@@ -36,23 +43,6 @@ function DashboardFilter({
 
   const labelClass ="text-xs font-semibold text-slate-600"
 
-  const inputClass =
-    `
-      h-[42px]
-      rounded-lg
-      border
-      border-slate-300
-      bg-white
-      px-3
-      text-[13px]
-      text-slate-700
-      outline-none
-      transition
-      focus:border-blue-500
-      focus:ring-2
-      focus:ring-blue-100
-    `
-
 
   return (
 
@@ -70,46 +60,41 @@ function DashboardFilter({
 
       {/* DEVICE */}
 
-      <div className="flex flex-col gap-[5px]">
+      <SelectFilter
 
-        <label className={labelClass}>
-          Device
-        </label>
+        label="Device"
 
+        value={
+          selectedDevice
+        }
 
-        <select
-          value={selectedDevice}
+        onChange={
+          onDeviceChange
+        }
 
-          onChange={(e) =>
-            onDeviceChange(
-              e.target.value
-            )
-          }
+        options={
+          devices.map(
+            (device) => ({
+              value:
+                device.id,
 
-          className={`
-            ${inputClass}
-            min-w-[165px]
+              label:
+                device.name,
+            })
+          )
+        }
 
-            max-[650px]:w-full
-          `}
-        >
+        size="lg"
 
-          {devices.map(
-            (device) => (
+        ariaLabel="Filter by device"
 
-              <option
-                key={device.id}
-                value={device.id}
-              >
-                {device.name}
-              </option>
+        className="
+          min-w-[165px]
 
-            )
-          )}
+          max-[650px]:w-full
+        "
 
-        </select>
-
-      </div>
+      />
 
 
 
@@ -164,32 +149,25 @@ function DashboardFilter({
 
         {/* START DATE */}
 
-        <div className="flex flex-col gap-[5px]">
+        <DateFilter
 
-          <label className={labelClass}>
-            Start Date
-          </label>
+          label="Start Date"
 
+          value={
+            startDate
+          }
 
-          <input
-            type="date"
+          onChange={
+            onStartDateChange
+          }
 
-            value={startDate}
+          size="lg"
 
-            onChange={(e) =>
-              onStartDateChange(
-                e.target.value
-              )
-            }
+          className="
+            max-[650px]:w-full
+          "
 
-            className={`
-              ${inputClass}
-
-              max-[650px]:w-full
-            `}
-          />
-
-        </div>
+        />
 
 
         <span
@@ -206,32 +184,25 @@ function DashboardFilter({
 
         {/* END DATE */}
 
-        <div className="flex flex-col gap-[5px]">
+        <DateFilter
 
-          <label className={labelClass}>
-            End Date
-          </label>
+          label="End Date"
 
+          value={
+            endDate
+          }
 
-          <input
-            type="date"
+          onChange={
+            onEndDateChange
+          }
 
-            value={endDate}
+          size="lg"
 
-            onChange={(e) =>
-              onEndDateChange(
-                e.target.value
-              )
-            }
+          className="
+            max-[650px]:w-full
+          "
 
-            className={`
-              ${inputClass}
-
-              max-[650px]:w-full
-            `}
-          />
-
-        </div>
+        />
 
       </div>
 

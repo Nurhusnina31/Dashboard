@@ -1,331 +1,407 @@
-import { useState } from "react"
-import { NavLink,useNavigate } from "react-router-dom"
-import {PanelLeftClose, PanelLeftOpen, Home, LayoutDashboard, Cpu, User, Users, Activity, LogOut,} from "lucide-react"
+import {
+  NavLink,
+} from "react-router-dom"
+
+import {
+  Home,
+  LayoutDashboard,
+  Cpu,
+  User,
+  Users,
+  Activity,
+  X,
+} from "lucide-react"
+
+import logo
+  from "../../assets/Logo.png"
 
 
+type SidebarProps = {
 
-type SidebarProps = {role :"admin" | "user"}
+  role:
+    "admin" | "user"
+
+  isOpen:
+    boolean
+
+  onToggle: (
+    open: boolean
+  ) => void
+
+}
+
 
 function Sidebar({
-  role,}:SidebarProps) {
+  role,
+  isOpen,
+  onToggle,
+}: SidebarProps) {
 
-  //temporary current role - will be modify after authentication is implemented later.
-const currentRole = role
 
-   const basePath =
+  {/* TEMPORARY ROLE- BACKEND / AUTH LATER:*/}
+
+  const currentRole =
+    role
+
+
+
+  {/*BASE ROUTE
+
+    admin:
+      /admin/...
+
+    user:
+      /user/...
+  */}
+
+  const basePath =
     role === "admin"
+
       ? "/admin"
+
       : "/user"
 
-  const [isOpen, setIsOpen] = useState(true)
 
-  const navigate = useNavigate()
+
+  {/*Menu style*/}
 
   const menuClass = ({
     isActive,
   }: {
-    isActive: boolean
+    isActive:
+      boolean
   }) => `
+
     flex
     items-center
-    ${isOpen ? "justify-start" : "justify-center"}
     gap-3
-    px-3
+
+    rounded-xl
+
+    px-4
     py-3
-    rounded-lg
+
     text-sm
+    font-medium
+
     transition-all
     duration-200
 
     ${
       isActive
-        ? "bg-blue-600 text-white"
-        : "text-blue-100 hover:bg-blue-900 hover:text-white"
+
+        ? `
+            bg-blue-600
+            text-white
+            shadow-sm
+          `
+
+        : `
+            text-blue-100
+
+            hover:bg-blue-900
+            hover:text-white
+          `
     }
+
   `
+  {/*CLOSE MOBILE SIDEBAR*/}
+  
+  const handleMenuClick = () => {
 
+    onToggle(
+      false
+    )
 
-  /*
-    Temporary logout.
-
-    Later:
-    - remove token/session
-    - call logout API if required
-    - redirect to login
-  */
-  const handleLogout = () => {
-    navigate("/")
   }
+
 
 
   return (
 
-    <aside
-      className={`
-        relative
-        h-screen
-        sticky
-        top-0
-        shrink-0
-
-        flex
-        flex-col
-
-        bg-blue-950
-        text-white
-
-        transition-all
-        duration-300
-
-        ${
-          isOpen
-            ? "w-64"
-            : "w-20"
-        }
-      `}
-    >
+    <>
 
 
-      {/* =================================
-          SIDEBAR HEADER
-      ================================== */}
+      {/* MOBILE OVERLAY*/}
 
-      <div
-        className={`
-        relative
-          h-20
-
-          flex
-          items-center
-
-          px-4
-
-          border-b
-          border-blue-900
-
-          ${
-            isOpen
-              ? "justify-start px-4"
-              : "justify-center"
-          }
-        `}
-      >
-    
-          {/* logo area */}
-        <div
-          className="
-            flex
-            items-center
-            gap-3
-          "
-        >
-
-          {/* Temporary logo */}
+      {
+        isOpen && (
 
           <div
             className="
-              w-11
-              h-11
+              fixed
+              inset-0
 
+              z-[1040]
+
+              bg-black/50
+
+              xl:hidden
+            "
+
+            onClick={() =>
+              onToggle(
+                false
+              )
+            }
+          />
+
+        )
+      }
+
+
+
+      {/* Sidebar Mobile + Desktop style*/}
+
+      <aside
+        className={`
+          fixed
+          top-0
+          left-0
+
+          z-[1050]
+
+          flex
+          h-screen
+
+          w-64
+          max-w-64
+          shrink-0
+
+          flex-col
+
+          overflow-y-auto
+
+          border-r
+          border-blue-900
+
+          bg-blue-950
+          text-white
+
+          p-4
+
+          transition-transform
+          duration-300
+          ease-in-out
+
+
+          ${
+            isOpen
+
+              ? "translate-x-0"
+
+              : "-translate-x-full"
+          }
+
+
+          xl:sticky
+          xl:top-0
+          xl:translate-x-0
+
+
+          [&::-webkit-scrollbar]:w-1
+
+          [&::-webkit-scrollbar-track]:bg-transparent
+
+          [&::-webkit-scrollbar-thumb]:rounded-full
+
+          [&::-webkit-scrollbar-thumb]:bg-blue-800
+        `}
+      >
+
+
+        {/* =====================================
+            MOBILE CLOSE BUTTON
+        ====================================== */}
+
+        <div
+          className="
+            flex
+            justify-end
+
+            xl:hidden
+          "
+        >
+
+          <button
+            type="button"
+
+            aria-label="Close sidebar"
+
+            onClick={() =>
+              onToggle(
+                false
+              )
+            }
+
+            className="
               flex
+              h-9
+              w-9
+
+              cursor-pointer
+
               items-center
               justify-center
 
-              shrink-0
+              rounded-full
 
-              bg-white
-              text-blue-950
+              bg-blue-700
+              text-white
 
-              rounded-xl
+              shadow-md
 
-              font-bold
-              text-lg
+              transition-colors
+              duration-200
 
-              shadow-sm
+              hover:bg-blue-800
             "
           >
-            L
-          </div>
 
-
-          {isOpen && (
-
-            <span
+            <X
               className="
-                text-lg
-                font-bold
-
-                whitespace-nowrap
+                h-5
+                w-5
               "
-            >
-              Logo..
-            </span>
+            />
 
-          )}
+          </button>
 
         </div>
 
 
 
-        {/* Collapse button */}
+        {/* =====================================
+            LOGO
+        ====================================== */}
 
-        <button
-          type="button"
-
-          onClick={() =>
-            setIsOpen(
-              (current) => !current
-            )
-          }
-
-          title={
-            isOpen
-              ? "Collapse sidebar"
-              : "Expand sidebar"
-          }
-
-          className={`
+        <div
+          className="
             flex
             items-center
             justify-center
 
-            transition-all
-            duration-200
-
-            ${
-              isOpen
-
-                ? `
-                  ml-auto
-
-                  w-9
-                  h-9
-
-                  rounded-lg
-
-                  text-blue-200
-
-                  hover:bg-blue-900
-                  hover:text-white
-                `
-
-                : `
-                  absolute
-                  -right-3
-                  top-1/2
-                  -translate-y-1/2
-
-                  w-7
-                  h-7
-
-                  bg-white
-                  text-blue-950
-
-                  border
-                  border-gray-200
-
-                  rounded-full
-
-                  shadow-md
-
-                  hover:bg-blue-50
-                `
-            }
-          `}
+            px-3
+            pt-2
+            pb-6
+          "
         >
 
-          {
-            isOpen
-              ? (<PanelLeftClose
-                    size={18}
-                  />
-                )
+          <NavLink
+            to={
+              `${basePath}/overview`
+            }
 
-                : (
-                  <PanelLeftOpen
-                    size={15}
-                  />
-                )
-          }
+            onClick={
+              handleMenuClick
+            }
 
-        </button>
-
-      </div>
-
-
-
-      {/* =================================
-          MENU AREA
-      ================================== */}
-
-      <div
-        className="
-          flex-1
-
-          overflow-y-auto
-
-          px-3
-          py-5
-        "
-      >
-
-
-        {/* ===============================
-            MAIN MENU
-        ================================ */}
-
-        {isOpen && (
-
-          <p
             className="
-              px-3
-              mb-2
+              flex
+              w-full
 
-              text-[10px]
-              font-semibold
+              items-center
+              justify-center
 
-              uppercase
-              tracking-wider
+              rounded-xl
 
-              text-blue-400
+              outline-none
+
+              transition-transform
+              duration-300
+
+              hover:scale-105
+              active:scale-95
+
+              focus-visible:ring-2
+              focus-visible:ring-blue-400
             "
           >
-            Main Menu
-          </p>
 
-        )}
+            <img
+              src={
+                logo
+              }
 
+              alt="Air Quality Monitoring"
+
+              className="
+                block
+
+                h-[72px]
+                w-auto
+
+                max-w-[170px]
+
+                object-contain
+              "
+            />
+
+          </NavLink>
+
+        </div>
+
+
+
+        {/* =====================================
+            MAIN MENU TITLE
+        ====================================== */}
+
+        <div
+          className="
+            px-2
+            pb-2
+
+            text-xs
+            font-semibold
+
+            uppercase
+            tracking-wider
+
+            text-blue-400
+          "
+        >
+          Main Menu
+        </div>
+
+
+
+        {/* =====================================
+            MAIN MENU
+        ====================================== */}
 
         <nav
           className="
-            flex
-            flex-col
-            gap-1
+            space-y-2
           "
         >
+
 
           {/* OVERVIEW */}
 
           <NavLink
-            to={`${basePath}/overview`}
-            className={menuClass}
-            title={
-              isOpen
-                ? undefined
-                : "Overview"
+            to={
+              `${basePath}/overview`
+            }
+
+            className={
+              menuClass
+            }
+
+            onClick={
+              handleMenuClick
             }
           >
 
             <Home
-              size={20}
-              className="shrink-0"
+              className="
+                h-5
+                w-5
+                shrink-0
+              "
             />
 
-            {isOpen && (
-              <span>
-                Overview
-              </span>
-            )}
+            Overview
 
           </NavLink>
 
@@ -334,25 +410,28 @@ const currentRole = role
           {/* DASHBOARD */}
 
           <NavLink
-            to={`${basePath}/dashboard`}
-            className={menuClass}
-            title={
-              isOpen
-                ? undefined
-                : "Dashboard"
+            to={
+              `${basePath}/dashboard`
+            }
+
+            className={
+              menuClass
+            }
+
+            onClick={
+              handleMenuClick
             }
           >
 
             <LayoutDashboard
-              size={20}
-              className="shrink-0"
+              className="
+                h-5
+                w-5
+                shrink-0
+              "
             />
 
-            {isOpen && (
-              <span>
-                Dashboard
-              </span>
-            )}
+            Dashboard
 
           </NavLink>
 
@@ -361,25 +440,28 @@ const currentRole = role
           {/* DEVICES */}
 
           <NavLink
-            to={`${basePath}/devices`}
-            className={menuClass}
-            title={
-              isOpen
-                ? undefined
-                : "Devices"
+            to={
+              `${basePath}/devices`
+            }
+
+            className={
+              menuClass
+            }
+
+            onClick={
+              handleMenuClick
             }
           >
 
             <Cpu
-              size={20}
-              className="shrink-0"
+              className="
+                h-5
+                w-5
+                shrink-0
+              "
             />
 
-            {isOpen && (
-              <span>
-                Devices
-              </span>
-            )}
+            Devices
 
           </NavLink>
 
@@ -388,49 +470,55 @@ const currentRole = role
           {/* PROFILE */}
 
           <NavLink
-            to={`${basePath}/profile`}
-            className={menuClass}
-            title={
-              isOpen
-                ? undefined
-                : "Profile"
+            to={
+              `${basePath}/profile`
+            }
+
+            className={
+              menuClass
+            }
+
+            onClick={
+              handleMenuClick
             }
           >
 
             <User
-              size={20}
-              className="shrink-0"
+              className="
+                h-5
+                w-5
+                shrink-0
+              "
             />
 
-            {isOpen && (
-              <span>
-                Profile
-              </span>
-            )}
+            Profile
 
           </NavLink>
+
 
         </nav>
 
 
 
-        {/* =================================
-            ADMIN MENU
-        ================================== */}
+        {/* =====================================
+            ADMINISTRATION
+        ====================================== */}
 
-        {currentRole === "admin" && (
+        {
+          currentRole === "admin" && (
 
-          <div className="mt-7">
+            <div
+              className="
+                mt-6
+              "
+            >
 
-
-            {isOpen && (
-
-              <p
+              <div
                 className="
-                  px-3
-                  mb-2
+                  px-2
+                  pb-2
 
-                  text-[10px]
+                  text-xs
                   font-semibold
 
                   uppercase
@@ -440,157 +528,85 @@ const currentRole = role
                 "
               >
                 Administration
-              </p>
-
-            )}
+              </div>
 
 
-            <nav
-              className="
-                flex
-                flex-col
-                gap-1
-              "
-            >
 
-
-              {/* USER MANAGEMENT */}
-
-              <NavLink
-                to="/admin/users"
-                className={menuClass}
-                title={
-                  isOpen
-                    ? undefined
-                    : "User Management"
-                }
+              <nav
+                className="
+                  space-y-2
+                "
               >
 
-                <Users
-                  size={20}
-                  className="shrink-0"
-                />
 
-                {isOpen && (
+                {/* USER MANAGEMENT */}
 
-                  <span>
-                    User Management
-                  </span>
+                <NavLink
+                  to="/admin/users"
 
-                )}
+                  className={
+                    menuClass
+                  }
 
-              </NavLink>
+                  onClick={
+                    handleMenuClick
+                  }
+                >
 
+                  <Users
+                    className="
+                      h-5
+                      w-5
+                      shrink-0
+                    "
+                  />
 
+                  User Management
 
-              {/* ACTIVITY LOGS */}
-
-              <NavLink
-                to="/admin/activity-logs"
-                className={menuClass}
-                title={
-                  isOpen
-                    ? undefined
-                    : "Activity Logs"
-                }
-              >
-
-                <Activity
-                  size={20}
-                  className="shrink-0"
-                />
-
-                {isOpen && (
-
-                  <span>
-                    Activity Logs
-                  </span>
-
-                )}
-
-              </NavLink>
-
-
-            </nav>
-
-          </div>
-
-        )}
-
-      </div>
+                </NavLink>
 
 
 
-      {/* =================================
-          BOTTOM SECTION
-      ================================== */}
+                {/* ACTIVITY LOGS */}
 
-      <div
-        className="
-          px-3
-          py-4
+                <NavLink
+                  to="/admin/activity-logs"
 
-          border-t
-          border-blue-900
-        "
-      >
+                  className={
+                    menuClass
+                  }
 
-        <button
-          type="button"
+                  onClick={
+                    handleMenuClick
+                  }
+                >
 
-          onClick={handleLogout}
+                  <Activity
+                    className="
+                      h-5
+                      w-5
+                      shrink-0
+                    "
+                  />
 
-          title={
-            isOpen
-              ? undefined
-              : "Logout"
-          }
+                  Activity Logs
 
-          className={`
-            w-full
+                </NavLink>
 
-            flex
-            items-center
 
-            ${
-              isOpen
-                ? "justify-start"
-                : "justify-center"
-            }
+              </nav>
 
-            gap-3
+            </div>
 
-            px-3
-            py-3
+          )
+        }
 
-            rounded-lg
 
-            text-sm
-            text-blue-100
+      </aside>
 
-            hover:bg-blue-900
-            hover:text-white
 
-            transition
-          `}
-        >
+    </>
 
-          <LogOut
-            size={20}
-            className="shrink-0"
-          />
-
-          {isOpen && (
-            <span>
-              Logout
-            </span>
-          )}
-
-        </button>
-
-      </div>
-
-    </aside>
   )
 }
 

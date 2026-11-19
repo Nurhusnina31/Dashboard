@@ -8,10 +8,8 @@ import {
 } from "react-router-dom"
 
 import {
-  Search,
   Cpu,
 } from "lucide-react"
-
 
 
 import {
@@ -25,16 +23,23 @@ import DeviceListItem
 import DeviceDetails
   from "../../components/devices/DeviceDetails"
 
+import SearchInput
+  from "../../components/widgets/filters/SearchInput"
+
+import SelectFilter
+  from "../../components/widgets/filters/SelectFilter"
+
+
+
+{/*BACKEND / API LATER
+  CURRENT:
+  Device data comes directly from mockDevices.ts*/}
 
 
 function Devices() {
 
 
-  /*
-    =====================================
-    ROUTING
-    =====================================
-  */
+  {/*Routing - UI/ Routing Logic only*/}
 
   const location =
     useLocation()
@@ -48,16 +53,14 @@ function Devices() {
     location.pathname.startsWith(
       "/admin"
     )
+
       ? "/admin"
+
       : "/user"
 
 
 
-  /*
-    =====================================
-    FILTER STATE
-    =====================================
-  */
+  {/*Filter State*/}
 
   const [
     search,
@@ -74,11 +77,7 @@ function Devices() {
 
 
 
-  /*
-    =====================================
-    SELECTED DEVICE
-    =====================================
-  */
+  {/*Selected Device*/}
 
   const [
     selectedDeviceId,
@@ -90,35 +89,19 @@ function Devices() {
 
 
 
-  /*
-    =====================================
-    BACKEND / API LATER
-    =====================================
-
+  {/*Filter Devices - BACKEND / API LATER
     CURRENT:
-    "devices" comes directly from
-    mockDevices.ts.
+    Filtering is done entirely in the
+    frontend using the mock device array.*/}
 
-    LATER:
-    will be modify to get the device list
-    from backend/service.
-
-  */
-
-
-
-  /*
-    =====================================
-    FILTER DEVICES
-    =====================================
-  */
-  //will be modified when connect with backend....
   const filteredDevices =
     devices.filter(
       (device) => {
 
         const searchText =
-          search.toLowerCase()
+          search
+            .trim()
+            .toLowerCase()
 
 
         const matchesSearch =
@@ -143,6 +126,7 @@ function Devices() {
 
         const matchesType =
           deviceType === "All" ||
+
           device.deviceType ===
             deviceType
 
@@ -157,17 +141,7 @@ function Devices() {
 
 
 
-  /*
-    =====================================
-    FIND SELECTED DEVICE
-    =====================================
-
-    BACKEND / API LATER:
-
-    Currently the selected device
-    from the already-loaded mock array.
-
-  */
+  {/*Find Selected Devices*/}
 
   const selectedDevice =
     selectedDeviceId === null
@@ -200,9 +174,7 @@ function Devices() {
     >
 
 
-      {/* =====================================
-          FILTER AREA
-      ====================================== */}
+      {/* Filter area*/}
 
       <div
         className="
@@ -211,6 +183,7 @@ function Devices() {
           flex
           items-center
           justify-between
+
           gap-[15px]
 
           max-[750px]:flex-col
@@ -219,146 +192,69 @@ function Devices() {
       >
 
 
-        {/* DEVICE TYPE */}
+        {/*Device Type Filter - BACKEND / API LATER*/}
 
-        <select
+        <SelectFilter
           value={
             deviceType
           }
 
+          onChange={
+            setDeviceType
+          }
+
+          options={[
+            {
+              value: "All",
+              label: "All Device Types",
+            },
+            {
+              value: "Polludrone",
+              label: "Polludrone",
+            },
+          ]}
+
+          size="lg"
+
+          ariaLabel="Filter by device type"
+
           className="
-            h-11
             min-w-[170px]
 
-            cursor-pointer
-
-            rounded-[9px]
-
-            border
-            border-[#e4e8ef]
-
-            bg-white
-
-            py-0
-            pr-9
-            pl-[14px]
-
-            text-[13px]
-            text-[#344054]
-
-            outline-none
-
-            transition-all
-            duration-200
-
-            focus:border-[#4169a5]
-            focus:ring-[3px]
-            focus:ring-[#4169a5]/10
-
             max-[750px]:w-full
           "
+        />
 
-          onChange={(e) =>
-            setDeviceType(
-              e.target.value
-            )
+
+
+        {/* Search State - BACKEND / API LATER */}
+
+        <SearchInput
+          value={
+            search
           }
-        >
 
-          <option value="All">
-            All Device Types
-          </option>
+          onChange={
+            setSearch
+          }
 
-          <option value="Polludrone">
-            Polludrone
-          </option>
+          placeholder="Search devices..."
 
-        </select>
+          size="lg"
 
-
-
-        {/* SEARCH */}
-
-        <div
           className="
-            flex
-            h-11
             w-[280px]
 
-            items-center
-            gap-[9px]
-
-            rounded-[9px]
-
-            border
-            border-[#e4e8ef]
-
-            bg-white
-
-            px-[14px]
-
-            text-[#98a2b3]
-
-            transition-all
-            duration-200
-
-            focus-within:border-[#4169a5]
-            focus-within:ring-[3px]
-            focus-within:ring-[#4169a5]/10
-
             max-[750px]:w-full
           "
-        >
-
-          <Search
-            size={18}
-
-            className="
-              shrink-0
-            "
-          />
-
-
-          <input
-            type="text"
-
-            placeholder="Search devices..."
-
-            value={
-              search
-            }
-
-            className="
-              w-full
-
-              border-0
-              bg-transparent
-
-              text-[13px]
-              text-[#344054]
-
-              outline-none
-
-              placeholder:text-[#98a2b3]
-            "
-
-            onChange={(e) =>
-              setSearch(
-                e.target.value
-              )
-            }
-          />
-
-        </div>
+        />
 
 
       </div>
 
 
 
-      {/* =====================================
-          DEVICE LIST
-      ====================================== */}
+      {/* Device List*/}
 
       <section
         className="
@@ -382,7 +278,7 @@ function Devices() {
         >
 
 
-          {/* LIST HEADER */}
+          {/* List Header */}
 
           <div
             className="
@@ -425,9 +321,7 @@ function Devices() {
 
 
 
-          {/* =====================================
-              DEVICE ROWS
-          ====================================== */}
+          {/* Device Rows */}
 
           <div
             className="
@@ -475,9 +369,7 @@ function Devices() {
 
                 : (
 
-                  /* =========================
-                     NO DEVICES
-                  ========================== */
+                  /* No Devices*/
 
                   <div
                     className="
@@ -520,9 +412,9 @@ function Devices() {
 
 
 
-        {/* =====================================
-            DEVICE DETAILS
-        ====================================== */}
+        {/*Device Details- BACKEND / API LATER
+            CURRENT:
+            DeviceDetails receives the selected mock device. */}
 
         {
           selectedDevice && (
@@ -538,6 +430,9 @@ function Devices() {
                   null
                 )
               }
+
+
+              /*View Device on Map*/
 
               onViewMap={() =>
                 navigate(
@@ -557,6 +452,7 @@ function Devices() {
     </div>
 
   )
+
 }
 
 

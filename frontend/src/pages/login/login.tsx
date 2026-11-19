@@ -61,9 +61,7 @@ function Login() {
     <div className=" min-h-screen flex bg-slate-50">
 
 
-      {/* =================================
-          LEFT BRANDING
-      ================================== */}
+      {/*Left side Branding */}
 
       <section
         className="
@@ -136,7 +134,7 @@ function Login() {
         >
 
 
-          {/* BRAND */}
+          {/* Brand */}
 
           <div
             className="
@@ -204,7 +202,7 @@ function Login() {
 
 
 
-          {/* MAIN TEXT */}
+          {/* Main Text */}
 
           <h1
             className="
@@ -343,9 +341,7 @@ function Login() {
 
 
 
-      {/* =================================
-          RIGHT LOGIN
-      ================================== */}
+      {/* right login */}
 
       <main
         className="
@@ -376,7 +372,7 @@ function Login() {
         >
 
 
-          {/* MOBILE LOGO */}
+          {/* mobile logo */}
 
           <div
             className="
@@ -427,7 +423,7 @@ function Login() {
 
 
 
-          {/* HEADER */}
+          {/* header */}
 
           <div
             className="
@@ -468,9 +464,7 @@ function Login() {
 
 
 
-          {/* =================================
-              FORM
-          ================================== */}
+          {/* Form*/}
 
           <form
             onSubmit={
@@ -479,7 +473,7 @@ function Login() {
           >
 
 
-            {/* EMAIL */}
+            {/* Email */}
 
             <div
               className="
@@ -583,7 +577,7 @@ function Login() {
 
 
 
-            {/* PASSWORD */}
+            {/* Password */}
 
             <div
               className="
@@ -737,7 +731,7 @@ function Login() {
 
 
 
-            {/* REMEMBER + FORGOT */}
+            {/* Remember + forgot */}
 
             <div
               className="
@@ -815,7 +809,7 @@ function Login() {
 
 
 
-            {/* LOGIN */}
+            {/* Login */}
 
             <button
               type="submit"
@@ -857,7 +851,7 @@ function Login() {
 
 
 
-          {/* FOOTER */}
+          {/* Footer */}
 
           <p
             className="

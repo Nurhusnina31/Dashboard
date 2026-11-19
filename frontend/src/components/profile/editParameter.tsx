@@ -34,11 +34,7 @@ function EditParameterModal({
 }: EditParameterModalProps) {
 
 
-  /*
-    =====================================
-    EDIT STATE
-    =====================================
-  */
+  {/*Edit State*/}
 
   const [
     selectedUnit,
@@ -53,14 +49,7 @@ function EditParameterModal({
 
 
 
-  /*
-    =====================================
-    LOAD PARAMETER VALUES
-    =====================================
-
-    Whenever another parameter is selected,
-    copy its current settings into the form.
-  */
+  {/*Load parameter values*/}
 
   useEffect(() => {
 
@@ -82,10 +71,7 @@ function EditParameterModal({
 
 
 
-  /*
-    If no parameter is selected,
-    nothing should be displayed.
-  */
+  /*If no parameter is selected,nothing should be displayed.*/
 
   if (!parameter) {
     return null
@@ -93,11 +79,7 @@ function EditParameterModal({
 
 
 
-  /*
-    =====================================
-    SAVE
-    =====================================
-  */
+  {/*Save*/}
 
   const handleSave = () => {
 
@@ -117,20 +99,14 @@ function EditParameterModal({
 
 
 
-  /*
-    =====================================
-    PREVIEW VALUE
-    =====================================
-  */
+  {/*Preview Value*/}
 
   const exampleValue =
     21.4353454
 
 
 
-  /*
-    Options used for decimal precision.
-  */
+  {/*Options used for decimal precision.*/}
 
   const decimalOptions = [
 
@@ -186,22 +162,13 @@ function EditParameterModal({
         `Configure display settings for ${parameter.name}.`
       }
 
-      /*
-        Parameter editing needs less space
-        than Edit Profile.
-      */
-
       widthClassName="
         max-w-[520px]
       "
 
 
-      /*
-        =====================================
-        DRAWER FOOTER
-        =====================================
-      */
-
+      /*Drawer Footer*/
+      
       footer={
 
         <>
@@ -294,9 +261,7 @@ function EditParameterModal({
     >
 
 
-      {/* =====================================
-          PARAMETER
-      ====================================== */}
+      {/*Parameter */}
 
       <div
         className="
@@ -359,9 +324,7 @@ function EditParameterModal({
 
 
 
-      {/* =====================================
-          FORMULA
-      ====================================== */}
+      {/* Formula*/}
 
       <div
         className="
@@ -424,9 +387,7 @@ function EditParameterModal({
 
 
 
-      {/* =====================================
-          DESCRIPTION
-      ====================================== */}
+      {/*Description*/}
 
       <div
         className="
@@ -489,9 +450,7 @@ function EditParameterModal({
 
 
 
-      {/* =====================================
-          DISPLAY UNIT
-      ====================================== */}
+      {/*Display unit */}
 
       <div
         className="
@@ -589,9 +548,7 @@ function EditParameterModal({
 
 
 
-      {/* =====================================
-          DECIMAL PRECISION
-      ====================================== */}
+      {/*Decimal Precision */}
 
       <div
         className="
@@ -731,9 +688,7 @@ function EditParameterModal({
 
 
 
-      {/* =====================================
-          PREVIEW
-      ====================================== */}
+      {/* Preview */}
 
       <div
         className="

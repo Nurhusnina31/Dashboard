@@ -1,16 +1,26 @@
-import { useState } from "react"
+import {
+  useState,
+} from "react"
 
-import {mockProfile,parameters,} from "../../data/mockProfile"
 
-import EditProfileModal from "../../components/profile/editProfile"
+import {
+  mockProfile,
+  parameters,
+} from "../../data/mockProfile"
 
-import EditParameterModal from "../../components/profile/editParameter"
+
+import EditProfileModal
+  from "../../components/profile/editProfile"
+
+import EditParameterModal
+  from "../../components/profile/editParameter"
 
 import ProfileInformation
   from "../../components/profile/ProfileInformation"
 
 import ParameterSettings
   from "../../components/profile/ParameterSettings"
+
 
 import type {
   ProfileData,
@@ -20,14 +30,13 @@ import type {
 
 
 
+
 function Profile() {
 
 
-  /*
-    =====================================
-    PARAMETER SETTINGS
-    =====================================
-  */
+  {/*Parameter Settings - BACKEND / API LATER
+    CURRENT:
+    Initial parameter data comes from mockProfile.ts*/}
 
   const [
     parameterSettings,
@@ -38,6 +47,9 @@ function Profile() {
     )
 
 
+
+  {/*Selected Parameter*/}
+
   const [
     selectedParameter,
     setSelectedParameter,
@@ -47,12 +59,18 @@ function Profile() {
     )
 
 
+
+  /*Edit Parameter Drawer State*/
+
   const [
     showEditParameter,
     setShowEditParameter,
   ] =
     useState(false)
 
+
+
+  {/*Parameter Menu State */}
 
   const [
     openParameterMenuId,
@@ -64,11 +82,9 @@ function Profile() {
 
 
 
-  /*
-    =====================================
-    PROFILE SETTINGS
-    =====================================
-  */
+  {/*Profile Settings - BACKEND / API LATER
+    CURRENT:
+    Profile starts from mockProfile.*/}
 
   const [
     profile,
@@ -79,6 +95,9 @@ function Profile() {
     )
 
 
+
+  {/*Edit Profile Drawer State */}
+
   const [
     showEditProfile,
     setShowEditProfile,
@@ -87,11 +106,7 @@ function Profile() {
 
 
 
-  /*
-    =====================================
-    ACTIVE TAB
-    =====================================
-  */
+  {/*Active Tab*/}
 
   const [
     activeTab,
@@ -103,37 +118,35 @@ function Profile() {
 
 
 
-  /*
-    =====================================
-    SAVE PROFILE
-    =====================================
-  */
+  {/*Save Profile -BACKEND / API LATER
+  
+    CURRENT:
+    Only updates React frontend state.*/}
 
   const handleSaveProfile = (
     updatedProfile: ProfileData
   ) => {
 
     /*
-      FOR NOW:
-      Only update React frontend data.
+      CURRENT:
+      Frontend-only update.
     */
 
     setProfile(
       updatedProfile
     )
 
+
     setShowEditProfile(
       false
     )
+
+
   }
 
 
 
-  /*
-    =====================================
-    EDIT PARAMETER
-    =====================================
-  */
+  {/*Edit Parameter*/}
 
   const handleEditParameter = (
     parameter: ParameterData
@@ -143,27 +156,32 @@ function Profile() {
       parameter
     )
 
+
     setShowEditParameter(
       true
     )
 
+
     setOpenParameterMenuId(
       null
     )
+
   }
 
 
 
-  /*
-    =====================================
-    SAVE PARAMETER
-    =====================================
-  */
+  /*Save Parameter - BACKEND / API LATER*/
 
   const handleSaveParameter = (
     updatedParameter:
       ParameterData
   ) => {
+
+
+    /*
+      CURRENT:
+      Frontend-only update.
+    */
 
     setParameterSettings(
       (currentParameters) =>
@@ -189,6 +207,8 @@ function Profile() {
     setSelectedParameter(
       null
     )
+
+
   }
 
 
@@ -211,9 +231,7 @@ function Profile() {
     >
 
 
-      {/* ==============================
-          TITLE + TABS
-      =============================== */}
+      {/* Title + Tabs */}
 
       <div
         className="
@@ -244,7 +262,9 @@ function Profile() {
 
             {
               activeTab === "profile"
+
                 ? "Profile Information"
+
                 : "Parameters"
             }
 
@@ -263,7 +283,9 @@ function Profile() {
 
             {
               activeTab === "profile"
+
                 ? "View and manage your account information"
+
                 : "View monitoring parameters and measurement units"
             }
 
@@ -273,7 +295,7 @@ function Profile() {
 
 
 
-        {/* TABS */}
+        {/* Tab for Profile and Parameter */}
 
         <div
           className="
@@ -402,34 +424,37 @@ function Profile() {
 
 
 
-      {/* ==============================
-          PROFILE TAB
-      =============================== */}
+      {/* Profile Tab - BACKEND / API LATER*/}
 
       {
         activeTab === "profile" && (
 
           <ProfileInformation
-          profile={profile}
 
-          onEditProfile={() =>
-            setShowEditProfile(true)
-          }
-        />
+            profile={
+              profile
+            }
+
+            onEditProfile={() =>
+              setShowEditProfile(
+                true
+              )
+            }
+
+          />
 
         )
       }
 
 
 
-      {/* ==============================
-          PARAMETERS TAB
-      =============================== */}
+      {/* Parameters Tab - BACKEND / API LATER*/}
 
       {
         activeTab === "parameters" && (
 
           <ParameterSettings
+
             parameters={
               parameterSettings
             }
@@ -445,6 +470,7 @@ function Profile() {
             onEditParameter={
               handleEditParameter
             }
+
           />
 
         )
@@ -452,11 +478,10 @@ function Profile() {
 
 
 
-      {/* ==============================
-          EDIT PROFILE MODAL
-      =============================== */}
+      {/* Edit Profile Modal- BACKEND / API LATER */}
 
       <EditProfileModal
+
         isOpen={
           showEditProfile
         }
@@ -474,15 +499,15 @@ function Profile() {
         onSave={
           handleSaveProfile
         }
+
       />
 
 
 
-      {/* ==============================
-          EDIT PARAMETER MODAL
-      =============================== */}
+      {/* Edit Parameter Modal- BACKEND / API LATER */}
 
       <EditParameterModal
+
         isOpen={
           showEditParameter
         }
@@ -497,6 +522,7 @@ function Profile() {
             false
           )
 
+
           setSelectedParameter(
             null
           )
@@ -506,12 +532,14 @@ function Profile() {
         onSave={
           handleSaveParameter
         }
+
       />
 
 
     </div>
 
   )
+
 }
 
 

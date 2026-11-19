@@ -11,33 +11,16 @@ import ParameterTrendChart from "../../components/widgets/ParameterTrendChart"
 
 
 
-
-
-
 function ReadingDetails() {
 
-  /*
-    =====================================
-    NAVIGATION
-    =====================================
-  */
+ 
 
   const navigate = useNavigate()
 
   const { readingId } = useParams()
 
 
-  /*
-    =====================================
-    FIND SELECTED READING
-    =====================================
-
-    Example URL:
-
-    /dashboard/readings/4
-
-    readingId = "4"
-  */
+  /*find selected reading*/
 
   const reading =
     mockDashboardReadings.find(
@@ -46,23 +29,13 @@ function ReadingDetails() {
     )
 
 
-  /*
-    =====================================
-    SELECTED PARAMETER FOR GRAPH
-    =====================================
-  */
+  /*selected parameter for graph*/
 
   const [
     selectedMetric,
     setSelectedMetric,
   ] = useState<MetricKey>("pm10")
 
-
-  /*
-    =====================================
-    READING NOT FOUND
-    =====================================
-  */
 
   if (!reading) {
 
@@ -99,15 +72,6 @@ function ReadingDetails() {
   }
 
 
-  /*
-    =====================================
-    FIND DEVICE INFORMATION
-    =====================================
-
-    This lets us get latitude and longitude
-    from mockDevices.ts.
-  */
-
   const selectedDevice =
     devices.find(
       (device) =>
@@ -133,14 +97,7 @@ function ReadingDetails() {
   ]
 
 
-  /*
-    =====================================
-    GRAPH DATA
-    =====================================
-
-    For now we use other readings from
-    the same device.
-
+  /*grpah data
     Later this will come from the backend.
   */
 
@@ -167,11 +124,6 @@ function ReadingDetails() {
     metricInformation[selectedMetric]
 
 
-  /*
-    =====================================
-    STATUS CLASS
-    =====================================
-  */
 
   const statusStyles:
   Record<ReadingStatus, string> = {
@@ -232,16 +184,12 @@ function ReadingDetails() {
 
 
 
-      {/* ===================================
-          TOP SECTION
-      ==================================== */}
+      {/* top section */}
 
       <div className=" mb-[18px] grid grid-cols-[minmax(300px,0.75fr)_minmax(0,2fr)] gap-[18px]  max-[900px]:grid-cols-1">
 
 
-        {/* =================================
-            INFORMATION
-        ================================== */}
+        {/* information */}
 
         <section className="rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
@@ -354,9 +302,7 @@ function ReadingDetails() {
 
 
 
-        {/* =================================
-            PARAMETER GRAPH
-        ================================== */}
+        {/* parameter graph*/}
 
         <section className=" rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 
@@ -414,9 +360,7 @@ function ReadingDetails() {
 
 
 
-      {/* ===================================
-          POLLUTANT READINGS
-      ==================================== */}
+      {/* pollutant readings */}
 
       <section className="mb-4 rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
 

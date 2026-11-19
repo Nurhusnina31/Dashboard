@@ -19,7 +19,7 @@ const escapeCsvValue = (
   )}"`
 }
 
-//the function can be reused by -all readings,activity logs,dashboard if needed.
+
 export function downloadCsv(
   filename: string,
   headers: CsvValue[],
@@ -39,10 +39,7 @@ export function downloadCsv(
     .join("\n")
 
 
-  /*
-    BOM helps Excel display
-    UTF-8 text correctly.
-  */
+  /*BOM helps Excel display UTF-8 text correctly.*/
 
   const blob =
     new Blob(

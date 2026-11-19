@@ -5,7 +5,6 @@ import {
 
 import {
   Plus,
-  Search,
 } from "lucide-react"
 
 import {
@@ -29,31 +28,19 @@ import UserTableRow
 import UserDetails
   from "../../components/admin/UserDetails"
 
+import SearchInput
+  from "../../components/widgets/filters/SearchInput"
+
+import SelectFilter
+  from "../../components/widgets/filters/SelectFilter"
+
 
 function UserManagement() {
 
 
-  /*
-    =====================================
-    ROUTING
-    =====================================
-  */
-
   const navigate =
     useNavigate()
 
-
-
-  /*
-    =====================================
-    USERS
-    =====================================
-
-    BACKEND / API LATER:
-
-    CURRENT:
-    Users are loaded from mockUsers.
-  */
 
   const [
     users,
@@ -64,13 +51,6 @@ function UserManagement() {
     )
 
 
-
-  /*
-    =====================================
-    SELECTED USER
-    =====================================
-  */
-
   const [
     selectedUserId,
     setSelectedUserId,
@@ -79,13 +59,6 @@ function UserManagement() {
       null
     )
 
-
-
-  /*
-    =====================================
-    EDIT USER
-    =====================================
-  */
 
   const [
     editingUser,
@@ -97,25 +70,12 @@ function UserManagement() {
 
 
 
-  /*
-    =====================================
-    SEARCH
-    =====================================
-  */
-
   const [
     search,
     setSearch,
   ] =
     useState("")
 
-
-
-  /*
-    =====================================
-    STATUS FILTER
-    =====================================
-  */
 
   const [
     statusFilter,
@@ -267,15 +227,6 @@ function UserManagement() {
   }
 
 
-
-  /*
-    =====================================
-    OPEN EDIT USER
-    =====================================
-    UserDetails sends the edit event
-    back to this page.The page owns editingUser state.
-  */
-
   const handleEditUser = (
     user: SystemUser
   ) => {
@@ -300,11 +251,7 @@ function UserManagement() {
 
 
 
-  /*
-    =====================================
-    DISABLE / ACTIVATE USER
-    =====================================
-    BACKEND / API LATER:
+  /*disable/active user- BACKEND / API LATER
     CURRENT:
     Changes frontend state only.
   */
@@ -547,9 +494,7 @@ function UserManagement() {
       >
 
 
-        {/* =====================================
-            TOOLBAR
-        ====================================== */}
+        {/* filter bar */}
 
         <div
           className="
@@ -567,137 +512,68 @@ function UserManagement() {
 
           {/* SEARCH */}
 
-          <div
+          <SearchInput
+
+            value={
+              search
+            }
+
+            onChange={
+              setSearch
+            }
+
+            placeholder="Search users..."
+
+            size="sm"
+
             className="
-              flex
-              h-[38px]
               flex-1
-
-              items-center
-              gap-[7px]
-
-              rounded-[7px]
-
-              border
-              border-[#d9dee8]
-
-              px-2.5
-
-              text-[#98a2b3]
-
-              transition-all
-              duration-200
-
-              focus-within:border-[#4169a5]
-              focus-within:ring-[3px]
-              focus-within:ring-[#4169a5]/10
             "
-          >
 
-            <Search
-              size={14}
-
-              className="
-                shrink-0
-              "
-            />
-
-
-            <input
-              type="text"
-
-              placeholder="Search users..."
-
-              value={
-                search
-              }
-
-              className="
-                w-full
-
-                border-0
-                bg-transparent
-
-                text-[13px]
-                text-[#344054]
-
-                outline-none
-
-                placeholder:text-[#98a2b3]
-              "
-
-              onChange={(e) =>
-                setSearch(
-                  e.target.value
-                )
-              }
-            />
-
-          </div>
+          />
 
 
 
           {/* STATUS FILTER */}
 
-          <select
+          <SelectFilter
+
             value={
               statusFilter
             }
 
+            onChange={
+              setStatusFilter
+            }
+
+            options={[
+              {
+                value: "All",
+                label: "All Status",
+              },
+              {
+                value: "Active",
+                label: "Active",
+              },
+              {
+                value: "Inactive",
+                label: "Inactive",
+              },
+            ]}
+
+            size="sm"
+
+            ariaLabel="Filter by user status"
+
             className="
-              h-[38px]
               min-w-[110px]
-
-              cursor-pointer
-
-              rounded-[7px]
-
-              border
-              border-[#d9dee8]
-
-              bg-white
-
-              px-2.5
-
-              text-[13px]
-              text-[#344054]
-
-              outline-none
-
-              transition-all
-              duration-200
-
-              focus:border-[#4169a5]
-              focus:ring-[3px]
-              focus:ring-[#4169a5]/10
             "
 
-            onChange={(e) =>
-              setStatusFilter(
-                e.target.value
-              )
-            }
-          >
-
-            <option value="All">
-              All Status
-            </option>
-
-            <option value="Active">
-              Active
-            </option>
-
-            <option value="Inactive">
-              Inactive
-            </option>
-
-          </select>
+          />
 
 
 
-          {/* =====================================
-              ADD USER
-          ====================================== */}
+          {/* add user */}
 
           <button
             type="button"
@@ -755,9 +631,7 @@ function UserManagement() {
 
 
 
-        {/* =====================================
-            TABLE
-        ====================================== */}
+        {/* table */}
 
         <div
           className="
@@ -945,9 +819,7 @@ function UserManagement() {
 
 
 
-          {/* =====================================
-              EMPTY STATE
-          ====================================== */}
+          {/* empty state */}
 
           {
             filteredUsers.length === 0 && (
@@ -978,9 +850,7 @@ function UserManagement() {
 
 
 
-      {/* =====================================
-          USER DETAILS
-      ====================================== */}
+      {/* user details */}
 
       {
         selectedUser && (
@@ -1022,9 +892,7 @@ function UserManagement() {
 
 
 
-      {/* =====================================
-          EDIT USER
-      ====================================== */}
+      {/* edit user */}
 
       <EditUserModal
 

@@ -4,7 +4,6 @@ import {
 } from "react"
 
 import {
-  Search,
   RotateCcw,
 } from "lucide-react"
 
@@ -19,27 +18,20 @@ import {
 import ActivityLogRow
   from "../../components/admin/ActivityLogRow"
 
+import SearchInput
+  from "../../components/widgets/filters/SearchInput"
+
+import SelectFilter
+  from "../../components/widgets/filters/SelectFilter"
+
+import DateFilter
+  from "../../components/widgets/filters/DateFilter"
+
 
 function ActivityLogs() {
 
 
-  /*
-    =====================================
-    GET USER ID FROM URL
-    =====================================
-
-    Example:
-
-      /admin/activity-logs?user=2
-
-    userFromUrl = "2"
-
-    If there is no ?user=...
-    all activity logs will be shown.
-
-    This can remain even after the
-    backend/API is connected.
-  */
+  {/*Get User ID froom URL- /admin/activity-logs?user=2*/}
 
   const [
     searchParams,
@@ -54,11 +46,7 @@ function ActivityLogs() {
 
 
 
-  /*
-    =====================================
-    FILTER STATES
-    =====================================
-  */
+  {/*Filter States*/}
 
   const [
     search,
@@ -96,37 +84,10 @@ function ActivityLogs() {
 
 
 
-  /*
-    =====================================
-    FILTER ACTIVITY LOGS
-    =====================================
-
-    BACKEND / API LATER:
+  {/*Filter Activity Logs- BACKEND / API LATER:
 
     CURRENT:
-    Filtering is performed on
-    mockActivityLogs.
-
-    LATER:
-
-    Option 1:
-    Fetch all logs from backend and
-    continue filtering here.
-
-    Option 2:
-    Send filters to backend:
-
-      GET /activity-logs
-        ?search=...
-        &role=...
-        &module=...
-        &status=...
-        &date=...
-        &user=...
-
-    Then frontend filtering may no
-    longer be necessary.
-  */
+    Filtering is performed on mockActivityLogs.*/}
 
   const filteredLogs =
     useMemo(() => {
@@ -135,9 +96,7 @@ function ActivityLogs() {
         (log) => {
 
 
-          /*
-            SEARCH
-          */
+          {/*Search*/}
 
           const searchValue =
             search.toLowerCase()
@@ -170,9 +129,7 @@ function ActivityLogs() {
 
 
 
-          /*
-            ROLE
-          */
+          {/*Role*/}
 
           const matchesRole =
             roleFilter === "All" ||
@@ -181,9 +138,7 @@ function ActivityLogs() {
 
 
 
-          /*
-            MODULE
-          */
+          {/*Module*/}
 
           const matchesModule =
             moduleFilter === "All" ||
@@ -192,9 +147,7 @@ function ActivityLogs() {
 
 
 
-          /*
-            STATUS
-          */
+          {/*Status*/}
 
           const matchesStatus =
             statusFilter === "All" ||
@@ -203,9 +156,7 @@ function ActivityLogs() {
 
 
 
-          /*
-            DATE
-          */
+          {/*Date*/}
 
           const matchesDate =
             dateFilter === "" ||
@@ -214,9 +165,7 @@ function ActivityLogs() {
 
 
 
-          /*
-            USER FROM URL
-          */
+          /*User From URL*/
 
           const matchesUser =
             !userFromUrl ||
@@ -249,11 +198,7 @@ function ActivityLogs() {
 
 
 
-  /*
-    =====================================
-    CLEAR FILTERS
-    =====================================
-  */
+  /*Clear Filters*/
 
   const clearFilters = () => {
 
@@ -281,23 +226,8 @@ function ActivityLogs() {
 
 
 
-  /*
-    =====================================
-    GET SELECTED USER NAME
-    =====================================
-
-    Used when Activity Logs is opened
-    from User Management.
-
-    BACKEND / API LATER:
-
-    CURRENT:
-    User name is found from mockActivityLogs.
-
-    LATER:
-    This can use API-loaded activity logs
-    or a separate user endpoint.
-  */
+  {/*Get selected user name - BACKEND / API LATER
+    Used when Activity Logs is opened from User Management.*/}
 
   const selectedUserName =
     userFromUrl
@@ -332,9 +262,7 @@ function ActivityLogs() {
     >
 
 
-      {/* =====================================
-          SELECTED USER CONTEXT
-      ====================================== */}
+      {/* Selected User Context */}
 
       {
         selectedUserName && (
@@ -380,9 +308,7 @@ function ActivityLogs() {
 
 
 
-      {/* =====================================
-          FILTER CARD
-      ====================================== */}
+      {/* Filter Card*/}
 
       <section
         className="
@@ -411,120 +337,75 @@ function ActivityLogs() {
       >
 
 
-        {/* SEARCH */}
+        {/* Search*/}
 
-        <div
+        <SearchInput
+
+          value={
+            search
+          }
+
+          onChange={
+            setSearch
+          }
+
+          placeholder="Search activity..."
+
+          size="md"
+
           className="
-            flex
-            h-10
             flex-1
-
-            items-center
-            gap-[7px]
-
-            rounded-[7px]
-
-            border
-            border-[#d9dee8]
-
-            bg-white
-
-            px-[11px]
-
-            text-[#98a2b3]
-
-            transition-all
-            duration-200
-
-            focus-within:border-[#1683f3]
-            focus-within:ring-[3px]
-            focus-within:ring-[#1683f3]/10
 
             max-[1050px]:basis-full
 
             max-[700px]:w-full
           "
-        >
 
-          <Search
-            size={15}
-
-            className="
-              shrink-0
-            "
-          />
-
-
-          <input
-            type="text"
-
-            placeholder="Search activity..."
-
-            value={
-              search
-            }
-
-            className="
-              w-full
-
-              border-0
-
-              bg-transparent
-
-              text-[13px]
-              text-[#344054]
-
-              outline-none
-
-              placeholder:text-[#98a2b3]
-            "
-
-            onChange={(e) =>
-              setSearch(
-                e.target.value
-              )
-            }
-          />
-
-        </div>
+        />
 
 
 
-        {/* =====================================
-            MODULE FILTER
-        ====================================== */}
+        {/* Module Filter */}
 
-        <select
+        <SelectFilter
+
           value={
             moduleFilter
           }
 
+          onChange={
+            setModuleFilter
+          }
+
+          options={[
+            {
+              value: "All",
+              label: "All Modules",
+            },
+            {
+              value: "Authentication",
+              label: "Authentication",
+            },
+            {
+              value: "Profile",
+              label: "Profile",
+            },
+            {
+              value: "User Management",
+              label: "User Management",
+            },
+            {
+              value: "Report",
+              label: "Report",
+            },
+          ]}
+
+          size="md"
+
+          ariaLabel="Filter by module"
+
           className="
-            h-10
             min-w-[120px]
-
-            cursor-pointer
-
-            rounded-lg
-
-            border
-            border-[#d9dee8]
-
-            bg-white
-
-            px-[11px]
-
-            text-[13px]
-            text-[#475467]
-
-            outline-none
-
-            transition-all
-            duration-200
-
-            focus:border-[#1683f3]
-            focus:ring-[3px]
-            focus:ring-[#1683f3]/10
 
             max-[1050px]:flex-1
 
@@ -532,72 +413,43 @@ function ActivityLogs() {
             max-[700px]:min-w-0
           "
 
-          onChange={(e) =>
-            setModuleFilter(
-              e.target.value
-            )
-          }
-        >
-
-          <option value="All">
-            All Modules
-          </option>
-
-          <option value="Authentication">
-            Authentication
-          </option>
-
-          <option value="Profile">
-            Profile
-          </option>
-
-          <option value="User Management">
-            User Management
-          </option>
-
-          <option value="Report">
-            Report
-          </option>
-
-        </select>
+        />
 
 
 
-        {/* =====================================
-            ROLE FILTER
-        ====================================== */}
+        {/* Role Filter*/}
 
-        <select
+        <SelectFilter
+
           value={
             roleFilter
           }
 
+          onChange={
+            setRoleFilter
+          }
+
+          options={[
+            {
+              value: "All",
+              label: "All Roles",
+            },
+            {
+              value: "Admin",
+              label: "Admin",
+            },
+            {
+              value: "User",
+              label: "User",
+            },
+          ]}
+
+          size="md"
+
+          ariaLabel="Filter by role"
+
           className="
-            h-10
             min-w-[120px]
-
-            cursor-pointer
-
-            rounded-lg
-
-            border
-            border-[#d9dee8]
-
-            bg-white
-
-            px-[11px]
-
-            text-[13px]
-            text-[#475467]
-
-            outline-none
-
-            transition-all
-            duration-200
-
-            focus:border-[#1683f3]
-            focus:ring-[3px]
-            focus:ring-[#1683f3]/10
 
             max-[1050px]:flex-1
 
@@ -605,64 +457,43 @@ function ActivityLogs() {
             max-[700px]:min-w-0
           "
 
-          onChange={(e) =>
-            setRoleFilter(
-              e.target.value
-            )
-          }
-        >
-
-          <option value="All">
-            All Roles
-          </option>
-
-          <option value="Admin">
-            Admin
-          </option>
-
-          <option value="User">
-            User
-          </option>
-
-        </select>
+        />
 
 
 
-        {/* =====================================
-            STATUS FILTER
-        ====================================== */}
+        {/* Status Filter*/}
 
-        <select
+        <SelectFilter
+
           value={
             statusFilter
           }
 
+          onChange={
+            setStatusFilter
+          }
+
+          options={[
+            {
+              value: "All",
+              label: "All Status",
+            },
+            {
+              value: "Success",
+              label: "Success",
+            },
+            {
+              value: "Failed",
+              label: "Failed",
+            },
+          ]}
+
+          size="md"
+
+          ariaLabel="Filter by status"
+
           className="
-            h-10
             min-w-[120px]
-
-            cursor-pointer
-
-            rounded-lg
-
-            border
-            border-[#d9dee8]
-
-            bg-white
-
-            px-[11px]
-
-            text-[13px]
-            text-[#475467]
-
-            outline-none
-
-            transition-all
-            duration-200
-
-            focus:border-[#1683f3]
-            focus:ring-[3px]
-            focus:ring-[#1683f3]/10
 
             max-[1050px]:flex-1
 
@@ -670,64 +501,26 @@ function ActivityLogs() {
             max-[700px]:min-w-0
           "
 
-          onChange={(e) =>
-            setStatusFilter(
-              e.target.value
-            )
-          }
-        >
-
-          <option value="All">
-            All Status
-          </option>
-
-          <option value="Success">
-            Success
-          </option>
-
-          <option value="Failed">
-            Failed
-          </option>
-
-        </select>
+        />
 
 
 
-        {/* =====================================
-            DATE FILTER
-        ====================================== */}
+        {/* Date Filter*/}
 
-        <input
-          type="date"
+        <DateFilter
 
           value={
             dateFilter
           }
 
+          onChange={
+            setDateFilter
+          }
+
+          size="md"
+
           className="
-            h-10
             min-w-[135px]
-
-            rounded-lg
-
-            border
-            border-[#d9dee8]
-
-            bg-white
-
-            px-[11px]
-
-            text-[13px]
-            text-[#475467]
-
-            outline-none
-
-            transition-all
-            duration-200
-
-            focus:border-[#1683f3]
-            focus:ring-[3px]
-            focus:ring-[#1683f3]/10
 
             max-[1050px]:flex-1
 
@@ -735,18 +528,11 @@ function ActivityLogs() {
             max-[700px]:min-w-0
           "
 
-          onChange={(e) =>
-            setDateFilter(
-              e.target.value
-            )
-          }
         />
 
 
 
-        {/* =====================================
-            CLEAR FILTER
-        ====================================== */}
+        {/* Clear Filter*/}
 
         <button
           type="button"
@@ -801,9 +587,7 @@ function ActivityLogs() {
 
 
 
-      {/* =====================================
-          ACTIVITY TABLE CARD
-      ====================================== */}
+      {/* Activity Table Card */}
 
       <section
         className="
@@ -821,9 +605,7 @@ function ActivityLogs() {
       >
 
 
-        {/* =====================================
-            TABLE HEADER
-        ====================================== */}
+        {/*Table Header*/}
 
         <div
           className="
@@ -871,7 +653,7 @@ function ActivityLogs() {
 
 
 
-          {/* RECORD COUNT */}
+          {/* Record Count */}
 
           <span
             className="
@@ -903,9 +685,7 @@ function ActivityLogs() {
 
 
 
-        {/* =====================================
-            TABLE
-        ====================================== */}
+        {/* Table */}
 
         <div
           className="
@@ -924,9 +704,7 @@ function ActivityLogs() {
           >
 
 
-            {/* =====================================
-                TABLE HEADER
-            ====================================== */}
+            {/* Table Header */}
 
             <thead>
 
@@ -1107,9 +885,7 @@ function ActivityLogs() {
 
 
 
-            {/* =====================================
-                TABLE BODY
-            ====================================== */}
+            {/* Table Body */}
 
             <tbody>
 
@@ -1140,9 +916,7 @@ function ActivityLogs() {
 
 
 
-          {/* =====================================
-              EMPTY STATE
-          ====================================== */}
+          {/* Empty State */}
 
           {
             filteredLogs.length === 0 && (

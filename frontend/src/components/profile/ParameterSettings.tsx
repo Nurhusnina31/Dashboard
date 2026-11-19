@@ -51,9 +51,7 @@ function ParameterSettings({
     >
 
 
-      {/* =========================
-          HEADER
-      ========================== */}
+      {/* Header */}
 
       <div
         className="
@@ -91,9 +89,7 @@ function ParameterSettings({
 
 
 
-      {/* =========================
-          PARAMETERS TABLE
-      ========================== */}
+      {/* Parameter Tables */}
 
       <div
         className="
@@ -218,7 +214,7 @@ function ParameterSettings({
                   >
 
 
-                    {/* ACTION MENU */}
+                    {/* Action Menu */}
 
                     <td
                       className="
@@ -375,7 +371,7 @@ function ParameterSettings({
 
 
 
-                    {/* PARAMETER */}
+                    {/* Parameter */}
 
                     <td
                       className="
@@ -421,7 +417,7 @@ function ParameterSettings({
 
 
 
-                    {/* FORMULA */}
+                    {/* Formula*/}
 
                     <td
                       className="
@@ -450,7 +446,7 @@ function ParameterSettings({
 
 
 
-                    {/* UNIT */}
+                    {/* Unit */}
 
                     <td
                       className="
