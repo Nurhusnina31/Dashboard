@@ -1,24 +1,67 @@
-import { useEffect } from "react"
-import { useLocation } from "react-router-dom"
+import {useEffect,} from "react"
 
-function TitleManager() {
-  const location = useLocation()
+import {useLocation,} from "react-router-dom"
 
-  useEffect(() => {
-    const titles: Record<string, string> = {
-      "/": "Login",
-      "/overview": "Overview",
-      "/dashboard": "Dashboard",
-      "/devices": "Devices",
-      "/profile": "Profile",
-    }
 
-    document.title =
-      titles[location.pathname] || "Air Monitoring System"
+const ROUTE_TITLES:
+  Record<string, string> = {
 
-  }, [location.pathname])
+  "/overview":"Overview",
+  "/dashboard":"Dashboard",
+  "/devices":"Devices",
+  "/profile":"Profile",
+  "/users":"User Management",
+  "/activity-logs":"Activity Logs",
 
-  return null
 }
 
-export default TitleManager
+
+const APP_NAME ="Air Quality Monitoring"
+
+
+function titleManager() {
+
+  const {
+    pathname,
+  } =
+    useLocation()
+
+
+  useEffect(() => {
+
+    const normalizedPath =
+      pathname
+        .replace(
+          /^\/admin/,
+          ""
+        )
+        .replace(
+          /^\/user/,
+          ""
+        )
+
+
+    const pageTitle =
+      ROUTE_TITLES[
+        normalizedPath
+      ]
+
+
+    document.title =
+      pageTitle
+
+        ? `${pageTitle} - ${APP_NAME}`
+
+        : APP_NAME
+
+  }, [
+    pathname,
+  ])
+
+
+  return null
+
+}
+
+
+export default titleManager

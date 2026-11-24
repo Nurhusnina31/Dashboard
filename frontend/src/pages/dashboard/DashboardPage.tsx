@@ -26,9 +26,12 @@ import {
 import {
   mockDashboardReadings,
   metricInformation,
-  mockThresholds,
   pollutionRoseData,
 } from "../../data/mockDashboard"
+
+import {
+  mockThresholds,
+} from "../../data/mockThresholds"
 
 import type {
   MetricKey,
@@ -55,73 +58,11 @@ import ParameterTrendChart
 
 
 
-/*
-  =====================================
-  BACKEND / API LATER
-  =====================================
-
-  CURRENT:
-
-  Dashboard data comes from:
-
-    mockDashboard.ts
-    mockDevices.ts
-
-
-  LATER:
-
-  These mock data imports may be
-  replaced by service/API functions.
-
-  Possible structure:
-
-    services/
-      dashboard.service.ts
-      device.service.ts
-
-
-  Example:
-
-    getDashboardReadings()
-    getDevices()
-    getThresholds()
-    getPollutionRoseData()
-
-
-  Possible flow:
-
-  Backend / Oizom API
-          ↓
-  Backend service
-          ↓
-  PostgreSQL
-          ↓
-  Frontend service
-          ↓
-  Dashboard.tsx
-          ↓
-  Dashboard components
-*/
-
+/*BACKEND / API LATER*/
 
 function Dashboard() {
 
 
-  /*
-    =====================================
-    ROUTING
-    =====================================
-
-    FRONTEND / ROUTING ONLY.
-
-    No backend modification is normally
-    required here.
-
-    This allows navigation to work for:
-
-      /admin/...
-      /user/...
-  */
 
   const location =
     useLocation()
@@ -141,20 +82,6 @@ function Dashboard() {
     useNavigate()
 
 
-
-  /*
-    =====================================
-    FILTER STATE
-    =====================================
-
-    UI STATE ONLY.
-
-    These can normally remain after
-    backend integration.
-
-    They store the filters selected
-    by the user.
-  */
 
   const [
     selectedDevice,
@@ -183,28 +110,6 @@ function Dashboard() {
     )
 
 
-
-  /*
-    =====================================
-    SELECTED METRIC
-    =====================================
-
-    UI STATE ONLY.
-
-    This tells the dashboard which
-    parameter is currently selected.
-
-    Example:
-
-      AQI
-      CO
-      NO2
-      PM2.5
-
-    No backend modification is normally
-    required for this state itself.
-  */
-
   const [
     selectedMetric,
     setSelectedMetric,
@@ -215,84 +120,11 @@ function Dashboard() {
 
 
 
-  /*
-    =====================================
-    THRESHOLDS
-    =====================================
-
-    CURRENT:
-
-    Threshold data comes from:
-
-      mockThresholds
-
-    in mockDashboard.ts.
-
-
-    BACKEND / API LATER:
-
-    There are two possibilities.
-
-
-    OPTION 1:
-
-    Keep thresholds as frontend/static
-    configuration if they are fixed.
-
-
-    OPTION 2:
-
-    If thresholds can be configured by
-    admin or stored in database, load
-    them from backend.
-
-    Example:
-
-      GET /parameters/:parameter/thresholds
-
-
-    Then this logic may still remain:
-
-      thresholds[selectedMetric]
-
-    Only the source of the threshold
-    data changes.
-  */
-
   const selectedThresholds =
     mockThresholds[
       selectedMetric
     ] ?? []
 
-
-
-  /*
-    =====================================
-    SELECTED DEVICE INFORMATION
-    =====================================
-
-    CURRENT:
-
-    Finds the selected device from
-    mockDevices.ts.
-
-
-    BACKEND / API LATER:
-
-    If all devices have already been
-    loaded from API, this .find() can
-    remain almost exactly the same.
-
-    Example:
-
-      deviceList.find(...)
-
-
-    If device details need a separate
-    API request, it could instead use:
-
-      GET /devices/:id
-  */
 
   const selectedDeviceData =
     devices.find(
@@ -301,108 +133,6 @@ function Dashboard() {
         selectedDevice
     )
 
-
-
-  /*
-    =====================================
-    DASHBOARD DATA LOADING
-    =====================================
-
-    BACKEND / API LATER:
-
-    This is one of the main sections
-    that will eventually be added.
-
-    Instead of reading directly from:
-
-      mockDashboardReadings
-
-    the page may keep API data in state.
-
-    Example:
-
-      const [
-        readings,
-        setReadings,
-      ] =
-        useState<DashboardReading[]>([])
-
-
-    Then fetch based on filters:
-
-      GET /readings
-        ?deviceId=PD001
-        &startDate=2026-09-27
-        &endDate=2026-09-30
-
-
-    Example future flow:
-
-      selectedDevice
-      startDate
-      endDate
-            ↓
-      dashboard.service.ts
-            ↓
-      Backend API
-            ↓
-      readings
-            ↓
-      setReadings()
-
-
-    DO NOT add this yet while using
-    mock data.
-  */
-
-
-
-  /*
-    =====================================
-    FILTER READINGS
-    =====================================
-
-    CURRENT:
-
-    Filtering is performed entirely
-    in the frontend using:
-
-      mockDashboardReadings
-
-
-    BACKEND / API LATER:
-
-    TWO possible approaches:
-
-
-    OPTION 1:
-    Keep frontend filtering.
-
-    This is fine if the API already
-    returns a manageable amount of data.
-
-
-    OPTION 2:
-    Recommended for historical readings:
-
-    Send filters to backend:
-
-      device
-      start date
-      end date
-
-    Example:
-
-      GET /readings
-        ?deviceId=PD001
-        &startDate=...
-        &endDate=...
-
-
-    If backend already returns filtered
-    readings, this .filter() may no
-    longer be required.
-  */
 
   const filteredReadings =
     useMemo(() => {
@@ -439,32 +169,6 @@ function Dashboard() {
 
 
 
-  /*
-    =====================================
-    LATEST READING
-    =====================================
-
-    CURRENT:
-
-    Gets the last reading from the
-    filtered readings array.
-
-
-    BACKEND / API LATER:
-
-    This calculation can remain if
-    readings returned from backend are
-    sorted chronologically.
-
-    Alternatively, backend could provide
-    a dedicated endpoint such as:
-
-      GET /devices/:id/latest-reading
-
-    But it is not required if the data
-    is already available here.
-  */
-
   const latestReading =
     filteredReadings.length > 0
 
@@ -475,22 +179,6 @@ function Dashboard() {
       : null
 
 
-
-  /*
-    =====================================
-    RECENT DASHBOARD READINGS
-    =====================================
-
-    CURRENT:
-
-    Takes the latest 4 readings.
-
-    This can normally remain after
-    backend integration.
-
-    Only filteredReadings will come
-    from real backend data.
-  */
 
   const dashboardReadings =
     [
@@ -503,40 +191,6 @@ function Dashboard() {
       )
 
 
-
-  /*
-    =====================================
-    CHART DATA
-    =====================================
-
-    CURRENT:
-
-    Converts dashboard readings into
-    the format required by:
-
-      ParameterTrendChart
-
-    Recharts needs:
-
-      time
-      value
-
-
-    BACKEND / API LATER:
-
-    This transformation can normally
-    remain unchanged.
-
-    The backend only needs to provide
-    reading data containing values for
-    each metric.
-
-    Example:
-
-      reading.values.pm25
-      reading.values.no2
-      reading.values.co
-  */
 
   const chartData =
     filteredReadings.map(
@@ -554,33 +208,6 @@ function Dashboard() {
     )
 
 
-
-  /*
-    =====================================
-    METRIC INFORMATION
-    =====================================
-
-    CURRENT:
-
-    metricInformation contains frontend
-    display information such as:
-
-      label
-      unit
-
-
-    BACKEND / API LATER:
-
-    This may remain frontend/static
-    configuration if these values are
-    fixed.
-
-    If parameter units can be edited
-    from your Parameter Settings page,
-    the unit may eventually need to
-    come from stored parameter settings.
-  */
-
   const currentMetric =
     metricInformation[
       selectedMetric
@@ -588,28 +215,7 @@ function Dashboard() {
 
 
 
-  /*
-    =====================================
-    SELECTABLE METRICS
-    =====================================
-
-    CURRENT:
-
-    These are the parameters available
-    above the trend graph.
-
-
-    BACKEND / API LATER:
-
-    This may remain a frontend list.
-
-    OR:
-
-    If available parameters depend on
-    the device/backend configuration,
-    this list can eventually be generated
-    dynamically.
-  */
+  /*Selectable metric- BACKEND / API LATER*/
 
   const selectableMetrics:
     MetricKey[] = [
@@ -628,21 +234,7 @@ function Dashboard() {
 
 
 
-  /*
-    =====================================
-    THRESHOLD STATUS COLOURS
-    =====================================
-
-    UI ONLY.
-
-    No backend changes required.
-
-    Backend only needs to provide the
-    status / threshold information.
-
-    The frontend decides how each
-    status is displayed.
-  */
+  /*threshold status color*/
 
   const thresholdDotStyles:
     Record<
@@ -689,34 +281,7 @@ function Dashboard() {
 
 
 
-      {/* =====================================
-          DASHBOARD FILTER
-
-          BACKEND / API LATER:
-
-          DashboardFilter should remain
-          mainly a UI component.
-
-          It does NOT need to directly
-          call the backend.
-
-          Instead:
-
-          DashboardFilter
-                ↓
-          updates state here
-                ↓
-          Dashboard.tsx
-                ↓
-          API/service fetch
-
-
-          The devices prop currently uses
-          mockDevices.
-
-          Later it can receive API-loaded
-          device data instead.
-      ====================================== */}
+      {/* Dashboard Filter-BACKEND / API LATER */}
 
       <DashboardFilter
 
@@ -754,15 +319,7 @@ function Dashboard() {
         }
 
 
-        /*
-          BACKEND / API LATER:
-
-          Currently lastUpdated is taken
-          from the latest mock reading.
-
-          Later it will automatically use
-          the latest real API reading.
-        */
+        /*BACKEND / API LATER:*/
 
         lastUpdated={
           latestReading
@@ -776,9 +333,7 @@ function Dashboard() {
 
 
 
-      {/* =====================================
-          REAL-TIME + RECENT READINGS
-      ====================================== */}
+      {/* Realtime + recent readings*/}
 
       <section
         className="
@@ -802,22 +357,7 @@ function Dashboard() {
         >
 
 
-          {/* =====================================
-              REAL-TIME READING
-
-              BACKEND / API LATER:
-
-              DashboardRealtimeSection does
-              not need to fetch data itself.
-
-              It will continue receiving:
-
-                reading={latestReading}
-
-              The only difference is that
-              latestReading will come from
-              real API/device data.
-          ====================================== */}
+          {/* Realtime reading - BACKEND / API LATER*/}
 
           <DashboardRealtimeSection
 
@@ -837,17 +377,7 @@ function Dashboard() {
 
 
 
-          {/* =====================================
-              RECENT READINGS
-
-              BACKEND / API LATER:
-
-              RecentReadings can remain
-              unchanged.
-
-              It only receives the readings
-              provided by Dashboard.tsx.
-          ====================================== */}
+          {/* recent readings- BACKEND / API LATER*/}
 
           <RecentReadings
 
@@ -856,16 +386,6 @@ function Dashboard() {
             }
 
 
-            /*
-              ROUTING ONLY.
-
-              No backend changes normally
-              required.
-
-              The selected device and date
-              are sent through the URL to
-              the All Readings page.
-            */
 
             onViewAll={() =>
               navigate(
@@ -882,9 +402,7 @@ function Dashboard() {
 
 
 
-      {/* =====================================
-          TREND GRAPH
-      ====================================== */}
+      {/* graph section */}
 
       <section
         className="
@@ -1206,9 +724,7 @@ function Dashboard() {
 
 
 
-      {/* =====================================
-          SUPPORTING VISUALIZATIONS
-      ====================================== */}
+      {/* supporting visualizations */}
 
       <section
         className="

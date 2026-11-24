@@ -5,8 +5,11 @@ import type {
 
 import {
   metricInformation,
-  mockThresholds,
 } from "../../data/mockDashboard"
+
+import {
+  mockThresholds,
+} from "../../data/mockThresholds"
 
 import RealtimeReadingCard
   from "../widgets/realtimeReadingCard"
