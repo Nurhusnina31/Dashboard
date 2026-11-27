@@ -3,46 +3,60 @@ import jwt from "jsonwebtoken"
 
 import prisma from "../config/prisma"
 
+
 type LoginInput = {
   email: string
   password: string
 }
 
+
+/**
+ * Login user
+ */
 export async function loginUser({
   email,
   password,
 }: LoginInput) {
+
   const normalizedEmail = email
     .trim()
     .toLowerCase()
 
-  const user = await prisma.user.findUnique({
-    where: {
-      email: normalizedEmail,
-    },
-    include: {
-      userRole: {
-        include: {
-          role: true,
+  const user =
+    await prisma.user.findUnique({
+      where: {
+        email: normalizedEmail,
+      },
+      include: {
+        userRole: {
+          include: {
+            role: true,
+          },
         },
       },
-    },
-  })
+    })
 
+
+  // Check if user exists
   if (!user) {
     throw new Error(
       "Invalid email or password"
     )
   }
 
+
+  // Check if account is active
   if (!user.isActive) {
     throw new Error(
       "This account is inactive"
     )
   }
 
+
   const now = new Date()
 
+
+  // Check if account is temporarily locked
   if (
     user.lockUntil &&
     user.lockUntil > now
@@ -52,23 +66,36 @@ export async function loginUser({
     )
   }
 
+
+  // Compare entered password
+  // with hashed password in database
   const passwordMatches =
     await bcrypt.compare(
       password,
       user.passwordHash
     )
 
+
+  // Handle wrong password
   if (!passwordMatches) {
+
     const loginAttempts =
       user.loginAttempts + 1
 
-    let lockUntil: Date | null = null
+    let lockUntil: Date | null =
+      null
 
-    if (loginAttempts >= 5) {
+
+    // Lock account after 8 failed attempts
+    if (loginAttempts >= 8) {
+
       lockUntil = new Date(
-        Date.now() + 15 * 60 * 1000
+        Date.now() +
+          15 * 60 * 1000
       )
+
     }
+
 
     await prisma.user.update({
       where: {
@@ -80,19 +107,25 @@ export async function loginUser({
       },
     })
 
+
     throw new Error(
       "Invalid email or password"
     )
   }
 
+
+  // Check if user has a role
   if (!user.userRole) {
     throw new Error(
       "User role is not assigned"
     )
   }
 
+
+  // Get JWT secret
   const jwtSecret =
     process.env.JWT_SECRET
+
 
   if (!jwtSecret) {
     throw new Error(
@@ -100,9 +133,12 @@ export async function loginUser({
     )
   }
 
+
   const role =
     user.userRole.role.roleId
 
+
+  // Generate JWT token
   const token = jwt.sign(
     {
       userId: user.id,
@@ -115,6 +151,9 @@ export async function loginUser({
     }
   )
 
+
+  // Reset login attempts
+  // and update last login
   const updatedUser =
     await prisma.user.update({
       where: {
@@ -127,15 +166,85 @@ export async function loginUser({
       },
     })
 
+
+  // Return token and user data
   return {
     token,
+
     user: {
       id: updatedUser.id,
       email: updatedUser.email,
-      fullName: updatedUser.fullName,
+      fullName:
+        updatedUser.fullName,
       role,
-      isActive: updatedUser.isActive,
-      lastLogin: updatedUser.lastLogin,
+      isActive:
+        updatedUser.isActive,
+      lastLogin:
+        updatedUser.lastLogin,
     },
+  }
+}
+
+
+/**
+ * Get currently authenticated user
+ */
+export async function getCurrentUser(
+  userId: string
+) {
+
+  const user =
+    await prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      include: {
+        userRole: {
+          include: {
+            role: true,
+          },
+        },
+      },
+    })
+
+
+  // User no longer exists
+  if (!user) {
+    throw new Error(
+      "User not found"
+    )
+  }
+
+
+  // User has been deactivated
+  if (!user.isActive) {
+    throw new Error(
+      "This account is inactive"
+    )
+  }
+
+
+  // User must have a role
+  if (!user.userRole) {
+    throw new Error(
+      "User role is not assigned"
+    )
+  }
+
+
+  // Return current user information
+  return {
+    id: user.id,
+    email: user.email,
+    fullName: user.fullName,
+
+    role:
+      user.userRole.role.roleId,
+
+    isActive:
+      user.isActive,
+
+    lastLogin:
+      user.lastLogin,
   }
 }

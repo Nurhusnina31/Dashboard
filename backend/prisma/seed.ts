@@ -1,10 +1,14 @@
-import "dotenv/config"
-import bcrypt from "bcrypt"
+import "dotenv/config";
+import bcrypt from "bcrypt";
 
-import prisma from "../src/config/prisma"
+import prisma from "../src/config/prisma";
 
 async function main() {
-  console.log("Seeding database...")
+  console.log("Seeding database...");
+
+  // =========================================
+  // SEED ROLES
+  // =========================================
 
   const roles = [
     {
@@ -16,10 +20,9 @@ async function main() {
     {
       roleId: "user",
       roleName: "User",
-      description:
-        "Standard user access to view air quality monitoring data",
+      description: "Standard user access to view air quality monitoring data",
     },
-  ]
+  ];
 
   for (const role of roles) {
     await prisma.role.upsert({
@@ -28,53 +31,109 @@ async function main() {
       },
       update: {},
       create: role,
-    })
+    });
   }
 
-  console.log("Default roles created")
+  console.log("Default roles created");
 
-  const hashedPassword = await bcrypt.hash(
-    "Test@12345",
-    10
-  )
+  // =========================================
+  // SEED DEVICES
+  // =========================================
+
+  console.log("Creating devices...");
+
+  const deviceData = {
+    name: "Air Quality Monitoring Station 1",
+
+    location: "Site 1",
+
+    latitude: 3.1296,
+
+    longitude: 101.6787,
+
+    status: "active",
+  };
+
+  const device = await prisma.device.upsert({
+    where: {
+      deviceCode: "AQMS-001",
+    },
+
+    update: deviceData,
+
+    create: {
+      deviceCode: "AQMS-001",
+
+      ...deviceData,
+    },
+  });
+
+  console.log(`Device created: ${device.name}`);
+
+  console.log(`Device Code: ${device.deviceCode}`);
+
+  console.log(`Location: ${device.location}`);
+
+  console.log(`Status: ${device.status}`);
+
+  // =========================================
+  // SEED SUPER ADMIN
+  // =========================================
+
+  const hashedPassword = await bcrypt.hash("Test@12345", 10);
 
   const superAdmin = await prisma.user.upsert({
     where: {
       email: "admin@airquality.local",
     },
+
     update: {},
+
     create: {
       email: "admin@airquality.local",
+
       passwordHash: hashedPassword,
+
       fullName: "Super Admin",
+
       isActive: true,
     },
-  })
+  });
+
+  // =========================================
+  // ASSIGN ADMIN ROLE
+  // =========================================
 
   await prisma.userRole.upsert({
     where: {
       userId: superAdmin.id,
     },
+
     update: {
       roleId: "admin",
     },
+
     create: {
       userId: superAdmin.id,
+
       roleId: "admin",
     },
-  })
+  });
 
-  console.log("Super admin account created")
-  console.log("Email: admin@airquality.local")
-  console.log("Password: Test@1234")
-  console.log("Seeding complete")
+  console.log("Super admin account created");
+
+  console.log("Email: admin@airquality.local");
+
+  console.log("Password: Test@12345");
+
+  console.log("Seeding complete");
 }
 
 main()
   .catch((error) => {
-    console.error(error)
-    process.exit(1)
+    console.error(error);
+    process.exit(1);
   })
   .finally(async () => {
-    await prisma.$disconnect()
-  })
+    await prisma.$disconnect();
+  });

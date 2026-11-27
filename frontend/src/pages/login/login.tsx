@@ -1,66 +1,71 @@
-import {useState,} from "react"
-import {useNavigate,} from "react-router-dom"
-import {Eye,EyeOff,Mail,LockKeyhole,Leaf,Activity,Wind,} from "lucide-react"
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  Leaf,
+  Activity,
+  Wind,
+} from "lucide-react";
 
+import { login } from "../../services/auth.service";
 
 function Login() {
+  const navigate = useNavigate();
 
-  const navigate =
-    useNavigate()
+  const [email, setEmail] = useState("");
 
+  const [password, setPassword] = useState("");
 
-  const [
-    email,
-    setEmail,
-  ] = useState("")
+  const [showPassword, setShowPassword] = useState(false);
 
+  const [rememberMe, setRememberMe] = useState(false);
 
-  const [
-    password,
-    setPassword,
-  ] = useState("")
+  //let the page show logging in...
+  const [isLoading, setIsLoading] = useState(false);
+  //let the page display error
+  const [error, setError] = useState("");
 
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
-  const [
-    showPassword,
-    setShowPassword,
-  ] = useState(false)
+    setError("");
+    setIsLoading(true);
 
+    try {
+      const result = await login({
+        email,
+        password,
+      });
 
-  const [
-    rememberMe,
-    setRememberMe,
-  ] = useState(false)
+      const token = result.data.token;
 
+      const user = result.data.user;
 
+      const storage = rememberMe ? localStorage : sessionStorage;
 
-  const handleLogin = (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+      storage.setItem("token", token);
 
-    e.preventDefault()
+      storage.setItem("user", JSON.stringify(user));
 
+      if (user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/user/dashboard");
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Login failed";
 
-    /*
-      TEMPORARY FRONTEND LOGIN
-
-      Later:
-      This will call the backend
-      authentication API.
-    */
-
-    navigate(
-      "/user/dashboard"
-    )
-  }
-
-
+      setError(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
-
     <div className=" min-h-screen flex bg-slate-50">
-
-
       {/*Left side Branding */}
 
       <section
@@ -83,8 +88,6 @@ function Login() {
           px-12
         "
       >
-
-
         {/* Decorative background */}
 
         <div
@@ -104,7 +107,6 @@ function Login() {
           "
         />
 
-
         <div
           className="
             absolute
@@ -122,8 +124,6 @@ function Login() {
           "
         />
 
-
-
         <div
           className="
             relative
@@ -132,8 +132,6 @@ function Login() {
             max-w-lg
           "
         >
-
-
           {/* Brand */}
 
           <div
@@ -146,7 +144,6 @@ function Login() {
               mb-10
             "
           >
-
             <div
               className="
                 w-12
@@ -164,17 +161,10 @@ function Login() {
                 border-white/15
               "
             >
-
-              <Leaf
-                size={25}
-                className="text-emerald-300"
-              />
-
+              <Leaf size={25} className="text-emerald-300" />
             </div>
 
-
             <div>
-
               <strong
                 className="
                   block
@@ -195,12 +185,8 @@ function Login() {
               >
                 Environmental Monitoring
               </span>
-
             </div>
-
           </div>
-
-
 
           {/* Main Text */}
 
@@ -218,10 +204,8 @@ function Login() {
               mb-5
             "
           >
-
             Air Monitoring Dashboard
           </h1>
-
 
           <p
             className="
@@ -237,14 +221,9 @@ function Login() {
               mb-10
             "
           >
-
-            Access real-time monitoring data,
-            historical readings and environmental
-            insights from one centralized platform.
-
+            Access real-time monitoring data, historical readings and
+            environmental insights from one centralized platform.
           </p>
-
-
 
           {/* SMALL FEATURES */}
 
@@ -257,8 +236,6 @@ function Login() {
               gap-3
             "
           >
-
-
             <div
               className="
                 flex
@@ -277,11 +254,7 @@ function Login() {
                 border-white/10
               "
             >
-
-              <Activity
-                size={18}
-                className="text-emerald-300"
-              />
+              <Activity size={18} className="text-emerald-300" />
 
               <span
                 className="
@@ -291,10 +264,7 @@ function Login() {
               >
                 Live monitoring
               </span>
-
             </div>
-
-
 
             <div
               className="
@@ -314,11 +284,7 @@ function Login() {
                 border-white/10
               "
             >
-
-              <Wind
-                size={18}
-                className="text-cyan-300"
-              />
+              <Wind size={18} className="text-cyan-300" />
 
               <span
                 className="
@@ -328,18 +294,10 @@ function Login() {
               >
                 Environmental data
               </span>
-
             </div>
-
-
           </div>
-
-
         </div>
-
       </section>
-
-
 
       {/* right login */}
 
@@ -362,16 +320,12 @@ function Login() {
           bg-white
         "
       >
-
-
         <div
           className="
             w-full
             max-w-md
           "
         >
-
-
           {/* mobile logo */}
 
           <div
@@ -386,7 +340,6 @@ function Login() {
               mb-10
             "
           >
-
             <div
               className="
                 w-11
@@ -401,14 +354,8 @@ function Login() {
                 bg-[#183b70]
               "
             >
-
-              <Leaf
-                size={22}
-                className="text-white"
-              />
-
+              <Leaf size={22} className="text-white" />
             </div>
-
 
             <strong
               className="
@@ -418,10 +365,7 @@ function Login() {
             >
               Monitoring System
             </strong>
-
           </div>
-
-
 
           {/* header */}
 
@@ -430,8 +374,6 @@ function Login() {
               mb-8
             "
           >
-
-
             <h1
               className="
                 text-3xl
@@ -447,7 +389,6 @@ function Login() {
               Welcome back
             </h1>
 
-
             <p
               className="
                 text-sm
@@ -456,23 +397,13 @@ function Login() {
                 text-slate-500
               "
             >
-              Enter your credentials to access
-              the monitoring dashboard.
+              Enter your credentials to access the monitoring dashboard.
             </p>
-
           </div>
-
-
 
           {/* Form*/}
 
-          <form
-            onSubmit={
-              handleLogin
-            }
-          >
-
-
+          <form onSubmit={handleLogin}>
             {/* Email */}
 
             <div
@@ -480,10 +411,8 @@ function Login() {
                 mb-5
               "
             >
-
               <label
                 htmlFor="email"
-
                 className="
                   block
 
@@ -498,16 +427,13 @@ function Login() {
                 Email Address
               </label>
 
-
               <div
                 className="
                   relative
                 "
               >
-
                 <Mail
                   size={18}
-
                   className="
                     absolute
 
@@ -522,24 +448,13 @@ function Login() {
                   "
                 />
 
-
                 <input
                   id="email"
-
                   type="email"
-
                   placeholder="name@company.com"
-
                   value={email}
-
-                  onChange={(e) =>
-                    setEmail(
-                      e.target.value
-                    )
-                  }
-
+                  onChange={(e) => setEmail(e.target.value)}
                   required
-
                   className="
                     w-full
 
@@ -570,12 +485,8 @@ function Login() {
                     focus:ring-blue-500/10
                   "
                 />
-
               </div>
-
             </div>
-
-
 
             {/* Password */}
 
@@ -584,10 +495,8 @@ function Login() {
                 mb-4
               "
             >
-
               <label
                 htmlFor="password"
-
                 className="
                   block
 
@@ -602,16 +511,13 @@ function Login() {
                 Password
               </label>
 
-
               <div
                 className="
                   relative
                 "
               >
-
                 <LockKeyhole
                   size={18}
-
                   className="
                     absolute
 
@@ -626,28 +532,13 @@ function Login() {
                   "
                 />
 
-
                 <input
                   id="password"
-
-                  type={
-                    showPassword
-                      ? "text"
-                      : "password"
-                  }
-
+                  type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
-
                   value={password}
-
-                  onChange={(e) =>
-                    setPassword(
-                      e.target.value
-                    )
-                  }
-
+                  onChange={(e) => setPassword(e.target.value)}
                   required
-
                   className="
                     w-full
 
@@ -679,22 +570,10 @@ function Login() {
                   "
                 />
 
-
                 <button
                   type="button"
-
-                  aria-label={
-                    showPassword
-                      ? "Hide password"
-                      : "Show password"
-                  }
-
-                  onClick={() =>
-                    setShowPassword(
-                      !showPassword
-                    )
-                  }
-
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword(!showPassword)}
                   className="
                     absolute
 
@@ -712,24 +591,10 @@ function Login() {
                     cursor-pointer
                   "
                 >
-
-                  {
-                    showPassword
-                      ? (
-                        <EyeOff size={19} />
-                      )
-                      : (
-                        <Eye size={19} />
-                      )
-                  }
-
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
-
               </div>
-
             </div>
-
-
 
             {/* Remember + forgot */}
 
@@ -744,7 +609,6 @@ function Login() {
                 mb-7
               "
             >
-
               <label
                 className="
                   flex
@@ -759,20 +623,10 @@ function Login() {
                   cursor-pointer
                 "
               >
-
                 <input
                   type="checkbox"
-
-                  checked={
-                    rememberMe
-                  }
-
-                  onChange={(e) =>
-                    setRememberMe(
-                      e.target.checked
-                    )
-                  }
-
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
                   className="
                     w-4
                     h-4
@@ -782,15 +636,11 @@ function Login() {
                     accent-blue-600
                   "
                 />
-
                 Remember me
-
               </label>
-
 
               <a
                 href="/forgot-password"
-
                 className="
                   text-sm
                   font-medium
@@ -804,16 +654,34 @@ function Login() {
               >
                 Forgot password?
               </a>
-
             </div>
 
+            {error && (
+              <div
+                className="
+                    mb-4
+                    px-4
+                    py-3
 
+                    rounded-lg
+
+                    bg-red-50
+                    border
+                    border-red-200
+
+                    text-sm
+                    text-red-700
+                  "
+              >
+                {error}
+              </div>
+            )}
 
             {/* Login */}
 
             <button
               type="submit"
-
+              disabled={isLoading}
               className="
                 w-full
                 h-12
@@ -843,13 +711,9 @@ function Login() {
                 cursor-pointer
               "
             >
-              Log In
+              {isLoading ? "Logging in..." : "Log In"}
             </button>
-
-
           </form>
-
-
 
           {/* Footer */}
 
@@ -865,16 +729,10 @@ function Login() {
           >
             Authorized personnel only.
           </p>
-
-
         </div>
-
       </main>
-
-
     </div>
-  )
+  );
 }
 
-
-export default Login
+export default Login;

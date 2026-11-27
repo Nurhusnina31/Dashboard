@@ -1,4 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom"
+
 import Login from "./pages/login/login"
 import Overview from "./pages/overview/OverviewPage"
 import Dashboard from "./pages/dashboard/DashboardPage"
@@ -10,11 +16,9 @@ import AllReadings from "./pages/dashboard/AllReadingsPage"
 import UserManagement from "./pages/admin/UserManagementPage"
 import ActivityLogs from "./pages/admin/ActivityLogsPage"
 
-
 import MainLayout from "./layouts/MainLayout"
 import TitleManager from "./components/widgets/titleManager"
-
-
+import ProtectedRoute from "./components/ProtectedRoute"
 
 
 function App() {
@@ -40,71 +44,80 @@ function App() {
         ================================== */}
 
         <Route
-          path="/admin"
           element={
-            <MainLayout role="admin" />
+            <ProtectedRoute
+              allowedRoles={["admin"]}
+            />
           }
         >
 
-
-          {/* /admin */}
-
           <Route
-            index
+            path="/admin"
             element={
-              <Navigate
-                to="overview"
-                replace
-              />
+              <MainLayout role="admin" />
             }
-          />
+          >
 
 
-          <Route
-            path="overview"
-            element={<Overview />}
-          />
+            {/* /admin */}
 
-          <Route
-            path="dashboard"
-            element={<Dashboard />}
-          />
-
-          <Route
-            path="dashboard/readings"
-            element={<AllReadings />}
-          />
-
-          <Route
-            path="dashboard/readings/:readingId"
-            element={<ReadingDetails />}
-          />
-
-          <Route
-            path="devices"
-            element={<Devices />}
-          />
-
-          <Route
-            path="profile"
-            element={<Profile />}
-          />
+            <Route
+              index
+              element={
+                <Navigate
+                  to="overview"
+                  replace
+                />
+              }
+            />
 
 
-          {/* ADMIN ONLY */}
+            <Route
+              path="overview"
+              element={<Overview />}
+            />
 
-          <Route
-            path="users"
-            element={<UserManagement />}
-          />
+            <Route
+              path="dashboard"
+              element={<Dashboard />}
+            />
 
-          
+            <Route
+              path="dashboard/readings"
+              element={<AllReadings />}
+            />
 
-          <Route
-            path="activity-logs"
-            element={<ActivityLogs />}
-          />
+            <Route
+              path="dashboard/readings/:readingId"
+              element={<ReadingDetails />}
+            />
 
+            <Route
+              path="devices"
+              element={<Devices />}
+            />
+
+            <Route
+              path="profile"
+              element={<Profile />}
+            />
+
+
+            {/* ADMIN ONLY */}
+
+            <Route
+              path="users"
+              element={<UserManagement />}
+            />
+
+
+            <Route
+              path="activity-logs"
+              element={<ActivityLogs />}
+            />
+
+
+          </Route>
 
         </Route>
 
@@ -115,56 +128,66 @@ function App() {
         ================================== */}
 
         <Route
-          path="/user"
           element={
-            <MainLayout role="user" />
+            <ProtectedRoute
+              allowedRoles={["user"]}
+            />
           }
         >
 
-
-          {/* /user */}
-
           <Route
-            index
+            path="/user"
             element={
-              <Navigate
-                to="overview"
-                replace
-              />
+              <MainLayout role="user" />
             }
-          />
+          >
 
 
-          <Route
-            path="overview"
-            element={<Overview />}
-          />
+            {/* /user */}
 
-          <Route
-            path="dashboard"
-            element={<Dashboard />}
-          />
+            <Route
+              index
+              element={
+                <Navigate
+                  to="overview"
+                  replace
+                />
+              }
+            />
 
-          <Route
-            path="dashboard/readings"
-            element={<AllReadings />}
-          />
 
-          <Route
-            path="dashboard/readings/:readingId"
-            element={<ReadingDetails />}
-          />
+            <Route
+              path="overview"
+              element={<Overview />}
+            />
 
-          <Route
-            path="devices"
-            element={<Devices />}
-          />
+            <Route
+              path="dashboard"
+              element={<Dashboard />}
+            />
 
-          <Route
-            path="profile"
-            element={<Profile />}
-          />
+            <Route
+              path="dashboard/readings"
+              element={<AllReadings />}
+            />
 
+            <Route
+              path="dashboard/readings/:readingId"
+              element={<ReadingDetails />}
+            />
+
+            <Route
+              path="devices"
+              element={<Devices />}
+            />
+
+            <Route
+              path="profile"
+              element={<Profile />}
+            />
+
+
+          </Route>
 
         </Route>
 

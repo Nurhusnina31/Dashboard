@@ -1,489 +1,273 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react"
+import { useEffect, useRef, useState } from "react";
 
-import {
-  Bell,
-  ChevronDown,
-  LogOut,
-  Menu,
-} from "lucide-react"
+import { Bell, ChevronDown, LogOut, Menu } from "lucide-react";
 
-import {
-  useLocation,
-  useNavigate,
-} from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom";
 
-import NotificationDropdown
-  from "./NotificationDropdown"
+import NotificationDropdown from "./NotificationDropdown";
 
-import {
-  mockAlerts,
-} from "../../data/mockAlerts"
+import { mockAlerts } from "../../data/mockAlerts";
 
-import type {
-  AlertNotification,
-} from "../../data/mockAlerts"
-
+import type { AlertNotification } from "../../data/mockAlerts";
 
 type TopBarProps = {
-
-  role:
-    "admin" | "user"
-
+  role: "admin" | "user";
 
   /*Opens the mobile Sidebar.This function comes from MainLayout.*/
 
-  onMenuClick?:
-    () => void
+  onMenuClick?: () => void;
+};
 
-}
+function TopBar({ role, onMenuClick }: TopBarProps) {
+  {
+    /*ROUTING*/
+  }
 
+  const location = useLocation();
 
-function TopBar({
-  role,
-  onMenuClick,
-}: TopBarProps) {
+  const navigate = useNavigate();
 
+  {
+    /*User Dropdown State*/
+  }
 
-  {/*ROUTING*/}
-
-  const location =
-    useLocation()
-
-
-  const navigate =
-    useNavigate()
-
-
-
-  {/*User Dropdown State*/}
-
-  const [
-    isUserMenuOpen,
-    setIsUserMenuOpen,
-  ] =
-    useState(false)
-
-
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   /*Notification State-
     CURRENT:
     Uses mock device status notifications.
     BACKEND / API LATER:*/
 
-  const [
-    notifications,
-    setNotifications,
-  ] =
-    useState<AlertNotification[]>(
-      mockAlerts
-    )
+  const [notifications, setNotifications] =
+    useState<AlertNotification[]>(mockAlerts);
 
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
-  const [
-    isNotificationOpen,
-    setIsNotificationOpen,
-  ] =
-    useState(false)
+  {
+    /*Dropdown Reference*/
+  }
 
+  const userMenuRef = useRef<HTMLDivElement>(null);
 
+  const notificationRef = useRef<HTMLDivElement>(null);
 
-  {/*Dropdown Reference*/}
+  {
+    /*Temporary user information-BACKEND / AUTH LATER:*/
+  }
 
-  const userMenuRef =
-    useRef<HTMLDivElement>(
-      null
-    )
+  const userName = role === "admin" ? "Administrator" : "User";
 
+  const userLabel = role === "admin" ? "Administrator" : "Monitoring User";
 
-  const notificationRef =
-    useRef<HTMLDivElement>(
-      null
-    )
+  const avatarLetter = role === "admin" ? "A" : "U";
 
+  {
+    /*Unread notification count*/
+  }
 
+  const unreadCount = notifications.filter(
+    (notification) => !notification.read,
+  ).length;
 
-  {/*Temporary user information-BACKEND / AUTH LATER:*/}
-
-  const userName =
-    role === "admin"
-
-      ? "Administrator"
-
-      : "User"
-
-
-  const userLabel =
-    role === "admin"
-
-      ? "Administrator"
-
-      : "Monitoring User"
-
-
-  const avatarLetter =
-    role === "admin"
-
-      ? "A"
-
-      : "U"
-
-
-
-  {/*Unread notification count*/}
-
-  const unreadCount =
-    notifications.filter(
-      (notification) =>
-        !notification.read
-    ).length
-
-
-
-  {/*Close dropdown when clicking outside*/}
+  {
+    /*Close dropdown when clicking outside*/
+  }
 
   useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
 
-    const handleClickOutside = (
-      event: MouseEvent
-    ) => {
-
-      const target =
-        event.target as Node
-
-
-      {/*User Dropdown*/}
-
-      if (
-        userMenuRef.current &&
-        !userMenuRef.current.contains(
-          target
-        )
-      ) {
-
-        setIsUserMenuOpen(
-          false
-        )
-
+      {
+        /*User Dropdown*/
       }
 
+      if (userMenuRef.current && !userMenuRef.current.contains(target)) {
+        setIsUserMenuOpen(false);
+      }
 
-
-      {/*Notification Dropdown*/}
+      {
+        /*Notification Dropdown*/
+      }
 
       if (
         notificationRef.current &&
-        !notificationRef.current.contains(
-          target
-        )
+        !notificationRef.current.contains(target)
       ) {
-
-        setIsNotificationOpen(
-          false
-        )
-
+        setIsNotificationOpen(false);
       }
+    };
 
-    }
-
-
-    document.addEventListener(
-      "mousedown",
-      handleClickOutside
-    )
-
+    document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside
-      )
-
-    }
-
-  }, [])
-
-
-
-  {/*Mark One Notification as read-
+  {
+    /*Mark One Notification as read-
     CURRENT:
     Frontend state only.
-    BACKEND / API LATER:*/}
-
-  const handleNotificationClick = (
-    notificationId: number
-  ) => {
-
-    setNotifications(
-      (currentNotifications) =>
-
-        currentNotifications.map(
-          (notification) =>
-
-            notification.id ===
-            notificationId
-
-              ? {
-                  ...notification,
-
-                  read:
-                    true,
-                }
-
-              : notification
-        )
-    )
-
+    BACKEND / API LATER:*/
   }
 
+  const handleNotificationClick = (notificationId: number) => {
+    setNotifications((currentNotifications) =>
+      currentNotifications.map((notification) =>
+        notification.id === notificationId
+          ? {
+              ...notification,
 
+              read: true,
+            }
+          : notification,
+      ),
+    );
+  };
 
-  {/*Mark all as read-BACKEND / API LATER
+  {
+    /*Mark all as read-BACKEND / API LATER
     CURRENT:
-    Frontend state only.*/}
+    Frontend state only.*/
+  }
 
   const handleMarkAllRead = () => {
+    setNotifications((currentNotifications) =>
+      currentNotifications.map((notification) => ({
+        ...notification,
 
-    setNotifications(
-      (currentNotifications) =>
+        read: true,
+      })),
+    );
+  };
 
-        currentNotifications.map(
-          (notification) => ({
-
-            ...notification,
-
-            read:
-              true,
-
-          })
-        )
-    )
-
-  }
-
-
-
-  {/*Temporary Logout- BACKEND / AUTH LATER:
+  {
+    /*Temporary Logout- BACKEND / AUTH LATER:
     CURRENT:
-    Simply redirects to Login. */}
+    Simply redirects to Login. */
+  }
 
   const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("refreshToken");
 
-    setIsUserMenuOpen(
-      false
-    )
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("refreshToken");
 
+    navigate("/");
+  };
 
-    navigate(
-      "/"
-    )
-
+  {
+    /*Page Information*/
   }
 
-
-
-  {/*Page Information*/}
-
   const getPageInformation = () => {
+    const path = location.pathname;
 
-    const path =
-      location.pathname
-
-
-
-    {/*Admin pages*/}
-
-    if (
-      path.includes(
-        "/activity-logs"
-      )
-    ) {
-
-      return {
-
-        title:
-          "Activity Logs",
-
-        description:
-          "Monitor user activities and system events.",
-
-      }
-
+    {
+      /*Admin pages*/
     }
 
-
-
-    if (
-      path.endsWith(
-        "/users"
-      )
-    ) {
-
+    if (path.includes("/activity-logs")) {
       return {
+        title: "Activity Logs",
 
-        title:
-          "User Management",
-
-        description:
-          "Manage user accounts, roles and access.",
-
-      }
-
+        description: "Monitor user activities and system events.",
+      };
     }
 
-
-
-    {/*dashboard pages*/}
-
-    if (
-      path.includes(
-        "/dashboard/readings/"
-      )
-    ) {
-
+    if (path.endsWith("/users")) {
       return {
+        title: "User Management",
 
-        title:
-          "Reading Details",
+        description: "Manage user accounts, roles and access.",
+      };
+    }
+
+    {
+      /*dashboard pages*/
+    }
+
+    if (path.includes("/dashboard/readings/")) {
+      return {
+        title: "Reading Details",
 
         description:
           "Detailed air quality and environmental reading information.",
-
-      }
-
+      };
     }
 
-
-
-    if (
-      path.endsWith(
-        "/dashboard/readings"
-      )
-    ) {
-
+    if (path.endsWith("/dashboard/readings")) {
       return {
-
-        title:
-          "All Readings",
+        title: "All Readings",
 
         description:
           "View historical monitoring readings for the selected device.",
-
-      }
-
+      };
     }
 
-
-
-    {/*main pages - dashboard*/}
-
-    if (
-      path.endsWith(
-        "/dashboard"
-      )
-    ) {
-
-      return {
-
-        title:
-          "Dashboard",
-
-        description:
-          "Monitor air quality readings and historical data.",
-
-      }
-
+    {
+      /*main pages - dashboard*/
     }
 
-
-    {/*Devices*/}
-    if (
-      path.endsWith(
-        "/devices"
-      )
-    ) {
-
+    if (path.endsWith("/dashboard")) {
       return {
+        title: "Dashboard",
 
-        title:
-          "Devices",
-
-        description:
-          "View monitoring devices and their current information.",
-
-      }
-
+        description: "Monitor air quality readings and historical data.",
+      };
     }
 
-
-    {/*Profile*/}
-    if (
-      path.endsWith(
-        "/profile"
-      )
-    ) {
-
+    {
+      /*Devices*/
+    }
+    if (path.endsWith("/devices")) {
       return {
+        title: "Devices",
 
-        title:
-          "Profile",
-
-        description:
-          "Manage your account and profile information.",
-
-      }
-
+        description: "View monitoring devices and their current information.",
+      };
     }
 
-
-    {/*Overview*/}
-    if (
-      path.endsWith(
-        "/overview"
-      )
-    ) {
-
+    {
+      /*Profile*/
+    }
+    if (path.endsWith("/profile")) {
       return {
+        title: "Profile",
 
-        title:
-          "Overview",
+        description: "Manage your account and profile information.",
+      };
+    }
+
+    {
+      /*Overview*/
+    }
+    if (path.endsWith("/overview")) {
+      return {
+        title: "Overview",
 
         description:
           "Overview of monitoring status and air quality information.",
-
-      }
-
+      };
     }
 
-
-
-    {/*Default*/}
+    {
+      /*Default*/
+    }
 
     return {
+      title: "Monitoring System",
 
-      title:
-        "Monitoring System",
+      description: "Air quality monitoring dashboard.",
+    };
+  };
 
-      description:
-        "Air quality monitoring dashboard.",
-
-    }
-
-  }
-
-
-
-  const pageInformation =
-    getPageInformation()
-
-
+  const pageInformation = getPageInformation();
 
   return (
-
     <header
       className="
         sticky
@@ -510,8 +294,6 @@ function TopBar({
         xl:px-6
       "
     >
-
-
       {/*Left side style*/}
 
       <div
@@ -523,23 +305,14 @@ function TopBar({
           gap-3
         "
       >
-
-
         {/*Hamburger icon*/}
 
-        {
-          onMenuClick && (
-
-            <button
-              type="button"
-
-              aria-label="Open navigation menu"
-
-              onClick={
-                onMenuClick
-              }
-
-              className="
+        {onMenuClick && (
+          <button
+            type="button"
+            aria-label="Open navigation menu"
+            onClick={onMenuClick}
+            className="
                 flex
                 h-10
                 w-10
@@ -564,21 +337,15 @@ function TopBar({
 
                 xl:hidden
               "
-            >
-
-              <Menu
-                className="
+          >
+            <Menu
+              className="
                   h-5
                   w-5
                 "
-              />
-
-            </button>
-
-          )
-        }
-
-
+            />
+          </button>
+        )}
 
         {/* Page Title*/}
 
@@ -587,7 +354,6 @@ function TopBar({
             min-w-0
           "
         >
-
           <p
             className="
               hidden
@@ -606,7 +372,6 @@ function TopBar({
             Air Quality Monitoring
           </p>
 
-
           <h1
             className="
               truncate
@@ -620,13 +385,8 @@ function TopBar({
           >
             {pageInformation.title}
           </h1>
-
         </div>
-
-
       </div>
-
-
 
       {/*Rightside style*/}
 
@@ -641,45 +401,25 @@ function TopBar({
           sm:gap-4
         "
       >
-
-
         {/*Notification*/}
 
         <div
-          ref={
-            notificationRef
-          }
-
+          ref={notificationRef}
           className="
             relative
           "
         >
-
           <button
             type="button"
-
             aria-label="Notifications"
-
-            aria-expanded={
-              isNotificationOpen
-            }
-
+            aria-expanded={isNotificationOpen}
             onClick={() => {
-
               /* not show both dropdowns at the same time. */
 
-              setIsUserMenuOpen(
-                false
-              )
+              setIsUserMenuOpen(false);
 
-
-              setIsNotificationOpen(
-                (current) =>
-                  !current
-              )
-
+              setIsNotificationOpen((current) => !current);
             }}
-
             className="
               group
               relative
@@ -710,7 +450,6 @@ function TopBar({
               focus-visible:outline-blue-700
             "
           >
-
             <Bell
               className="
                 h-5
@@ -724,15 +463,11 @@ function TopBar({
               "
             />
 
-
-
             {/* Unread notification count*/}
 
-            {
-              unreadCount > 0 && (
-
-                <span
-                  className="
+            {unreadCount > 0 && (
+              <span
+                className="
                     absolute
 
                     -right-1
@@ -758,63 +493,27 @@ function TopBar({
                     ring-2
                     ring-white
                   "
-                >
-
-                  {
-                    unreadCount > 9
-
-                      ? "9+"
-
-                      : unreadCount
-                  }
-
-                </span>
-
-              )
-            }
-
+              >
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
           </button>
-
-
 
           {/* Notification Dropdown*/}
 
           <NotificationDropdown
-
-            isOpen={
-              isNotificationOpen
-            }
-
-            notifications={
-              notifications
-            }
-
-            onClose={() =>
-              setIsNotificationOpen(
-                false
-              )
-            }
-
-            onMarkAllRead={
-              handleMarkAllRead
-            }
-
-            onNotificationClick={
-              handleNotificationClick
-            }
-
+            isOpen={isNotificationOpen}
+            notifications={notifications}
+            onClose={() => setIsNotificationOpen(false)}
+            onMarkAllRead={handleMarkAllRead}
+            onNotificationClick={handleNotificationClick}
           />
-
-
         </div>
-
-
 
         {/* Divider*/}
 
         <div
           aria-hidden="true"
-
           className="
             hidden
 
@@ -827,45 +526,25 @@ function TopBar({
           "
         />
 
-
-
         {/* User Account*/}
 
         <div
-          ref={
-            userMenuRef
-          }
-
+          ref={userMenuRef}
           className="
             relative
           "
         >
-
           <button
             type="button"
-
             aria-label="User account menu"
-
-            aria-expanded={
-              isUserMenuOpen
-            }
-
+            aria-expanded={isUserMenuOpen}
             onClick={() => {
-
               /*Close notifications before opening user account menu.*/
 
-              setIsNotificationOpen(
-                false
-              )
+              setIsNotificationOpen(false);
 
-
-              setIsUserMenuOpen(
-                (current) =>
-                  !current
-              )
-
+              setIsUserMenuOpen((current) => !current);
             }}
-
             className="
               group
 
@@ -893,8 +572,6 @@ function TopBar({
               focus-visible:outline-blue-700
             "
           >
-
-
             {/* Avatar Letter*/}
 
             <div
@@ -923,8 +600,6 @@ function TopBar({
               {avatarLetter}
             </div>
 
-
-
             {/* User name + role*/}
 
             <div
@@ -938,7 +613,6 @@ function TopBar({
                 sm:block
               "
             >
-
               <p
                 className="
                   truncate
@@ -956,7 +630,6 @@ function TopBar({
                 {userName}
               </p>
 
-
               <p
                 className="
                   truncate
@@ -967,11 +640,7 @@ function TopBar({
               >
                 {userLabel}
               </p>
-
             </div>
-
-
-
 
             <ChevronDown
               className={`
@@ -987,27 +656,16 @@ function TopBar({
 
                 sm:block
 
-                ${
-                  isUserMenuOpen
-
-                    ? "rotate-180"
-
-                    : ""
-                }
+                ${isUserMenuOpen ? "rotate-180" : ""}
               `}
             />
-
           </button>
-
-
 
           {/* User Dropdown*/}
 
-          {
-            isUserMenuOpen && (
-
-              <div
-                className="
+          {isUserMenuOpen && (
+            <div
+              className="
                   absolute
                   right-0
                   top-full
@@ -1028,13 +686,11 @@ function TopBar({
                   shadow-lg
                   shadow-slate-900/10
                 "
-              >
+            >
+              {/*User Information*/}
 
-
-                {/*User Information*/}
-
-                <div
-                  className="
+              <div
+                className="
                     border-b
                     border-slate-100
 
@@ -1043,19 +699,17 @@ function TopBar({
                     px-4
                     py-4
                   "
-                >
-
-                  <div
-                    className="
+              >
+                <div
+                  className="
                       flex
 
                       items-center
                       gap-3
                     "
-                  >
-
-                    <div
-                      className="
+                >
+                  <div
+                    className="
                         flex
                         h-10
                         w-10
@@ -1074,67 +728,52 @@ function TopBar({
                         font-bold
                         text-white
                       "
-                    >
-                      {avatarLetter}
-                    </div>
+                  >
+                    {avatarLetter}
+                  </div>
 
-
-
-                    <div
-                      className="
+                  <div
+                    className="
                         min-w-0
                       "
-                    >
-
-                      <p
-                        className="
+                  >
+                    <p
+                      className="
                           truncate
 
                           text-sm
                           font-semibold
                           text-slate-800
                         "
-                      >
-                        {userName}
-                      </p>
+                    >
+                      {userName}
+                    </p>
 
-
-                      <p
-                        className="
+                    <p
+                      className="
                           truncate
 
                           text-xs
                           text-slate-400
                         "
-                      >
-                        {userLabel}
-                      </p>
-
-                    </div>
-
-
+                    >
+                      {userLabel}
+                    </p>
                   </div>
-
                 </div>
+              </div>
 
+              {/*Logout Button */}
 
-
-                {/*Logout Button */}
-
-                <div
-                  className="
+              <div
+                className="
                     p-2
                   "
-                >
-
-                  <button
-                    type="button"
-
-                    onClick={
-                      handleLogout
-                    }
-
-                    className="
+              >
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="
                       flex
                       w-full
 
@@ -1158,40 +797,23 @@ function TopBar({
 
                       hover:bg-red-50
                     "
-                  >
-
-                    <LogOut
-                      className="
+                >
+                  <LogOut
+                    className="
                         h-4
                         w-4
                       "
-                    />
+                  />
 
-                    <span>
-                      Log Out
-                    </span>
-
-                  </button>
-
-                </div>
-
-
+                  <span>Log Out</span>
+                </button>
               </div>
-
-            )
-          }
-
-
+            </div>
+          )}
         </div>
-
-
       </div>
-
-
     </header>
-
-  )
+  );
 }
 
-
-export default TopBar
+export default TopBar;
