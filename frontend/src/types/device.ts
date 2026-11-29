@@ -1,21 +1,11 @@
-export type DeviceData = {
-
-  id: string
-
-  name: string
-
-  location: string
-
-  deviceType: string
-
-  status: string
-
-  battery: number
-
-  latitude:
-    number | string
-
-  longitude:
-    number | string
-
+export interface DeviceData {
+  id: string;
+  deviceCode: string;
+  name: string;
+  location: string | null;
+  latitude: string | null;
+  longitude: string | null;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
 }

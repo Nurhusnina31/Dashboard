@@ -1,163 +1,129 @@
-import {
-  useState,
-} from "react"
+import { useEffect, useState } from "react";
 
-import {
-  useNavigate,
-  useLocation,
-} from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom";
 
-import {
-  Cpu,
-} from "lucide-react"
+import { Cpu } from "lucide-react";
 
+import { getDevices } from "../../services/device.service";
 
-import {
-  devices,
-} from "../../data/mockDevices"
+import type { DeviceData } from "../../types/device";
 
+import DeviceListItem from "../../components/devices/DeviceListItem";
 
-import DeviceListItem
-  from "../../components/devices/DeviceListItem"
+import DeviceDetails from "../../components/devices/DeviceDetails";
 
-import DeviceDetails
-  from "../../components/devices/DeviceDetails"
+import SearchInput from "../../components/widgets/filters/SearchInput";
 
-import SearchInput
-  from "../../components/widgets/filters/SearchInput"
-
-import SelectFilter
-  from "../../components/widgets/filters/SelectFilter"
-
-
-
-{/*BACKEND / API LATER
-  CURRENT:
-  Device data comes directly from mockDevices.ts*/}
-
+import SelectFilter from "../../components/widgets/filters/SelectFilter";
 
 function Devices() {
+  /**
+   * Routing
+   */
 
+  const location = useLocation();
 
-  {/*Routing - UI/ Routing Logic only*/}
+  const navigate = useNavigate();
 
-  const location =
-    useLocation()
+  const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/user";
 
+  const isAdmin = location.pathname.startsWith("/admin");
 
-  const navigate =
-    useNavigate()
+  /**
+   * Device data from backend
+   */
 
+  const [devices, setDevices] = useState<DeviceData[]>([]);
 
-  const basePath =
-    location.pathname.startsWith(
-      "/admin"
-    )
+  const [isLoading, setIsLoading] = useState(true);
 
-      ? "/admin"
+  const [error, setError] = useState("");
 
-      : "/user"
+  /**
+   * Filter state
+   */
 
+  const [search, setSearch] = useState("");
 
+  const [status, setStatus] = useState("All");
 
-  {/*Filter State*/}
+  /**
+   * Selected device
+   */
 
-  const [
-    search,
-    setSearch,
-  ] =
-    useState("")
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
 
+  /**
+   * Load devices from backend
+   *
+   * GET /api/devices
+   */
 
-  const [
-    deviceType,
-    setDeviceType,
-  ] =
-    useState("All")
+  useEffect(() => {
+    const loadDevices = async () => {
+      try {
+        setIsLoading(true);
 
+        setError("");
 
+        const result = await getDevices({
+          page: 1,
 
-  {/*Selected Device*/}
+          /**
+           * For now we do not have
+           * frontend pagination.
+           *
+           * Load up to 100 devices.
+           */
+          limit: 100,
+        });
 
-  const [
-    selectedDeviceId,
-    setSelectedDeviceId,
-  ] =
-    useState<string | null>(
-      null
-    )
+        setDevices(result.devices);
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "Failed to load devices";
 
-
-
-  {/*Filter Devices - BACKEND / API LATER
-    CURRENT:
-    Filtering is done entirely in the
-    frontend using the mock device array.*/}
-
-  const filteredDevices =
-    devices.filter(
-      (device) => {
-
-        const searchText =
-          search
-            .trim()
-            .toLowerCase()
-
-
-        const matchesSearch =
-          device.id
-            .toLowerCase()
-            .includes(
-              searchText
-            ) ||
-
-          device.name
-            .toLowerCase()
-            .includes(
-              searchText
-            ) ||
-
-          device.location
-            .toLowerCase()
-            .includes(
-              searchText
-            )
-
-
-        const matchesType =
-          deviceType === "All" ||
-
-          device.deviceType ===
-            deviceType
-
-
-        return (
-          matchesSearch &&
-          matchesType
-        )
-
+        setError(message);
+      } finally {
+        setIsLoading(false);
       }
-    )
+    };
 
+    loadDevices();
+  }, []);
 
+  /**
+   * Filter devices
+   *
+   * For now filtering happens
+   * in the frontend after data
+   * has been received from backend.
+   */
 
-  {/*Find Selected Devices*/}
+  const filteredDevices = devices.filter((device) => {
+    const searchText = search.trim().toLowerCase();
+
+    const matchesSearch =
+      device.deviceCode.toLowerCase().includes(searchText) ||
+      device.name.toLowerCase().includes(searchText) ||
+      (device.location ?? "").toLowerCase().includes(searchText);
+
+    const matchesStatus =
+      status === "All" || device.status === status.toLowerCase();
+
+    return matchesSearch && matchesStatus;
+  });
+
+  /**
+   * Find selected device
+   */
 
   const selectedDevice =
     selectedDeviceId === null
-
       ? null
-
-      : devices.find(
-          (device) =>
-            device.id ===
-            selectedDeviceId
-        ) ?? null
-
-
+      : (devices.find((device) => device.id === selectedDeviceId) ?? null);
 
   return (
-
     <div
       className="
         min-h-screen
@@ -172,9 +138,9 @@ function Devices() {
         max-[750px]:p-[18px]
       "
     >
-
-
-      {/* Filter area*/}
+      {/* =====================================
+          FILTER AREA
+      ====================================== */}
 
       <div
         className="
@@ -190,34 +156,31 @@ function Devices() {
           max-[750px]:items-stretch
         "
       >
-
-
-        {/*Device Type Filter - BACKEND / API LATER*/}
+        {/* STATUS FILTER */}
 
         <SelectFilter
-          value={
-            deviceType
-          }
-
-          onChange={
-            setDeviceType
-          }
-
+          value={status}
+          onChange={setStatus}
           options={[
             {
               value: "All",
-              label: "All Device Types",
+              label: "All Status",
             },
             {
-              value: "Polludrone",
-              label: "Polludrone",
+              value: "Active",
+              label: "Active",
+            },
+            {
+              value: "Inactive",
+              label: "Inactive",
+            },
+            {
+              value: "Maintenance",
+              label: "Maintenance",
             },
           ]}
-
           size="lg"
-
-          ariaLabel="Filter by device type"
-
+          ariaLabel="Filter by device status"
           className="
             min-w-[170px]
 
@@ -225,43 +188,30 @@ function Devices() {
           "
         />
 
-
-
-        {/* Search State - BACKEND / API LATER */}
+        {/* SEARCH */}
 
         <SearchInput
-          value={
-            search
-          }
-
-          onChange={
-            setSearch
-          }
-
+          value={search}
+          onChange={setSearch}
           placeholder="Search devices..."
-
           size="lg"
-
           className="
             w-[280px]
 
             max-[750px]:w-full
           "
         />
-
-
       </div>
 
-
-
-      {/* Device List*/}
+      {/* =====================================
+          DEVICE LIST
+      ====================================== */}
 
       <section
         className="
           w-full
         "
       >
-
         <div
           className="
             rounded-xl
@@ -276,16 +226,13 @@ function Devices() {
             shadow-[0_2px_8px_rgba(15,23,42,0.04)]
           "
         >
-
-
-          {/* List Header */}
+          {/* LIST HEADER */}
 
           <div
             className="
               mb-4
             "
           >
-
             <h2
               className="
                 m-0
@@ -295,9 +242,8 @@ function Devices() {
                 text-[#344054]
               "
             >
-              Device List
+              {isAdmin ? "Device Management" : "Device List"}
             </h2>
-
 
             <p
               className="
@@ -308,20 +254,44 @@ function Devices() {
                 text-[#98a2b3]
               "
             >
-
-              {
-                filteredDevices.length
-              }{" "}
-
-              devices
-
+              {isLoading
+                ? "Loading devices..."
+                : isAdmin
+                  ? `${filteredDevices.length} devices available for management`
+                  : `${filteredDevices.length} devices`}
             </p>
-
           </div>
 
+          {/* =====================================
+              ERROR STATE
+          ====================================== */}
 
+          {error && (
+            <div
+              className="
+                  mb-4
 
-          {/* Device Rows */}
+                  rounded-lg
+
+                  border
+                  border-red-200
+
+                  bg-red-50
+
+                  px-4
+                  py-3
+
+                  text-sm
+                  text-red-700
+                "
+            >
+              {error}
+            </div>
+          )}
+
+          {/* =====================================
+              DEVICE ROWS
+          ====================================== */}
 
           <div
             className="
@@ -330,130 +300,79 @@ function Devices() {
               gap-2.5
             "
           >
+            {isLoading ? (
+              <div
+                className="
+                    flex
+                    min-h-[180px]
 
-            {
-              filteredDevices.length > 0
+                    items-center
+                    justify-center
 
-                ? (
+                    text-xs
+                    text-[#98a2b3]
+                  "
+              >
+                Loading devices...
+              </div>
+            ) : filteredDevices.length > 0 ? (
+              filteredDevices.map((device) => (
+                <DeviceListItem
+                  key={device.id}
+                  device={device}
+                  selected={selectedDeviceId === device.id}
+                  onClick={() => setSelectedDeviceId(device.id)}
+                />
+              ))
+            ) : (
+              /* NO DEVICES */
 
-                  filteredDevices.map(
-                    (device) => (
+              <div
+                className="
+                    flex
+                    min-h-[180px]
+                    flex-col
 
-                      <DeviceListItem
+                    items-center
+                    justify-center
 
-                        key={
-                          device.id
-                        }
+                    text-[#98a2b3]
+                  "
+              >
+                <Cpu size={30} />
 
-                        device={
-                          device
-                        }
+                <p
+                  className="
+                      mt-2
+                      mb-0
 
-                        selected={
-                          selectedDeviceId ===
-                          device.id
-                        }
-
-                        onClick={() =>
-                          setSelectedDeviceId(
-                            device.id
-                          )
-                        }
-
-                      />
-
-                    )
-                  )
-
-                )
-
-                : (
-
-                  /* No Devices*/
-
-                  <div
-                    className="
-                      flex
-                      min-h-[180px]
-                      flex-col
-
-                      items-center
-                      justify-center
-
-                      text-[#98a2b3]
+                      text-xs
                     "
-                  >
-
-                    <Cpu
-                      size={30}
-                    />
-
-
-                    <p
-                      className="
-                        mt-2
-                        mb-0
-
-                        text-xs
-                      "
-                    >
-                      No devices found
-                    </p>
-
-                  </div>
-
-                )
-            }
-
+                >
+                  No devices found
+                </p>
+              </div>
+            )}
           </div>
-
-
         </div>
 
+        {/* =====================================
+            DEVICE DETAILS
+        ====================================== */}
 
-
-        {/*Device Details- BACKEND / API LATER
-            CURRENT:
-            DeviceDetails receives the selected mock device. */}
-
-        {
-          selectedDevice && (
-
-            <DeviceDetails
-
-              device={
-                selectedDevice
-              }
-
-              onClose={() =>
-                setSelectedDeviceId(
-                  null
-                )
-              }
-
-
-              /*View Device on Map*/
-
-              onViewMap={() =>
-                navigate(
-                  `${basePath}/overview?device=${selectedDevice.id}`
-                )
-              }
-
-            />
-
-          )
-        }
-
-
+        {selectedDevice && (
+          <DeviceDetails
+            device={selectedDevice}
+            isAdmin={isAdmin}
+            onClose={() => setSelectedDeviceId(null)}
+            onViewMap={() =>
+              navigate(`${basePath}/overview?device=${selectedDevice.id}`)
+            }
+          />
+        )}
       </section>
-
-
     </div>
-
-  )
-
+  );
 }
 
-
-export default Devices
+export default Devices;

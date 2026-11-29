@@ -6,6 +6,8 @@ import cors from "cors";
 import authRoutes from "./routes/auth.routes";
 import deviceRoutes from "./routes/device.routes";
 
+import { errorHandler } from "./middleware/error.middleware";
+
 const app = express();
 
 const PORT = process.env.PORT || 5001;
@@ -35,6 +37,11 @@ app.use("/api/auth", authRoutes);
  * Device routes
  */
 app.use("/api/devices", deviceRoutes);
+
+/**
+ * Global error handler
+ */
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);

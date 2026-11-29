@@ -1,52 +1,24 @@
-import {
-  Cpu,
-  ChevronRight,
-} from "lucide-react"
+import { Cpu, ChevronRight } from "lucide-react";
 
-import type {
-  DeviceData,
-} from "../../types/device"
-
+import type { DeviceData } from "../../types/device";
 
 type DeviceListItemProps = {
+  device: DeviceData;
+  selected: boolean;
+  onClick: () => void;
+};
 
-  device:
-    DeviceData
+function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
+  const isActive = device.status === "active";
 
-  selected:
-    boolean
+  const isMaintenance = device.status === "maintenance";
 
-  onClick:
-    () => void
-
-}
-
-
-function DeviceListItem({
-  device,
-  selected,
-  onClick,
-}: DeviceListItemProps) {
-
-
-  /*
-    BACKEND / API LATER
-
-    this component can be modify if the
-    displayed fields or UI change.
-  */
-
-
-  const isOnline =
-    device.status === "Online"
-
-
+  const statusText =
+    device.status.charAt(0).toUpperCase() + device.status.slice(1);
 
   return (
-
     <button
       type="button"
-
       className={`
         grid
         w-full
@@ -72,14 +44,12 @@ function DeviceListItem({
 
         ${
           selected
-
             ? `
                 border-[#7594c7]
                 bg-[#f4f7fd]
 
                 shadow-[0_2px_7px_rgba(30,64,175,0.07)]
               `
-
             : `
                 border-[#e5e7eb]
                 bg-white
@@ -89,16 +59,9 @@ function DeviceListItem({
               `
         }
       `}
-
-      onClick={
-        onClick
-      }
+      onClick={onClick}
     >
-
-
-      {/* =====================================
-          DEVICE ICON
-      ====================================== */}
+      {/* DEVICE ICON */}
 
       <div
         className="
@@ -119,26 +82,16 @@ function DeviceListItem({
           max-[550px]:w-[52px]
         "
       >
-
-        <Cpu
-          size={28}
-        />
-
+        <Cpu size={28} />
       </div>
 
-
-
-      {/* =====================================
-          DEVICE INFORMATION
-      ====================================== */}
+      {/* DEVICE INFORMATION */}
 
       <div
         className="
           min-w-0
         "
       >
-
-
         {/* STATUS */}
 
         <div
@@ -153,13 +106,14 @@ function DeviceListItem({
             font-semibold
 
             ${
-              isOnline
+              isActive
                 ? "text-green-600"
-                : "text-red-500"
+                : isMaintenance
+                  ? "text-amber-600"
+                  : "text-red-500"
             }
           `}
         >
-
           <span
             className={`
               h-1.5
@@ -168,18 +122,17 @@ function DeviceListItem({
               rounded-full
 
               ${
-                isOnline
+                isActive
                   ? "bg-green-500"
-                  : "bg-red-500"
+                  : isMaintenance
+                    ? "bg-amber-500"
+                    : "bg-red-500"
               }
             `}
           />
 
-          {device.status}
-
+          {statusText}
         </div>
-
-
 
         {/* DEVICE DETAILS */}
 
@@ -190,13 +143,10 @@ function DeviceListItem({
             gap-4
 
             max-[750px]:grid-cols-2
-
             max-[550px]:grid-cols-1
           "
         >
-
-
-          {/* DEVICE ID */}
+          {/* DEVICE CODE */}
 
           <div
             className="
@@ -205,7 +155,6 @@ function DeviceListItem({
               flex-col
             "
           >
-
             <small
               className="
                 mb-[3px]
@@ -214,9 +163,8 @@ function DeviceListItem({
                 text-[#98a2b3]
               "
             >
-              Device ID
+              Device Code
             </small>
-
 
             <strong
               className="
@@ -230,12 +178,45 @@ function DeviceListItem({
                 whitespace-nowrap
               "
             >
-              {device.id}
+              {device.deviceCode}
             </strong>
-
           </div>
 
+          {/* DEVICE NAME */}
 
+          <div
+            className="
+              flex
+              min-w-0
+              flex-col
+            "
+          >
+            <small
+              className="
+                mb-[3px]
+
+                text-[11px]
+                text-[#98a2b3]
+              "
+            >
+              Device Name
+            </small>
+
+            <strong
+              className="
+                overflow-hidden
+
+                text-[13px]
+                font-semibold
+                text-[#344054]
+
+                text-ellipsis
+                whitespace-nowrap
+              "
+            >
+              {device.name}
+            </strong>
+          </div>
 
           {/* LOCATION */}
 
@@ -246,7 +227,6 @@ function DeviceListItem({
               flex-col
             "
           >
-
             <small
               className="
                 mb-[3px]
@@ -258,7 +238,6 @@ function DeviceListItem({
               Location
             </small>
 
-
             <strong
               className="
                 overflow-hidden
@@ -271,75 +250,22 @@ function DeviceListItem({
                 whitespace-nowrap
               "
             >
-              {device.location}
+              {device.location ?? "Not available"}
             </strong>
-
           </div>
-
-
-
-          {/* DEVICE TYPE */}
-
-          <div
-            className="
-              flex
-              min-w-0
-              flex-col
-            "
-          >
-
-            <small
-              className="
-                mb-[3px]
-
-                text-[11px]
-                text-[#98a2b3]
-              "
-            >
-              Device Type
-            </small>
-
-
-            <strong
-              className="
-                overflow-hidden
-
-                text-[13px]
-                font-semibold
-                text-[#344054]
-
-                text-ellipsis
-                whitespace-nowrap
-              "
-            >
-              {device.deviceType}
-            </strong>
-
-          </div>
-
-
         </div>
-
-
       </div>
-
-
 
       {/* ARROW */}
 
       <ChevronRight
         size={20}
-
         className="
           text-[#98a2b3]
         "
       />
-
-
     </button>
-
-  )
+  );
 }
 
-
-export default DeviceListItem
+export default DeviceListItem;

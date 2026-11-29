@@ -1,132 +1,169 @@
-import {
-  Cpu,
-  MapPin,
-  BatteryMedium,
-  Wifi,
-  WifiOff,
-  Map,
-} from "lucide-react"
+import { Cpu, MapPin, Wifi, WifiOff, Map, Pencil } from "lucide-react";
 
-import Drawer
-  from "../widgets/DrawerPanel"
+import Drawer from "../widgets/DrawerPanel";
 
-import type {
-  DeviceData,
-} from "../../types/device"
-
+import type { DeviceData } from "../../types/device";
 
 type DeviceDetailsProps = {
-
-  device:
-    DeviceData
-
-  onClose:
-    () => void
-
-  onViewMap:
-    () => void
-
-}
-
+  device: DeviceData;
+  isAdmin: boolean;
+  onClose: () => void;
+  onViewMap: () => void;
+};
 
 function DeviceDetails({
   device,
+  isAdmin,
   onClose,
   onViewMap,
 }: DeviceDetailsProps) {
+  const isActive = device.status === "active";
 
-
-  /*Note:
-    BACKEND / API LATER....
-
-    Devices.tsx may receive/fetch the
-    device data and pass the selected
-    device 
-
-    change this component if:
-
-    - API fields are displayed differently
-    - new device information is added
-    - battery/status presentation changes
-  */
-
-
-  const isOnline =
-    device.status === "Online"
-
-
+  const statusText =
+    device.status.charAt(0).toUpperCase() + device.status.slice(1);
 
   return (
-
     <Drawer
-
       isOpen={true}
-
-      onClose={
-        onClose
-      }
-
+      onClose={onClose}
       title="Device Details"
-
       description="Selected device information"
-
       widthClassName="
         max-w-[430px]
       "
-
-
       footer={
+        isAdmin ? (
+          /* =====================================
+              ADMIN FOOTER
+          ====================================== */
 
-        <button
-          type="button"
+          <div
+            className="
+              grid
+              w-full
+              grid-cols-2
+              gap-2
+            "
+          >
+            {/* EDIT DEVICE */}
 
-          className="
-            flex
-            h-[42px]
-            w-full
+            <button
+              type="button"
+              className="
+                flex
+                h-[42px]
+                w-full
 
-            cursor-pointer
+                cursor-pointer
 
-            items-center
-            justify-center
-            gap-[7px]
+                items-center
+                justify-center
+                gap-[7px]
 
-            rounded-lg
+                rounded-lg
 
-            border-0
+                border
+                border-[#d0d5dd]
 
-            bg-[#183b70]
+                bg-white
 
-            px-4
+                px-4
 
-            text-[13px]
-            font-semibold
-            text-white
+                text-[13px]
+                font-semibold
+                text-[#344054]
 
-            transition-colors
-            duration-200
+                transition-colors
+                duration-200
 
-            hover:bg-[#122f5b]
-          "
+                hover:bg-[#f8fafc]
+              "
+            >
+              <Pencil size={16} />
+              Edit Device
+            </button>
 
-          onClick={
-            onViewMap
-          }
-        >
+            {/* VIEW ON MAP */}
 
-          <Map
-            size={17}
-          />
+            <button
+              type="button"
+              className="
+                flex
+                h-[42px]
+                w-full
 
-          View on Map
+                cursor-pointer
 
-        </button>
+                items-center
+                justify-center
+                gap-[7px]
 
+                rounded-lg
+
+                border-0
+
+                bg-[#183b70]
+
+                px-4
+
+                text-[13px]
+                font-semibold
+                text-white
+
+                transition-colors
+                duration-200
+
+                hover:bg-[#122f5b]
+              "
+              onClick={onViewMap}
+            >
+              <Map size={17} />
+              View on Map
+            </button>
+          </div>
+        ) : (
+          /* =====================================
+              USER FOOTER
+          ====================================== */
+
+          <button
+            type="button"
+            className="
+              flex
+              h-[42px]
+              w-full
+
+              cursor-pointer
+
+              items-center
+              justify-center
+              gap-[7px]
+
+              rounded-lg
+
+              border-0
+
+              bg-[#183b70]
+
+              px-4
+
+              text-[13px]
+              font-semibold
+              text-white
+
+              transition-colors
+              duration-200
+
+              hover:bg-[#122f5b]
+            "
+            onClick={onViewMap}
+          >
+            <Map size={17} />
+            View on Map
+          </button>
+        )
       }
-
     >
-
-
       {/* =====================================
           DEVICE IMAGE
       ====================================== */}
@@ -147,14 +184,8 @@ function DeviceDetails({
           text-[#667085]
         "
       >
-
-        <Cpu
-          size={55}
-        />
-
+        <Cpu size={55} />
       </div>
-
-
 
       {/* =====================================
           STATUS
@@ -173,34 +204,18 @@ function DeviceDetails({
           font-semibold
 
           ${
-            isOnline
+            isActive
               ? "text-green-600"
-              : "text-red-500"
+              : device.status === "maintenance"
+                ? "text-amber-600"
+                : "text-red-500"
           }
         `}
       >
+        {isActive ? <Wifi size={15} /> : <WifiOff size={15} />}
 
-        {
-          isOnline
-
-            ? (
-              <Wifi
-                size={15}
-              />
-            )
-
-            : (
-              <WifiOff
-                size={15}
-              />
-            )
-        }
-
-        {device.status}
-
+        {statusText}
       </div>
-
-
 
       {/* =====================================
           DEVICE NAME
@@ -216,7 +231,6 @@ function DeviceDetails({
           pb-[14px]
         "
       >
-
         <h3
           className="
             m-0
@@ -229,7 +243,6 @@ function DeviceDetails({
           {device.name}
         </h3>
 
-
         <span
           className="
             mt-1
@@ -239,12 +252,9 @@ function DeviceDetails({
             text-[#98a2b3]
           "
         >
-          {device.deviceType}
+          {device.deviceCode}
         </span>
-
       </div>
-
-
 
       {/* =====================================
           DEVICE INFORMATION
@@ -256,9 +266,7 @@ function DeviceDetails({
           flex-col
         "
       >
-
-
-        {/* DEVICE ID */}
+        {/* DEVICE CODE */}
 
         <div
           className="
@@ -273,16 +281,14 @@ function DeviceDetails({
             border-[#f1f3f6]
           "
         >
-
           <span
             className="
               text-xs
               text-[#667085]
             "
           >
-            Device ID
+            Device Code
           </span>
-
 
           <strong
             className="
@@ -291,12 +297,9 @@ function DeviceDetails({
               text-[#344054]
             "
           >
-            {device.id}
+            {device.deviceCode}
           </strong>
-
         </div>
-
-
 
         {/* LOCATION */}
 
@@ -313,7 +316,6 @@ function DeviceDetails({
             border-[#f1f3f6]
           "
         >
-
           <span
             className="
               flex
@@ -324,15 +326,9 @@ function DeviceDetails({
               text-[#667085]
             "
           >
-
-            <MapPin
-              size={15}
-            />
-
+            <MapPin size={15} />
             Location
-
           </span>
-
 
           <strong
             className="
@@ -341,116 +337,9 @@ function DeviceDetails({
               text-[#344054]
             "
           >
-            {device.location}
+            {device.location ?? "Not available"}
           </strong>
-
         </div>
-
-
-
-        {/* BATTERY */}
-
-        <div
-          className="
-            flex
-            min-h-12
-
-            items-center
-            justify-between
-            gap-[15px]
-
-            border-b
-            border-[#f1f3f6]
-          "
-        >
-
-          <span
-            className="
-              flex
-              items-center
-              gap-[7px]
-
-              text-xs
-              text-[#667085]
-            "
-          >
-
-            <BatteryMedium
-              size={16}
-            />
-
-            Battery
-
-          </span>
-
-
-
-          <div
-            className="
-              flex
-              items-center
-              gap-[7px]
-            "
-          >
-
-            <strong
-              className="
-                text-[13px]
-                font-semibold
-                text-green-600
-              "
-            >
-              {device.battery}%
-            </strong>
-
-
-
-            {/* BATTERY BAR */}
-
-            <div
-              className="
-                h-1.5
-                w-[60px]
-
-                overflow-hidden
-
-                rounded-full
-
-                bg-[#e5e7eb]
-              "
-            >
-
-              <div
-                className="
-                  h-full
-
-                  rounded-full
-
-                  bg-green-500
-                "
-
-                /*
-                  Dynamic value.
-
-                 device data received from mock data now and
-                 later from the backend/API.
-                */
-
-                style={{
-                  width:
-                    `${device.battery}%`,
-                }}
-              />
-
-            </div>
-
-
-          </div>
-
-
-        </div>
-
-
 
         {/* LATITUDE */}
 
@@ -467,7 +356,6 @@ function DeviceDetails({
             border-[#f1f3f6]
           "
         >
-
           <span
             className="
               text-xs
@@ -477,7 +365,6 @@ function DeviceDetails({
             Latitude
           </span>
 
-
           <strong
             className="
               text-[13px]
@@ -485,12 +372,9 @@ function DeviceDetails({
               text-[#344054]
             "
           >
-            {device.latitude}
+            {device.latitude ?? "Not available"}
           </strong>
-
         </div>
-
-
 
         {/* LONGITUDE */}
 
@@ -507,7 +391,6 @@ function DeviceDetails({
             border-[#f1f3f6]
           "
         >
-
           <span
             className="
               text-xs
@@ -517,7 +400,6 @@ function DeviceDetails({
             Longitude
           </span>
 
-
           <strong
             className="
               text-[13px]
@@ -525,19 +407,48 @@ function DeviceDetails({
               text-[#344054]
             "
           >
-            {device.longitude}
+            {device.longitude ?? "Not available"}
           </strong>
-
         </div>
 
+        {/* CREATED AT */}
 
+        <div
+          className="
+            flex
+            min-h-12
+
+            items-center
+            justify-between
+            gap-[15px]
+
+            border-b
+            border-[#f1f3f6]
+          "
+        >
+          <span
+            className="
+              text-xs
+              text-[#667085]
+            "
+          >
+            Created At
+          </span>
+
+          <strong
+            className="
+              text-right
+              text-[13px]
+              font-semibold
+              text-[#344054]
+            "
+          >
+            {new Date(device.createdAt).toLocaleString()}
+          </strong>
+        </div>
       </div>
-
-
     </Drawer>
-
-  )
+  );
 }
 
-
-export default DeviceDetails
+export default DeviceDetails;
