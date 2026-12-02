@@ -43,6 +43,8 @@ async function main() {
   console.log("Creating devices...");
 
   const deviceData = {
+    oizomDeviceId: "BD01P0005",
+    deviceType: "POLLUDRONE",
     name: "Air Quality Monitoring Station 1",
 
     location: "Site 1",
@@ -99,6 +101,52 @@ async function main() {
       isActive: true,
     },
   });
+
+  /**
+   * Create normal test user
+   */
+
+  const userPassword = await bcrypt.hash("Test@12345", 10);
+
+  const normalUser = await prisma.user.upsert({
+    where: {
+      email: "user@airquality.local",
+    },
+
+    update: {},
+
+    create: {
+      email: "user@airquality.local",
+
+      passwordHash: userPassword,
+
+      fullName: "Test User",
+
+      isActive: true,
+    },
+  });
+
+  await prisma.userRole.upsert({
+    where: {
+      userId: normalUser.id,
+    },
+
+    update: {
+      roleId: "user",
+    },
+
+    create: {
+      userId: normalUser.id,
+
+      roleId: "user",
+    },
+  });
+
+  console.log("Normal test user created");
+
+  console.log("Email: user@airquality.local");
+
+  console.log("Password: Test@12345");
 
   // =========================================
   // ASSIGN ADMIN ROLE

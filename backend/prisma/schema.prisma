@@ -66,13 +66,15 @@ model UserRole {
 // 4. DEVICES TABLE
 // ============================================================================
 model Device {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  deviceCode String   @unique @map("device_code") @db.VarChar(50)
-  name       String   @db.VarChar(255)
-  location   String?  @db.VarChar(255)
-  latitude   Decimal? @db.Decimal(10, 8)
-  longitude  Decimal? @db.Decimal(11, 8)
-  status     String   @default("active") @db.VarChar(50)
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  deviceCode      String   @unique @map("device_code") @db.VarChar(50)
+  oizomDeviceId   String? @unique @map("oizom_device_id") @db.VarChar(100)
+  deviceType      String? @map("device_type") @db.VarChar(100)
+  name            String   @db.VarChar(255)
+  location        String?  @db.VarChar(255)
+  latitude        Decimal? @db.Decimal(10, 8)
+  longitude       Decimal? @db.Decimal(11, 8)
+  status          String   @default("active") @db.VarChar(50)
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 

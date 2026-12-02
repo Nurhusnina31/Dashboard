@@ -2,13 +2,14 @@ import { Cpu, MapPin, Wifi, WifiOff, Map, Pencil } from "lucide-react";
 
 import Drawer from "../widgets/DrawerPanel";
 
-import type { DeviceData } from "../../types/device";
+import type { Device } from "../../services/device.service";
 
 type DeviceDetailsProps = {
-  device: DeviceData;
+  device: Device;
   isAdmin: boolean;
   onClose: () => void;
   onViewMap: () => void;
+  onEdit: () => void;
 };
 
 function DeviceDetails({
@@ -16,6 +17,7 @@ function DeviceDetails({
   isAdmin,
   onClose,
   onViewMap,
+  onEdit,
 }: DeviceDetailsProps) {
   const isActive = device.status === "active";
 
@@ -49,6 +51,7 @@ function DeviceDetails({
 
             <button
               type="button"
+              onClick={onEdit}
               className="
                 flex
                 h-[42px]
@@ -218,7 +221,7 @@ function DeviceDetails({
       </div>
 
       {/* =====================================
-          DEVICE NAME
+          DEVICE LABEL
       ====================================== */}
 
       <div
@@ -301,6 +304,116 @@ function DeviceDetails({
           </strong>
         </div>
 
+        {/* OIZOM DEVICE ID */}
+
+        <div
+          className="
+            flex
+            min-h-12
+
+            items-center
+            justify-between
+            gap-[15px]
+
+            border-b
+            border-[#f1f3f6]
+          "
+        >
+          <span
+            className="
+              text-xs
+              text-[#667085]
+            "
+          >
+            Device ID
+          </span>
+
+          <strong
+            className="
+              text-right
+              text-[13px]
+              font-semibold
+              text-[#344054]
+            "
+          >
+            {device.oizomDeviceId ?? "Not available"}
+          </strong>
+        </div>
+
+        {/* DEVICE TYPE */}
+
+        <div
+          className="
+            flex
+            min-h-12
+
+            items-center
+            justify-between
+            gap-[15px]
+
+            border-b
+            border-[#f1f3f6]
+          "
+        >
+          <span
+            className="
+              text-xs
+              text-[#667085]
+            "
+          >
+            Device Type
+          </span>
+
+          <strong
+            className="
+              text-right
+              text-[13px]
+              font-semibold
+              text-[#344054]
+            "
+          >
+            {device.deviceType ?? "Not available"}
+          </strong>
+        </div>
+
+        {/* DEVICE LABEL */}
+
+        <div
+          className="
+            flex
+            min-h-12
+
+            items-center
+            justify-between
+            gap-[15px]
+
+            border-b
+            border-[#f1f3f6]
+          "
+        >
+          <span
+            className="
+              text-xs
+              text-[#667085]
+            "
+          >
+            Device Label
+          </span>
+
+          <strong
+            className="
+              max-w-[230px]
+
+              text-right
+              text-[13px]
+              font-semibold
+              text-[#344054]
+            "
+          >
+            {device.name}
+          </strong>
+        </div>
+
         {/* LOCATION */}
 
         <div
@@ -332,6 +445,9 @@ function DeviceDetails({
 
           <strong
             className="
+              max-w-[230px]
+
+              text-right
               text-[13px]
               font-semibold
               text-[#344054]

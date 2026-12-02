@@ -9,6 +9,27 @@ export const createDeviceSchema = z.object({
     .min(1, "Device code is required")
     .max(50, "Device code must not exceed 50 characters"),
 
+  /**
+   * Oizom Device ID
+   * Optional for now because devices
+   * may still be created before
+   * Oizom integration is completed.
+   */
+  oizomDeviceId: z
+    .string()
+    .min(1, "Device ID cannot be empty")
+    .max(100, "Device ID must not exceed 100 characters")
+    .optional(),
+
+  /**
+   * Oizom device type
+   */
+  deviceType: z
+    .string()
+    .min(1, "Device type cannot be empty")
+    .max(100, "Device type must not exceed 100 characters")
+    .optional(),
+
   name: z
     .string()
     .min(2, "Device name must be at least 2 characters")
@@ -20,9 +41,17 @@ export const createDeviceSchema = z.object({
     .max(255, "Location must not exceed 255 characters")
     .optional(),
 
-  latitude: z.number().min(-90).max(90).optional(),
+  latitude: z
+    .number()
+    .min(-90, "Latitude must be at least -90")
+    .max(90, "Latitude must not exceed 90")
+    .optional(),
 
-  longitude: z.number().min(-180).max(180).optional(),
+  longitude: z
+    .number()
+    .min(-180, "Longitude must be at least -180")
+    .max(180, "Longitude must not exceed 180")
+    .optional(),
 
   status: z.enum(["active", "inactive", "maintenance"]).optional(),
 });
@@ -31,6 +60,17 @@ export const createDeviceSchema = z.object({
  * Update device validation schema
  */
 export const updateDeviceSchema = z.object({
+  /**
+   * Device type can also be
+   * updated or removed.
+   */
+  deviceType: z
+    .string()
+    .min(1, "Device type cannot be empty")
+    .max(100, "Device type must not exceed 100 characters")
+    .nullable()
+    .optional(),
+
   name: z
     .string()
     .min(2, "Device name must be at least 2 characters")
@@ -44,9 +84,19 @@ export const updateDeviceSchema = z.object({
     .nullable()
     .optional(),
 
-  latitude: z.number().min(-90).max(90).nullable().optional(),
+  latitude: z
+    .number()
+    .min(-90, "Latitude must be at least -90")
+    .max(90, "Latitude must not exceed 90")
+    .nullable()
+    .optional(),
 
-  longitude: z.number().min(-180).max(180).nullable().optional(),
+  longitude: z
+    .number()
+    .min(-180, "Longitude must be at least -180")
+    .max(180, "Longitude must not exceed 180")
+    .nullable()
+    .optional(),
 
   status: z.enum(["active", "inactive", "maintenance"]).optional(),
 });
@@ -54,10 +104,16 @@ export const updateDeviceSchema = z.object({
 /**
  * Device query parameters
  *
- * Example:
+ * Examples:
  * /api/devices?page=1&limit=10
+ *
  * /api/devices?status=active
+ *
  * /api/devices?search=AQMS
+ *
+ * /api/devices?search=BD01P0005
+ *
+ * /api/devices?search=POLLUDRONE
  */
 export const deviceQuerySchema = z.object({
   page: z

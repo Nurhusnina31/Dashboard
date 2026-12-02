@@ -1,10 +1,12 @@
 import { Cpu, ChevronRight } from "lucide-react";
 
-import type { DeviceData } from "../../types/device";
+import type { Device } from "../../services/device.service";
 
 type DeviceListItemProps = {
-  device: DeviceData;
+  device: Device;
+
   selected: boolean;
+
   onClick: () => void;
 };
 
@@ -61,7 +63,9 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
       `}
       onClick={onClick}
     >
-      {/* DEVICE ICON */}
+      {/* =====================================
+          DEVICE ICON
+      ====================================== */}
 
       <div
         className="
@@ -85,7 +89,9 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
         <Cpu size={28} />
       </div>
 
-      {/* DEVICE INFORMATION */}
+      {/* =====================================
+          DEVICE INFORMATION
+      ====================================== */}
 
       <div
         className="
@@ -134,19 +140,22 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
           {statusText}
         </div>
 
-        {/* DEVICE DETAILS */}
+        {/* =====================================
+            DEVICE DETAILS
+        ====================================== */}
 
         <div
           className="
             grid
-            grid-cols-3
+            grid-cols-4
             gap-4
 
-            max-[750px]:grid-cols-2
+            max-[900px]:grid-cols-2
+
             max-[550px]:grid-cols-1
           "
         >
-          {/* DEVICE CODE */}
+          {/* DEVICE ID */}
 
           <div
             className="
@@ -163,7 +172,7 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
                 text-[#98a2b3]
               "
             >
-              Device Code
+              Device ID
             </small>
 
             <strong
@@ -178,11 +187,11 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
                 whitespace-nowrap
               "
             >
-              {device.deviceCode}
+              {device.oizomDeviceId ?? "Not available"}
             </strong>
           </div>
 
-          {/* DEVICE NAME */}
+          {/* DEVICE TYPE */}
 
           <div
             className="
@@ -199,7 +208,43 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
                 text-[#98a2b3]
               "
             >
-              Device Name
+              Device Type
+            </small>
+
+            <strong
+              className="
+                overflow-hidden
+
+                text-[13px]
+                font-semibold
+                text-[#344054]
+
+                text-ellipsis
+                whitespace-nowrap
+              "
+            >
+              {device.deviceType ?? "Not available"}
+            </strong>
+          </div>
+
+          {/* DEVICE LABEL */}
+
+          <div
+            className="
+              flex
+              min-w-0
+              flex-col
+            "
+          >
+            <small
+              className="
+                mb-[3px]
+
+                text-[11px]
+                text-[#98a2b3]
+              "
+            >
+              Device Label
             </small>
 
             <strong
@@ -256,7 +301,9 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
         </div>
       </div>
 
-      {/* ARROW */}
+      {/* =====================================
+          ARROW
+      ====================================== */}
 
       <ChevronRight
         size={20}

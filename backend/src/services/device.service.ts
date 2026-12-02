@@ -18,29 +18,55 @@ export const getAllDevices = async (options: {
 
   const where: any = {};
 
-  // Filter by device status
+  /**
+   * Filter by device status
+   */
   if (status) {
     where.status = status;
   }
 
-  // Search by name,
-  // location or device code
+  /**
+   * Search device
+   *
+   * Can search using:
+   * - AQMS device code
+   * - Oizom device ID
+   * - Device name
+   * - Device type
+   * - Location
+   */
   if (search) {
     where.OR = [
+      {
+        deviceCode: {
+          contains: search,
+          mode: "insensitive",
+        },
+      },
+
+      {
+        oizomDeviceId: {
+          contains: search,
+          mode: "insensitive",
+        },
+      },
+
       {
         name: {
           contains: search,
           mode: "insensitive",
         },
       },
+
       {
-        location: {
+        deviceType: {
           contains: search,
           mode: "insensitive",
         },
       },
+
       {
-        deviceCode: {
+        location: {
           contains: search,
           mode: "insensitive",
         },
@@ -51,7 +77,9 @@ export const getAllDevices = async (options: {
   const [devices, total] = await Promise.all([
     prisma.device.findMany({
       where,
+
       skip,
+
       take: limit,
 
       orderBy: {
@@ -69,7 +97,9 @@ export const getAllDevices = async (options: {
 
     pagination: {
       page,
+
       limit,
+
       total,
 
       totalPages: Math.ceil(total / limit),
@@ -95,7 +125,7 @@ export const getDeviceById = async (deviceId: string) => {
 };
 
 /**
- * Get device by device code
+ * Get device by AQMS device code
  */
 export const getDeviceByCode = async (deviceCode: string) => {
   const device = await prisma.device.findUnique({
@@ -112,33 +142,86 @@ export const getDeviceByCode = async (deviceCode: string) => {
 };
 
 /**
+ * Get device by Oizom Device ID
+ */
+export const getDeviceByOizomId = async (oizomDeviceId: string) => {
+  const device = await prisma.device.findUnique({
+    where: {
+      oizomDeviceId,
+    },
+  });
+
+  if (!device) {
+    throw new NotFoundError("Device not found");
+  }
+
+  return device;
+};
+
+/**
  * Create a new device
  */
 export const createDevice = async (data: {
   deviceCode: string;
+
+  oizomDeviceId?: string;
+
+  deviceType?: string;
+
   name: string;
+
   location?: string;
+
   latitude?: number;
+
   longitude?: number;
+
   status?: string;
 }) => {
-  // Check whether device code
-  // already exists
-  const existing = await prisma.device.findUnique({
+  /**
+   * Check whether AQMS
+   * device code already exists
+   */
+  const existingCode = await prisma.device.findUnique({
     where: {
       deviceCode: data.deviceCode,
     },
   });
 
-  if (existing) {
+  if (existingCode) {
     throw new ConflictError(
       `Device with code ${data.deviceCode} already exists`,
     );
   }
 
+  /**
+   * Check whether Oizom Device ID
+   * already exists
+   *
+   * Only check when one has
+   * been provided.
+   */
+  if (data.oizomDeviceId) {
+    const existingOizomDevice = await prisma.device.findUnique({
+      where: {
+        oizomDeviceId: data.oizomDeviceId,
+      },
+    });
+
+    if (existingOizomDevice) {
+      throw new ConflictError(
+        `Oizom device ${data.oizomDeviceId} already exists`,
+      );
+    }
+  }
+
   const device = await prisma.device.create({
     data: {
       deviceCode: data.deviceCode,
+
+      oizomDeviceId: data.oizomDeviceId,
+
+      deviceType: data.deviceType,
 
       name: data.name,
 
@@ -148,7 +231,7 @@ export const createDevice = async (data: {
 
       longitude: data.longitude,
 
-      status: data.status || "active",
+      status: data.status ?? "active",
     },
   });
 
@@ -160,16 +243,46 @@ export const createDevice = async (data: {
  */
 export const updateDevice = async (
   deviceId: string,
+
   data: {
+    oizomDeviceId?: string | null;
+
+    deviceType?: string | null;
+
     name?: string;
+
     location?: string | null;
+
     latitude?: number | null;
+
     longitude?: number | null;
+
     status?: string;
   },
 ) => {
-  // Make sure device exists
+  /**
+   * Make sure device exists
+   */
   await getDeviceById(deviceId);
+
+  /**
+   * If Oizom Device ID is changed,
+   * make sure another device is not
+   * already using it.
+   */
+  if (data.oizomDeviceId) {
+    const existingOizomDevice = await prisma.device.findUnique({
+      where: {
+        oizomDeviceId: data.oizomDeviceId,
+      },
+    });
+
+    if (existingOizomDevice && existingOizomDevice.id !== deviceId) {
+      throw new ConflictError(
+        `Oizom device ${data.oizomDeviceId} already exists`,
+      );
+    }
+  }
 
   const device = await prisma.device.update({
     where: {
@@ -177,6 +290,10 @@ export const updateDevice = async (
     },
 
     data: {
+      oizomDeviceId: data.oizomDeviceId,
+
+      deviceType: data.deviceType,
+
       name: data.name,
 
       location: data.location,
@@ -195,15 +312,18 @@ export const updateDevice = async (
 /**
  * Delete device
  *
- * For now this performs
- * a permanent delete.
+ * Currently performs a
+ * permanent delete.
  *
- * change this later
+ * Later replace this
+ * with device deactivation
  * after Reading and Alert
- * relations are added.
+ * relations are implemented.
  */
 export const deleteDevice = async (deviceId: string) => {
-  // Make sure device exists
+  /**
+   * Make sure device exists
+   */
   await getDeviceById(deviceId);
 
   await prisma.device.delete({

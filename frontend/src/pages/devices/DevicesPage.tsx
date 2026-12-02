@@ -4,21 +4,21 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import { Cpu } from "lucide-react";
 
-import { getDevices } from "../../services/device.service";
-
-import type { DeviceData } from "../../types/device";
+import { getDevices, type Device } from "../../services/device.service";
 
 import DeviceListItem from "../../components/devices/DeviceListItem";
 
 import DeviceDetails from "../../components/devices/DeviceDetails";
 
-import SearchInput from "../../components/widgets/filters/SearchInput";
-
 import SelectFilter from "../../components/widgets/filters/SelectFilter";
+
+import EditDeviceForm from "../../components/devices/EditDeviceForm";
 
 function Devices() {
   /**
-   * Routing
+   * =====================================
+   * ROUTING
+   * =====================================
    */
 
   const location = useLocation();
@@ -30,31 +30,45 @@ function Devices() {
   const isAdmin = location.pathname.startsWith("/admin");
 
   /**
-   * Device data from backend
+   * =====================================
+   * DEVICE DATA FROM BACKEND
+   * =====================================
    */
 
-  const [devices, setDevices] = useState<DeviceData[]>([]);
+  const [devices, setDevices] = useState<Device[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
 
   const [error, setError] = useState("");
 
   /**
-   * Filter state
+   * =====================================
+   * DEVICE TYPE FILTER
+   * =====================================
    */
 
-  const [search, setSearch] = useState("");
-
-  const [status, setStatus] = useState("All");
+  const [deviceType, setDeviceType] = useState("All");
 
   /**
-   * Selected device
+   * =====================================
+   * SELECTED DEVICE
+   * =====================================
    */
 
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
 
   /**
-   * Load devices from backend
+   * =====================================
+   * EDIT DEVICE STATE
+   * =====================================
+   */
+
+  const [isEditing, setIsEditing] = useState(false);
+
+  /**
+   * =====================================
+   * LOAD DEVICES FROM BACKEND
+   * =====================================
    *
    * GET /api/devices
    */
@@ -70,10 +84,11 @@ function Devices() {
           page: 1,
 
           /**
-           * For now we do not have
-           * frontend pagination.
+           * Frontend pagination has not
+           * been implemented yet.
            *
-           * Load up to 100 devices.
+           * For now load up to
+           * 100 devices.
            */
           limit: 100,
         });
@@ -93,35 +108,81 @@ function Devices() {
   }, []);
 
   /**
-   * Filter devices
-   *
-   * For now filtering happens
-   * in the frontend after data
-   * has been received from backend.
+   * =====================================
+   * GET DEVICE TYPES FROM BACKEND DATA
+   * =====================================
+   */
+
+  const deviceTypes = Array.from(
+    new Set(
+      devices
+        .map((device) => device.deviceType)
+        .filter((type): type is string => type !== null && type.trim() !== ""),
+    ),
+  );
+
+  /**
+   * =====================================
+   * FILTER DEVICES BY DEVICE TYPE
+   * =====================================
    */
 
   const filteredDevices = devices.filter((device) => {
-    const searchText = search.trim().toLowerCase();
+    /**
+     * If "All" is selected,
+     * show every device.
+     */
+    if (deviceType === "All") {
+      return true;
+    }
 
-    const matchesSearch =
-      device.deviceCode.toLowerCase().includes(searchText) ||
-      device.name.toLowerCase().includes(searchText) ||
-      (device.location ?? "").toLowerCase().includes(searchText);
-
-    const matchesStatus =
-      status === "All" || device.status === status.toLowerCase();
-
-    return matchesSearch && matchesStatus;
+    /**
+     * Otherwise show devices
+     * matching the selected type.
+     */
+    return device.deviceType?.toLowerCase() === deviceType.toLowerCase();
   });
 
   /**
-   * Find selected device
+   * =====================================
+   * FIND SELECTED DEVICE
+   * =====================================
    */
 
   const selectedDevice =
     selectedDeviceId === null
       ? null
       : (devices.find((device) => device.id === selectedDeviceId) ?? null);
+
+  /**
+   * =====================================
+   * HANDLE UPDATED DEVICE
+   * =====================================
+   *
+   * This runs after EditDeviceForm
+   * successfully updates the device
+   * through:
+   *
+   * PUT /api/devices/:id
+   *
+   * The backend returns the updated
+   * device and replace the old
+   * device inside React state.
+   */
+
+  const handleDeviceUpdated = (updatedDevice: Device) => {
+    setDevices((currentDevices) =>
+      currentDevices.map((device) =>
+        device.id === updatedDevice.id ? updatedDevice : device,
+      ),
+    );
+
+    /**
+     * Close the edit form after
+     * update succeeds.
+     */
+    setIsEditing(false);
+  };
 
   return (
     <div
@@ -148,55 +209,31 @@ function Devices() {
 
           flex
           items-center
-          justify-between
+          justify-start
 
-          gap-[15px]
-
-          max-[750px]:flex-col
           max-[750px]:items-stretch
         "
       >
-        {/* STATUS FILTER */}
+        {/* DEVICE TYPE FILTER */}
 
         <SelectFilter
-          value={status}
-          onChange={setStatus}
+          value={deviceType}
+          onChange={setDeviceType}
           options={[
             {
               value: "All",
-              label: "All Status",
+              label: "All Device Types",
             },
-            {
-              value: "Active",
-              label: "Active",
-            },
-            {
-              value: "Inactive",
-              label: "Inactive",
-            },
-            {
-              value: "Maintenance",
-              label: "Maintenance",
-            },
+
+            ...deviceTypes.map((type) => ({
+              value: type,
+              label: type,
+            })),
           ]}
           size="lg"
-          ariaLabel="Filter by device status"
+          ariaLabel="Filter by device type"
           className="
-            min-w-[170px]
-
-            max-[750px]:w-full
-          "
-        />
-
-        {/* SEARCH */}
-
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Search devices..."
-          size="lg"
-          className="
-            w-[280px]
+            min-w-[190px]
 
             max-[750px]:w-full
           "
@@ -226,7 +263,9 @@ function Devices() {
             shadow-[0_2px_8px_rgba(15,23,42,0.04)]
           "
         >
-          {/* LIST HEADER */}
+          {/* =====================================
+              LIST HEADER
+          ====================================== */}
 
           <div
             className="
@@ -269,21 +308,21 @@ function Devices() {
           {error && (
             <div
               className="
-                  mb-4
+                mb-4
 
-                  rounded-lg
+                rounded-lg
 
-                  border
-                  border-red-200
+                border
+                border-red-200
 
-                  bg-red-50
+                bg-red-50
 
-                  px-4
-                  py-3
+                px-4
+                py-3
 
-                  text-sm
-                  text-red-700
-                "
+                text-sm
+                text-red-700
+              "
             >
               {error}
             </div>
@@ -301,53 +340,73 @@ function Devices() {
             "
           >
             {isLoading ? (
+              /**
+               * LOADING
+               */
+
               <div
                 className="
-                    flex
-                    min-h-[180px]
+                  flex
+                  min-h-[180px]
 
-                    items-center
-                    justify-center
+                  items-center
+                  justify-center
 
-                    text-xs
-                    text-[#98a2b3]
-                  "
+                  text-xs
+                  text-[#98a2b3]
+                "
               >
                 Loading devices...
               </div>
             ) : filteredDevices.length > 0 ? (
+              /**
+               * DEVICES
+               */
+
               filteredDevices.map((device) => (
                 <DeviceListItem
                   key={device.id}
                   device={device}
                   selected={selectedDeviceId === device.id}
-                  onClick={() => setSelectedDeviceId(device.id)}
+                  onClick={() => {
+                    setSelectedDeviceId(device.id);
+
+                    /**
+                     * If another device
+                     * is selected while
+                     * editing, return to
+                     * details mode.
+                     */
+                    setIsEditing(false);
+                  }}
                 />
               ))
             ) : (
-              /* NO DEVICES */
+              /**
+               * NO DEVICES
+               */
 
               <div
                 className="
-                    flex
-                    min-h-[180px]
-                    flex-col
+                  flex
+                  min-h-[180px]
+                  flex-col
 
-                    items-center
-                    justify-center
+                  items-center
+                  justify-center
 
-                    text-[#98a2b3]
-                  "
+                  text-[#98a2b3]
+                "
               >
                 <Cpu size={30} />
 
                 <p
                   className="
-                      mt-2
-                      mb-0
+                    mt-2
+                    mb-0
 
-                      text-xs
-                    "
+                    text-xs
+                  "
                 >
                   No devices found
                 </p>
@@ -357,19 +416,37 @@ function Devices() {
         </div>
 
         {/* =====================================
-            DEVICE DETAILS
+            DEVICE DETAILS / EDIT FORM
         ====================================== */}
 
-        {selectedDevice && (
-          <DeviceDetails
-            device={selectedDevice}
-            isAdmin={isAdmin}
-            onClose={() => setSelectedDeviceId(null)}
-            onViewMap={() =>
-              navigate(`${basePath}/overview?device=${selectedDevice.id}`)
-            }
-          />
-        )}
+        {selectedDevice &&
+          (isEditing ? (
+            /**
+             * ADMIN EDIT FORM
+             */
+            <EditDeviceForm
+              device={selectedDevice}
+              onClose={() => setIsEditing(false)}
+              onUpdated={handleDeviceUpdated}
+            />
+          ) : (
+            /**
+             * DEVICE DETAILS
+             */
+            <DeviceDetails
+              device={selectedDevice}
+              isAdmin={isAdmin}
+              onClose={() => {
+                setSelectedDeviceId(null);
+
+                setIsEditing(false);
+              }}
+              onEdit={() => setIsEditing(true)}
+              onViewMap={() =>
+                navigate(`${basePath}/overview?device=${selectedDevice.id}`)
+              }
+            />
+          ))}
       </section>
     </div>
   );
