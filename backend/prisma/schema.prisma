@@ -66,17 +66,64 @@ model UserRole {
 // 4. DEVICES TABLE
 // ============================================================================
 model Device {
-  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  deviceCode      String   @unique @map("device_code") @db.VarChar(50)
-  oizomDeviceId   String? @unique @map("oizom_device_id") @db.VarChar(100)
-  deviceType      String? @map("device_type") @db.VarChar(100)
-  name            String   @db.VarChar(255)
-  location        String?  @db.VarChar(255)
-  latitude        Decimal? @db.Decimal(10, 8)
-  longitude       Decimal? @db.Decimal(11, 8)
-  status          String   @default("active") @db.VarChar(50)
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  deviceCode    String   @unique @map("device_code") @db.VarChar(50)
+  oizomDeviceId String?  @unique @map("oizom_device_id") @db.VarChar(100)
+  deviceType    String?  @map("device_type") @db.VarChar(100)
+  name          String   @db.VarChar(255)
+  location      String?  @db.VarChar(255)
+  latitude      Decimal? @db.Decimal(10, 8)
+  longitude     Decimal? @db.Decimal(11, 8)
+  status        String   @default("active") @db.VarChar(50)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  readings Reading[]
 
   @@map("devices")
+}
+
+// ============================================================================
+// 4. READING TABLE
+// ============================================================================
+model Reading {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  deviceId   String   @map("device_id") @db.Uuid
+  recordedAt DateTime @map("recorded_at") @db.Timestamptz
+
+  // Air Quality Parameters
+  pm25 Decimal? @map("pm25") @db.Decimal(8, 3)
+  pm10 Decimal? @map("pm10") @db.Decimal(8, 3)
+  co   Decimal? @map("co") @db.Decimal(8, 3)
+  no2  Decimal? @map("no2") @db.Decimal(8, 3)
+  o3   Decimal? @map("o3") @db.Decimal(8, 3)
+  so2  Decimal? @map("so2") @db.Decimal(8, 3)
+
+  // Meteorological Parameters
+  temperature Decimal? @map("temperature") @db.Decimal(6, 2)
+  humidity    Decimal? @map("humidity") @db.Decimal(6, 2)
+  pressure    Decimal? @map("pressure") @db.Decimal(8, 2)
+
+  windSpeed     Decimal? @map("wind_speed") @db.Decimal(7, 3)
+  windDirection Decimal? @map("wind_direction") @db.Decimal(6, 2)
+
+  // Oizom AQI Information
+  aqi        Decimal? @map("aqi") @db.Decimal(8, 2)
+  aqiKey     String?  @map("aqi_key") @db.VarChar(50)
+  aqiMessage String?  @map("aqi_message") @db.VarChar(255)
+
+  // Optional: keep original Oizom response
+  rawValues Json? @map("raw_values") @db.JsonB
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relation
+  device Device @relation(fields: [deviceId], references: [id])
+
+  @@index([deviceId, recordedAt(sort: Desc)], name: "idx_reading_device_time")
+  @@index([recordedAt(sort: Desc)], name: "idx_reading_time")
+  @@map("readings")
 }
