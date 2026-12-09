@@ -8,43 +8,38 @@ export type MetricKey =
   | "co2"
   | "nh3"
   | "h2s"
-
+  | "temperature";
 
 export type ReadingStatus =
   | "Good"
   | "Moderate"
   | "Unhealthy"
   | "Very Unhealthy"
-  | "Dangerous"
-
+  | "Dangerous";
 
 export type DashboardReading = {
-  id: number
-  deviceId: string
-  site: string
-  date: string
-  time: string
-  status: ReadingStatus
+  id: string | number;
 
-  values: Record<MetricKey, number>
-}
+  deviceId: string;
 
+  site: string;
 
-/*
-  Temporary parameter metadata.
+  date: string;
 
-  The units below are placeholders for UI development.
-  Later use the actual metadata returned by  API.
-*/
+  time: string;
+
+  status: ReadingStatus;
+
+  values: Record<MetricKey, number | null>;
+};
 
 export const metricInformation: Record<
   MetricKey,
   {
-    label: string
-    unit: string
+    label: string;
+    unit: string;
   }
 > = {
-
   aqi: {
     label: "ISPU / AQI",
     unit: "index",
@@ -89,10 +84,16 @@ export const metricInformation: Record<
     label: "H2S",
     unit: "unit",
   },
-}
 
+  temperature: {
+    label: "Temperature",
+    unit: "°C",
+  },
+};
 
-//mock data for pollution Rose.
+/*
+ * Temporary mock data for Pollution Rose.
+ */
 export const pollutionRoseData = [
   {
     direction: "N",
@@ -126,136 +127,60 @@ export const pollutionRoseData = [
     direction: "NW",
     value: 60,
   },
-]
+];
 
+/*
+ * TEMPORARY:
+ * Still used by pages that have not yet
+ * been connected to backend readings.
+ */
 
-const roundToTwo = (
-  value: number
-) => {
-
-  return Math.round(
-    (value + Number.EPSILON) * 100
-  ) / 100
-
-}
-
+const roundToTwo = (value: number) => {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+};
 
 const hourlyMockValues = [
-  3.25,
-  3.18,
-  3.12,
-  3.2,
-  3.41,
-  3.92,
-  4.03,
-  4.18,
-  3.96,
-  4.08,
-  4.15,
-  4.24,
-  4.31,
-  4.28,
-  4.19,
-  4.11,
-  4.05,
-  4.16,
-  4.32,
-  4.39,
-  4.22,
-  4.01,
-  3.87,
-  3.64,
-]
+  3.25, 3.18, 3.12, 3.2, 3.41, 3.92, 4.03, 4.18, 3.96, 4.08, 4.15, 4.24, 4.31,
+  4.28, 4.19, 4.11, 4.05, 4.16, 4.32, 4.39, 4.22, 4.01, 3.87, 3.64,
+];
 
+export const mockDashboardReadings: DashboardReading[] = hourlyMockValues.map(
+  (coValue, hour) => {
+    const time = `${hour.toString().padStart(2, "0")}:00`;
 
-export const mockDashboardReadings:
-DashboardReading[] =
-  hourlyMockValues.map(
-    (coValue, hour) => {
+    return {
+      id: 100 + hour,
 
-      const time =
-        `${hour
-          .toString()
-          .padStart(2, "0")}:00`
+      deviceId: "PD001",
 
+      site: "Site A",
 
-      return {
+      date: "2026-09-30",
 
-        id:
-          100 + hour,
+      time,
 
-        deviceId:
-          "PD001",
+      status: hour >= 8 && hour <= 10 ? "Unhealthy" : "Moderate",
 
-        site:
-          "Site A",
+      values: {
+        aqi: hour >= 8 && hour <= 10 ? 108 : 72,
 
-        date:
-          "2026-09-30",
+        co: roundToTwo(coValue),
 
-        time,
+        no2: roundToTwo(20 + hour * 0.7),
 
-        status:
-          hour >= 8 &&
-          hour <= 10
+        so2: roundToTwo(12 + hour * 0.3),
 
-            ? "Unhealthy"
+        pm25: roundToTwo(35 + hour * 1.2),
 
-            : "Moderate",
+        pm10: roundToTwo(60 + hour * 1.8),
 
-        values: {
+        co2: roundToTwo(350 + hour * 1.1),
 
-          aqi:
-            hour >= 8 &&
-            hour <= 10
+        nh3: roundToTwo(1.1 + hour * 0.02),
 
-              ? 108
-
-              : 72,
-
-          co:
-            roundToTwo(
-              coValue
-            ),
-
-          no2:
-            roundToTwo(
-              20 + hour * 0.7
-            ),
-
-          so2:
-            roundToTwo(
-              12 + hour * 0.3
-            ),
-
-          pm25:
-            roundToTwo(
-              35 + hour * 1.2
-            ),
-
-          pm10:
-            roundToTwo(
-              60 + hour * 1.8
-            ),
-
-          co2:
-            roundToTwo(
-              350 + hour * 1.1
-            ),
-
-          nh3:
-            roundToTwo(
-              1.1 + hour * 0.02
-            ),
-
-          h2s:
-            roundToTwo(
-              0.4 + hour * 0.01
-            ),
-
-        },
-
-      }
-
-    }
-  )
+        h2s: roundToTwo(0.4 + hour * 0.01),
+        temperature: roundToTwo(20 + hour * 0.5),
+      },
+    };
+  },
+);

@@ -37,7 +37,7 @@ function toDate(value: unknown): Date {
 }
 
 // ---------------------------------------------------------
-// Synchronize one device reading from Oizom
+// Synchronize one device reading from Oizom- bring new reading into PostgreSQL
 // ---------------------------------------------------------
 
 export async function syncDeviceReading(deviceId: string, period: string) {
@@ -63,7 +63,7 @@ export async function syncDeviceReading(deviceId: string, period: string) {
   // 4. Get Oizom sensor payload
   const data = oizomData?.payload?.d ?? {};
 
-  // 5. Map Oizom data → OUR Reading model
+  // 5. Map Oizom data → from Reading model (other fields will be add later)
   const readingData = {
     deviceId: device.id,
     recordedAt: toDate(data.t),
@@ -86,4 +86,21 @@ export async function syncDeviceReading(deviceId: string, period: string) {
   });
 
   return savedReading;
+}
+
+// ---------------------------------------------------------
+// Get readings for one device
+// PostgreSQL → Backend / Frontend
+// ---------------------------------------------------------
+
+export async function getDeviceReadings(deviceId: string) {
+  return prisma.reading.findMany({
+    where: {
+      deviceId,
+    },
+
+    orderBy: {
+      recordedAt: "desc",
+    },
+  });
 }

@@ -1,27 +1,23 @@
-import { ArrowRight } from "lucide-react"
+import { ArrowRight } from "lucide-react";
 
-import type {
-  DashboardReading,
-} from "../../data/mockDashboard"
+import type { DashboardReading } from "../../data/mockDashboard";
 
-import ReadingRow
-  from "../readings/ReadingRow"
-
+import ReadingRow from "../readings/ReadingRow";
 
 type RecentReadingsProps = {
-  readings: DashboardReading[]
+  /*
+    These readings are supplied by DashboardPage.
 
-  onViewAll: () => void
-}
+    DashboardPage is already loading them
+    from the Reading backend.
+  */
+  readings: DashboardReading[];
 
+  onViewAll: () => void;
+};
 
-function RecentReadings({
-  readings,
-  onViewAll,
-}: RecentReadingsProps) {
-
+function RecentReadings({ readings, onViewAll }: RecentReadingsProps) {
   return (
-
     <section
       className="
         flex
@@ -42,8 +38,6 @@ function RecentReadings({
         max-[1150px]:h-auto
       "
     >
-
-
       {/* ===================================
           HEADER
       ==================================== */}
@@ -56,9 +50,7 @@ function RecentReadings({
           justify-between
         "
       >
-
         <div>
-
           <h2
             className="
               m-0
@@ -70,7 +62,6 @@ function RecentReadings({
             Recent Readings
           </h2>
 
-
           <p
             className="
               mt-[3px]
@@ -81,16 +72,12 @@ function RecentReadings({
           >
             Latest recorded sensor readings
           </p>
-
         </div>
-
-
 
         {/* VIEW ALL */}
 
         <button
           type="button"
-
           className="
             inline-flex
             h-9
@@ -122,19 +109,12 @@ function RecentReadings({
 
             active:translate-x-px
           "
-
           onClick={onViewAll}
         >
-
           View all readings
-
           <ArrowRight size={15} />
-
         </button>
-
       </div>
-
-
 
       {/* ===================================
           READING ROWS
@@ -149,27 +129,13 @@ function RecentReadings({
           gap-[9px]
         "
       >
-
-        {readings.map(
-          (reading) => (
-
-            <ReadingRow
-              key={reading.id}
-
-              reading={reading}
-
-              variant="compact"
-            />
-
-          )
-        )}
-
-
+        {readings.map((reading) => (
+          <ReadingRow key={reading.id} reading={reading} variant="compact" />
+        ))}
 
         {/* EMPTY STATE */}
 
         {readings.length === 0 && (
-
           <div
             className="
               flex
@@ -181,20 +147,12 @@ function RecentReadings({
               text-[#98a2b3]
             "
           >
-
             No readings found.
-
           </div>
-
         )}
-
       </div>
-
-
     </section>
-
-  )
+  );
 }
 
-
-export default RecentReadings
+export default RecentReadings;

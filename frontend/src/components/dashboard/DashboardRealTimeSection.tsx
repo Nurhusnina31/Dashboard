@@ -1,42 +1,36 @@
-import type {
-  DashboardReading,
-  MetricKey,
-} from "../../data/mockDashboard"
+import type { DashboardReading, MetricKey } from "../../data/mockDashboard";
 
-import {
-  metricInformation,
-} from "../../data/mockDashboard"
+import { metricInformation } from "../../data/mockDashboard";
 
-import {
-  mockThresholds,
-} from "../../data/mockThresholds"
+import { mockThresholds } from "../../data/mockThresholds";
 
-import RealtimeReadingCard
-  from "../widgets/realtimeReadingCard"
-
+import RealtimeReadingCard from "../widgets/realtimeReadingCard";
 
 type DashboardRealtimeSectionProps = {
-  reading: DashboardReading | null
+  /*
+    This reading now comes from the backend-connected
+    DashboardPage.tsx.
+  */
+  reading: DashboardReading | null;
 
-  selectedMetric: MetricKey
+  selectedMetric: MetricKey;
 
-  onMetricSelect: (
-    metric: MetricKey
-  ) => void
-}
-
+  onMetricSelect: (metric: MetricKey) => void;
+};
 
 function DashboardRealtimeSection({
   reading,
   selectedMetric,
   onMetricSelect,
 }: DashboardRealtimeSectionProps) {
-
-
   /*
     =====================================
     PARAMETERS SHOWN ON DASHBOARD
     =====================================
+
+    These are UI choices.
+
+    They do not mean the readings are mock data.
   */
 
   const realtimeMetrics: MetricKey[] = [
@@ -48,11 +42,9 @@ function DashboardRealtimeSection({
     "co2",
     "nh3",
     "h2s",
-  ]
-
+  ];
 
   return (
-
     <div
       className="
         flex
@@ -74,8 +66,6 @@ function DashboardRealtimeSection({
         max-[1150px]:h-auto
       "
     >
-
-
       {/* =====================================
           HEADER
       ====================================== */}
@@ -88,9 +78,7 @@ function DashboardRealtimeSection({
           justify-between
         "
       >
-
         <div>
-
           <h2
             className="
               m-0
@@ -101,7 +89,6 @@ function DashboardRealtimeSection({
           >
             Real-Time
           </h2>
-
 
           <p
             className="
@@ -114,10 +101,7 @@ function DashboardRealtimeSection({
           >
             Current readings from live data
           </p>
-
         </div>
-
-
 
         {/* LIVE BADGE */}
 
@@ -138,7 +122,6 @@ function DashboardRealtimeSection({
             text-green-600
           "
         >
-
           <span
             className="
               h-[7px]
@@ -147,21 +130,15 @@ function DashboardRealtimeSection({
               bg-green-500
             "
           />
-
           Live
-
         </span>
-
       </div>
-
-
 
       {/* =====================================
           READING CARDS
       ====================================== */}
 
       {reading ? (
-
         <div
           className="
             grid
@@ -191,64 +168,30 @@ function DashboardRealtimeSection({
             hover:[&::-webkit-scrollbar-thumb]:bg-[#98a2b3]
           "
         >
+          {realtimeMetrics.map((metric) => {
+            const info = metricInformation[metric];
 
-          {realtimeMetrics.map(
-            (metric) => {
+            const value = reading.values[metric];
 
-              const info =
-                metricInformation[
-                  metric
-                ]
-
-
-              return (
-
-                <RealtimeReadingCard
-                  key={metric}
-
-                  metric={metric}
-
-                  label={
-                    info.label
-                  }
-
-                  unit={
-                    info.unit
-                  }
-
-                  value={
-                    reading.values[
-                      metric
-                    ]
-                  }
-
-                  thresholds={
-                    mockThresholds[
-                      metric
-                    ] ?? []
-                  }
-
-                  selected={
-                    selectedMetric ===
-                    metric
-                  }
-
-                  onClick={() =>
-                    onMetricSelect(
-                      metric
-                    )
-                  }
-                />
-
-              )
-
-            }
-          )}
-
+            return (
+              <RealtimeReadingCard
+                key={metric}
+                metric={metric}
+                label={info.label}
+                unit={info.unit}
+                /*
+                    number | null is now accepted
+                    by RealtimeReadingCard.
+                  */
+                value={value}
+                thresholds={mockThresholds[metric] ?? []}
+                selected={selectedMetric === metric}
+                onClick={() => onMetricSelect(metric)}
+              />
+            );
+          })}
         </div>
-
       ) : (
-
         <div
           className="
             flex
@@ -260,18 +203,11 @@ function DashboardRealtimeSection({
             text-[#98a2b3]
           "
         >
-
-          No readings available for
-          this device and date range.
-
+          No readings available for this device and date range.
         </div>
-
       )}
-
     </div>
-
-  )
+  );
 }
 
-
-export default DashboardRealtimeSection
+export default DashboardRealtimeSection;

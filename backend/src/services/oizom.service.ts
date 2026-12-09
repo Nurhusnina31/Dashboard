@@ -63,6 +63,44 @@ export async function fetchOizomReadings(
   period: string,
   oizomDeviceId: string,
 ) {
+  const useMock = process.env.OIZOM_USE_MOCK === "true";
+
+  if (useMock) {
+    return {
+      deviceId: oizomDeviceId,
+
+      payload: {
+        d: {
+          t: Math.floor(Date.now() / 1000),
+
+          temp: 29.4,
+          hum: 71,
+          pr: 1012.3,
+
+          ws: 2.4,
+          wd: 180,
+
+          p1: 5.2,
+          p2: 8.4,
+          p3: 10.4,
+          p4: 15.3,
+
+          g1: 0.45,
+          g2: 0.7,
+          g3: 1.4,
+          g5: 2.1,
+          g8: 3.2,
+
+          bs: 90,
+        },
+      },
+
+      aqi: 135,
+      aqiKey: "unhealthy",
+      aqiMessage: "Mock Oizom development data",
+    };
+  }
+
   const endpointTemplate = process.env.OIZOM_READINGS_ENDPOINT;
 
   if (!endpointTemplate) {

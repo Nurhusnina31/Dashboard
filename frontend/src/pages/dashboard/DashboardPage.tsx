@@ -1,17 +1,8 @@
-import {
-  useMemo,
-  useState,
-} from "react"
+import { useEffect, useMemo, useState } from "react";
 
-import {
-  useNavigate,
-  useLocation,
-} from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom";
 
-import {
-  Wind,
-  Activity,
-} from "lucide-react"
+import { Wind, Activity } from "lucide-react";
 
 import {
   ResponsiveContainer,
@@ -20,206 +11,333 @@ import {
   PolarGrid,
   PolarAngleAxis,
   PolarRadiusAxis,
-} from "recharts"
+} from "recharts";
 
+import { metricInformation, pollutionRoseData } from "../../data/mockDashboard";
 
-import {
-  mockDashboardReadings,
-  metricInformation,
-  pollutionRoseData,
-} from "../../data/mockDashboard"
+import { mockThresholds } from "../../data/mockThresholds";
 
-import {
-  mockThresholds,
-} from "../../data/mockThresholds"
+import type { MetricKey, DashboardReading } from "../../data/mockDashboard";
 
-import type {
-  MetricKey,
-  DashboardReading,
-} from "../../data/mockDashboard"
-
+import { getDevices, type Device } from "../../services/device.service";
 
 import {
-  devices,
-} from "../../data/mockDevices"
+  getDeviceReadings,
+  type Reading,
+} from "../../services/reading.service";
 
+import DashboardFilter from "../../components/dashboard/DashboardFilter";
 
-import DashboardFilter
-  from "../../components/dashboard/DashboardFilter"
+import RecentReadings from "../../components/dashboard/RecentReadings";
 
-import RecentReadings
-  from "../../components/dashboard/RecentReadings"
+import DashboardRealtimeSection from "../../components/dashboard/DashboardRealTimeSection";
 
-import DashboardRealtimeSection
-  from "../../components/dashboard/DashboardRealTimeSection"
+import ParameterTrendChart from "../../components/widgets/ParameterTrendChart";
 
-import ParameterTrendChart
-  from "../../components/widgets/ParameterTrendChart"
+/* Format a Date as YYYY-MM-DD for <input type="date"> */
+function formatDateForInput(date: Date): string {
+  const year = date.getFullYear();
 
+  const month = String(date.getMonth() + 1).padStart(2, "0");
 
+  const day = String(date.getDate()).padStart(2, "0");
 
-/*BACKEND / API LATER*/
+  return `${year}-${month}-${day}`;
+}
+
+/* Prisma Decimal values may arrive in the frontend as strings. */
+function toNumber(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : null;
+}
+
+/*
+ * Convert the AQI category returned by the backend into the
+ * status labels currently used by the Dashboard UI.
+ */
+function normalizeStatus(
+  value: string | null | undefined,
+): DashboardReading["status"] {
+  const status = value?.toLowerCase().replaceAll("_", " ").replaceAll("-", " ");
+
+  if (status?.includes("danger")) {
+    return "Dangerous";
+  }
+
+  if (status?.includes("very unhealthy")) {
+    return "Very Unhealthy";
+  }
+
+  if (status?.includes("unhealthy")) {
+    return "Unhealthy";
+  }
+
+  if (status?.includes("moderate")) {
+    return "Moderate";
+  }
+
+  return "Good";
+}
+
+/*
+ * Temporary adapter:
+ * backend Reading -> existing DashboardReading UI format.
+ *
+ * `site` is kept only because the old DashboardReading type may
+ * still require it. It now comes from the REAL Device.location
+ * returned by the backend, not from mock reading data.
+ *
+ * After we update the child reading components, we can remove
+ * this compatibility field completely if it is no longer used.
+ */
+function convertToDashboardReading(
+  reading: Reading,
+  location: string,
+): DashboardReading {
+  const recordedAt = new Date(reading.recordedAt);
+
+  return {
+    id: reading.id,
+
+    deviceId: reading.deviceId,
+
+    site: location,
+
+    date: formatDateForInput(recordedAt),
+
+    time: recordedAt.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }),
+
+    status: normalizeStatus(reading.aqiKey),
+
+    values: {
+      aqi: toNumber(reading.aqi),
+
+      co: toNumber(reading.co),
+
+      no2: toNumber(reading.no2),
+
+      so2: toNumber(reading.so2),
+
+      pm25: toNumber(reading.pm25),
+
+      pm10: toNumber(reading.pm10),
+
+      /*
+       * These fields are still part of the existing Dashboard UI,
+       * but are not mapped from Oizom in the backend yet.
+       */
+      co2: null,
+
+      nh3: null,
+
+      h2s: null,
+    },
+  } as DashboardReading;
+}
 
 function Dashboard() {
+  const location = useLocation();
 
+  const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/user";
 
+  const navigate = useNavigate();
 
-  const location =
-    useLocation()
+  /* Device state */
+  const [devices, setDevices] = useState<Device[]>([]);
 
+  const [selectedDevice, setSelectedDevice] = useState("");
 
-  const basePath =
-    location.pathname.startsWith(
-      "/admin"
-    )
+  const [isLoadingDevices, setIsLoadingDevices] = useState(false);
 
-      ? "/admin"
+  const [deviceError, setDeviceError] = useState<string | null>(null);
 
-      : "/user"
+  /* Reading state */
+  const [readings, setReadings] = useState<DashboardReading[]>([]);
 
+  const [isLoadingReadings, setIsLoadingReadings] = useState(false);
 
-  const navigate =
-    useNavigate()
+  const [readingError, setReadingError] = useState<string | null>(null);
 
+  /* Default date range: yesterday -> today */
+  const [startDate, setStartDate] = useState(() => {
+    const yesterday = new Date();
 
+    yesterday.setDate(yesterday.getDate() - 1);
 
-  const [
-    selectedDevice,
-    setSelectedDevice,
-  ] =
-    useState(
-      "PD001"
-    )
+    return formatDateForInput(yesterday);
+  });
 
+  const [endDate, setEndDate] = useState(() => {
+    return formatDateForInput(new Date());
+  });
 
-  const [
-    startDate,
-    setStartDate,
-  ] =
-    useState(
-      "2026-09-27"
-    )
+  const [selectedMetric, setSelectedMetric] = useState<MetricKey>("aqi");
 
+  const selectedThresholds = mockThresholds[selectedMetric] ?? [];
 
-  const [
-    endDate,
-    setEndDate,
-  ] =
-    useState(
-      "2026-09-30"
-    )
+  const selectedDeviceData = devices.find(
+    (device) => device.id === selectedDevice,
+  );
 
+  /* Load active devices from the backend/database. */
+  useEffect(() => {
+    let cancelled = false;
 
-  const [
-    selectedMetric,
-    setSelectedMetric,
-  ] =
-    useState<MetricKey>(
-      "aqi"
-    )
+    async function loadDevices() {
+      try {
+        setIsLoadingDevices(true);
+        setDeviceError(null);
 
+        const result = await getDevices({
+          page: 1,
+          limit: 100,
+          status: "active",
+        });
 
-
-  const selectedThresholds =
-    mockThresholds[
-      selectedMetric
-    ] ?? []
-
-
-  const selectedDeviceData =
-    devices.find(
-      (device) =>
-        device.id ===
-        selectedDevice
-    )
-
-
-  const filteredReadings =
-    useMemo(() => {
-
-      return mockDashboardReadings.filter(
-        (reading) => {
-
-          const matchesDevice =
-            reading.deviceId ===
-            selectedDevice
-
-
-          const matchesDate =
-            reading.date >=
-              startDate &&
-
-            reading.date <=
-              endDate
-
-
-          return (
-            matchesDevice &&
-            matchesDate
-          )
-
+        if (cancelled) {
+          return;
         }
-      )
 
-    }, [
-      selectedDevice,
-      startDate,
-      endDate,
-    ])
+        setDevices(result.devices);
 
+        if (result.devices.length > 0) {
+          setSelectedDevice((currentDevice) => {
+            return currentDevice || result.devices[0].id;
+          });
+        }
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
 
+        console.error("Failed to load devices:", error);
+
+        setDeviceError(
+          error instanceof Error ? error.message : "Unable to load devices",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoadingDevices(false);
+        }
+      }
+    }
+
+    loadDevices();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /*
+   * Load readings for the currently selected database Device.id.
+   *
+   * GET /api/readings/device/:deviceId
+   */
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadReadings() {
+      if (!selectedDevice) {
+        setReadings([]);
+        return;
+      }
+
+      try {
+        setIsLoadingReadings(true);
+        setReadingError(null);
+
+        const backendReadings = await getDeviceReadings(selectedDevice);
+
+        if (cancelled) {
+          return;
+        }
+
+        const deviceLocation = selectedDeviceData?.location ?? "-";
+
+        const convertedReadings = backendReadings.map((reading) =>
+          convertToDashboardReading(reading, deviceLocation),
+        );
+
+        setReadings(convertedReadings);
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
+
+        console.error("Failed to load readings:", error);
+
+        setReadingError(
+          error instanceof Error ? error.message : "Unable to load readings",
+        );
+
+        setReadings([]);
+      } finally {
+        if (!cancelled) {
+          setIsLoadingReadings(false);
+        }
+      }
+    }
+
+    loadReadings();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDevice, selectedDeviceData?.location]);
+
+  /*
+   * The reading endpoint already returns readings for one device,
+   * so the frontend only applies the selected date range here.
+   */
+  const filteredReadings = useMemo(() => {
+    return [...readings]
+      .filter((reading) => {
+        return reading.date >= startDate && reading.date <= endDate;
+      })
+      .sort((a, b) => {
+        const first = `${a.date}T${a.time}`;
+
+        const second = `${b.date}T${b.time}`;
+
+        return first.localeCompare(second);
+      });
+  }, [readings, startDate, endDate]);
 
   const latestReading =
     filteredReadings.length > 0
+      ? filteredReadings[filteredReadings.length - 1]
+      : null;
 
-      ? filteredReadings[
-          filteredReadings.length - 1
-        ]
+  const dashboardReadings = [...filteredReadings].reverse().slice(0, 4);
 
-      : null
+  const chartData = filteredReadings
+    .map((reading) => ({
+      time: reading.time,
 
+      value: reading.values[selectedMetric],
+    }))
+    .filter(
+      (
+        item,
+      ): item is {
+        time: string;
+        value: number;
+      } => typeof item.value === "number" && Number.isFinite(item.value),
+    );
 
+  const currentMetric = metricInformation[selectedMetric];
 
-  const dashboardReadings =
-    [
-      ...filteredReadings,
-    ]
-      .reverse()
-      .slice(
-        0,
-        4
-      )
-
-
-
-  const chartData =
-    filteredReadings.map(
-      (reading) => ({
-
-        time:
-          reading.time,
-
-        value:
-          reading.values[
-            selectedMetric
-          ],
-
-      })
-    )
-
-
-  const currentMetric =
-    metricInformation[
-      selectedMetric
-    ]
-
-
-
-  /*Selectable metric- BACKEND / API LATER*/
-
-  const selectableMetrics:
-    MetricKey[] = [
-
+  const selectableMetrics: MetricKey[] = [
     "aqi",
     "co",
     "no2",
@@ -229,40 +347,21 @@ function Dashboard() {
     "co2",
     "nh3",
     "h2s",
+  ];
 
-  ]
+  const thresholdDotStyles: Record<DashboardReading["status"], string> = {
+    Good: "bg-[#22c55e]",
 
+    Moderate: "bg-[#6366f1]",
 
+    Unhealthy: "bg-[#f59e0b]",
 
-  /*threshold status color*/
+    "Very Unhealthy": "bg-[#ef4444]",
 
-  const thresholdDotStyles:
-    Record<
-      DashboardReading["status"],
-      string
-    > = {
-
-    Good:
-      "bg-[#22c55e]",
-
-    Moderate:
-      "bg-[#6366f1]",
-
-    Unhealthy:
-      "bg-[#f59e0b]",
-
-    "Very Unhealthy":
-      "bg-[#ef4444]",
-
-    Dangerous:
-      "bg-[#111827]",
-
-  }
-
-
+    Dangerous: "bg-[#111827]",
+  };
 
   return (
-
     <div
       className="
         min-h-screen
@@ -278,60 +377,83 @@ function Dashboard() {
         max-[650px]:p-[18px]
       "
     >
+      {/* API status messages */}
 
+      {isLoadingDevices && (
+        <div
+          className="
+            mb-3
+            rounded-lg
+            border
+            border-[#e5e7eb]
+            bg-white
+            px-4
+            py-3
+            text-xs
+            text-[#667085]
+          "
+        >
+          Loading devices...
+        </div>
+      )}
 
+      {deviceError && (
+        <div
+          className="
+            mb-3
+            rounded-lg
+            border
+            border-red-200
+            bg-red-50
+            px-4
+            py-3
+            text-xs
+            text-red-600
+          "
+        >
+          Unable to load devices: {deviceError}
+        </div>
+      )}
 
-      {/* Dashboard Filter-BACKEND / API LATER */}
+      {readingError && (
+        <div
+          className="
+            mb-3
+            rounded-lg
+            border
+            border-red-200
+            bg-red-50
+            px-4
+            py-3
+            text-xs
+            text-red-600
+          "
+        >
+          Unable to load readings: {readingError}
+        </div>
+      )}
+
+      {/* Dashboard Filter */}
 
       <DashboardFilter
-
-        devices={
-          devices
-        }
-
-        selectedDevice={
-          selectedDevice
-        }
-
-        onDeviceChange={
-          setSelectedDevice
-        }
-
-        location={
-          selectedDeviceData
-            ?.location ?? "-"
-        }
-
-        startDate={
-          startDate
-        }
-
-        onStartDateChange={
-          setStartDate
-        }
-
-        endDate={
-          endDate
-        }
-
-        onEndDateChange={
-          setEndDate
-        }
-
-
+        devices={devices}
+        selectedDevice={selectedDevice}
+        onDeviceChange={setSelectedDevice}
+        location={selectedDeviceData?.location ?? "-"}
+        startDate={startDate}
+        onStartDateChange={setStartDate}
+        endDate={endDate}
+        onEndDateChange={setEndDate}
         /*BACKEND / API LATER:*/
 
         lastUpdated={
           latestReading
-
             ? `${latestReading.date} ${latestReading.time}`
-
-            : "No data"
+            : isLoadingReadings
+              ? "Loading..."
+              : "No data"
         }
-
       />
-
-
 
       {/* Realtime + recent readings*/}
 
@@ -341,7 +463,6 @@ function Dashboard() {
           w-full
         "
       >
-
         <div
           className="
             grid
@@ -355,52 +476,26 @@ function Dashboard() {
             max-[1150px]:grid-cols-1
           "
         >
-
-
           {/* Realtime reading - BACKEND / API LATER*/}
 
           <DashboardRealtimeSection
-
-            reading={
-              latestReading
-            }
-
-            selectedMetric={
-              selectedMetric
-            }
-
-            onMetricSelect={
-              setSelectedMetric
-            }
-
+            reading={latestReading}
+            selectedMetric={selectedMetric}
+            onMetricSelect={setSelectedMetric}
           />
-
-
 
           {/* recent readings- BACKEND / API LATER*/}
 
           <RecentReadings
-
-            readings={
-              dashboardReadings
-            }
-
-
-
+            readings={dashboardReadings}
             onViewAll={() =>
               navigate(
-                `${basePath}/dashboard/readings?device=${selectedDevice}&date=${endDate}`
+                `${basePath}/dashboard/readings?device=${selectedDevice}&date=${endDate}`,
               )
             }
-
           />
-
-
         </div>
-
       </section>
-
-
 
       {/* graph section */}
 
@@ -420,8 +515,6 @@ function Dashboard() {
           shadow-[0_2px_8px_rgba(15,23,42,0.04)]
         "
       >
-
-
         <div
           className="
             mb-4
@@ -435,10 +528,7 @@ function Dashboard() {
             max-[900px]:flex-col
           "
         >
-
-
           <div>
-
             <h2
               className="
                 m-0
@@ -451,7 +541,6 @@ function Dashboard() {
               Live Data - {currentMetric.label}
             </h2>
 
-
             <p
               className="
                 mt-[5px]
@@ -462,13 +551,9 @@ function Dashboard() {
                 text-[#98a2b3]
               "
             >
-              Historical reading trend for
-              selected parameter
+              Historical reading trend for selected parameter
             </p>
-
           </div>
-
-
 
           {/* Parameter button*/}
 
@@ -487,19 +572,11 @@ function Dashboard() {
               max-[900px]:justify-start
             "
           >
-
-            {
-              selectableMetrics.map(
-                (metric) => (
-
-                  <button
-                    type="button"
-
-                    key={
-                      metric
-                    }
-
-                    className={`
+            {selectableMetrics.map((metric) => (
+              <button
+                type="button"
+                key={metric}
+                className={`
                       cursor-pointer
 
                       rounded-md
@@ -517,14 +594,11 @@ function Dashboard() {
                       duration-200
 
                       ${
-                        selectedMetric ===
-                        metric
-
+                        selectedMetric === metric
                           ? `
                               bg-[#183b70]
                               text-white
                             `
-
                           : `
                               bg-[#f1f4f8]
                               text-[#667085]
@@ -533,31 +607,13 @@ function Dashboard() {
                             `
                       }
                     `}
-
-                    onClick={() =>
-                      setSelectedMetric(
-                        metric
-                      )
-                    }
-                  >
-
-                    {
-                      metricInformation[
-                        metric
-                      ].label
-                    }
-
-                  </button>
-
-                )
-              )
-            }
-
+                onClick={() => setSelectedMetric(metric)}
+              >
+                {metricInformation[metric].label}
+              </button>
+            ))}
           </div>
-
         </div>
-
-
 
         <div
           className="
@@ -570,32 +626,17 @@ function Dashboard() {
             max-[900px]:grid-cols-1
           "
         >
-
-
           {/* Parameter trend chart- BACKEND / API LATER */}
 
           <ParameterTrendChart
-
-            data={
-              chartData
-            }
-
-            label={
-              currentMetric.label
-            }
-
-            unit={
-              currentMetric.unit
-            }
-
+            data={chartData}
+            label={currentMetric.label}
+            unit={currentMetric.unit}
             containerClassName="
               h-[280px]
               p-[14px]
             "
-
           />
-
-
 
           {/* Status legend- BACKEND / API LATER */}
 
@@ -608,7 +649,6 @@ function Dashboard() {
               py-3
             "
           >
-
             <h3
               className="
                 mb-[14px]
@@ -621,25 +661,11 @@ function Dashboard() {
               Threshold
             </h3>
 
-
-            {
-              selectedThresholds.length > 0
-
-                ? (
-
-                  [
-                    ...selectedThresholds,
-                  ]
-                    .reverse()
-                    .map(
-                      (threshold) => (
-
-                        <span
-                          key={
-                            threshold.status
-                          }
-
-                          className="
+            {selectedThresholds.length > 0 ? (
+              [...selectedThresholds].reverse().map((threshold) => (
+                <span
+                  key={threshold.status}
+                  className="
                             mb-[7px]
 
                             grid
@@ -650,79 +676,56 @@ function Dashboard() {
 
                             gap-2
                           "
-                        >
-
-                          <i
-                            className={`
+                >
+                  <i
+                    className={`
                               h-[7px]
                               w-[7px]
 
                               rounded-full
 
-                              ${
-                                thresholdDotStyles[
-                                  threshold.status
-                                ]
-                              }
+                              ${thresholdDotStyles[threshold.status]}
                             `}
-                          />
+                  />
 
-
-                          <strong
-                            className="
+                  <strong
+                    className="
                               text-[11px]
                               font-semibold
                               text-[#344054]
                             "
-                          >
-                            {threshold.min}
-                            {" - "}
-                            {threshold.max}
-                          </strong>
+                  >
+                    {threshold.min}
+                    {" - "}
+                    {threshold.max}
+                  </strong>
 
-
-                          <small
-                            className="
+                  <small
+                    className="
                               text-[11px]
                               text-[#667085]
                             "
-                          >
-                            {threshold.status}
-                          </small>
-
-                        </span>
-
-                      )
-                    )
-
-                )
-
-                : (
-
-                  <p
-                    className="
+                  >
+                    {threshold.status}
+                  </small>
+                </span>
+              ))
+            ) : (
+              <p
+                className="
                       m-0
 
                       text-[11px]
                       leading-5
                       text-[#98a2b3]
                     "
-                  >
-                    Threshold information will be
-                    available from parameter data.
-                  </p>
-
-                )
-            }
-
+              >
+                Threshold information will be available from parameter data.
+              </p>
+            )}
           </div>
-
-
         </div>
-
       </section>
-
-
 
       {/* supporting visualizations */}
 
@@ -738,8 +741,6 @@ function Dashboard() {
           max-[650px]:grid-cols-1
         "
       >
-
-
         {/* Wind rose visual- BACKEND / API LATER*/}
 
         <div
@@ -758,7 +759,6 @@ function Dashboard() {
             shadow-[0_2px_8px_rgba(15,23,42,0.04)]
           "
         >
-
           <div
             className="
               mb-[14px]
@@ -768,9 +768,7 @@ function Dashboard() {
               justify-between
             "
           >
-
             <div>
-
               <h2
                 className="
                   m-0
@@ -782,7 +780,6 @@ function Dashboard() {
               >
                 Wind Rose
               </h2>
-
 
               <p
                 className="
@@ -796,17 +793,10 @@ function Dashboard() {
               >
                 Wind direction distribution
               </p>
-
             </div>
 
-
-            <Wind
-              size={19}
-            />
-
+            <Wind size={19} />
           </div>
-
-
 
           {/* temporary wind rose - BACKEND / REAL DATA LATER */}
 
@@ -828,7 +818,6 @@ function Dashboard() {
               bg-slate-50
             "
           >
-
             <span
               className="
                 absolute
@@ -846,7 +835,6 @@ function Dashboard() {
               N
             </span>
 
-
             <span
               className="
                 absolute
@@ -861,7 +849,6 @@ function Dashboard() {
             >
               E
             </span>
-
 
             <span
               className="
@@ -880,7 +867,6 @@ function Dashboard() {
               S
             </span>
 
-
             <span
               className="
                 absolute
@@ -895,7 +881,6 @@ function Dashboard() {
             >
               W
             </span>
-
 
             <div
               className="
@@ -917,7 +902,6 @@ function Dashboard() {
               "
             />
 
-
             <div
               className="
                 absolute
@@ -938,7 +922,6 @@ function Dashboard() {
               "
             />
 
-
             <div
               className="
                 absolute
@@ -958,12 +941,8 @@ function Dashboard() {
                 bg-blue-600
               "
             />
-
           </div>
-
         </div>
-
-
 
         {/* pollution rose- BACKEND / API LATER */}
 
@@ -983,7 +962,6 @@ function Dashboard() {
             shadow-[0_2px_8px_rgba(15,23,42,0.04)]
           "
         >
-
           <div
             className="
               mb-[14px]
@@ -993,9 +971,7 @@ function Dashboard() {
               justify-between
             "
           >
-
             <div>
-
               <h2
                 className="
                   m-0
@@ -1007,7 +983,6 @@ function Dashboard() {
               >
                 Pollution Rose
               </h2>
-
 
               <p
                 className="
@@ -1021,17 +996,10 @@ function Dashboard() {
               >
                 Air pollution distribution
               </p>
-
             </div>
 
-
-            <Activity
-              size={19}
-            />
-
+            <Activity size={19} />
           </div>
-
-
 
           <div
             className="
@@ -1043,7 +1011,6 @@ function Dashboard() {
               max-[650px]:flex-col
             "
           >
-
             <div
               className="
                 h-[210px]
@@ -1055,74 +1022,29 @@ function Dashboard() {
                 bg-[#fafcff]
               "
             >
-
-              <ResponsiveContainer
-                width="100%"
-                height="100%"
-              >
-
-                <RadarChart
-                  data={
-                    pollutionRoseData
-                  }
-
-                  outerRadius="70%"
-                >
-
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart data={pollutionRoseData} outerRadius="70%">
                   <PolarGrid />
 
-
                   <PolarAngleAxis
-
                     dataKey="direction"
-
                     tick={{
                       fontSize: 9,
                     }}
-
                   />
 
-
-                  <PolarRadiusAxis
-
-                    angle={
-                      90
-                    }
-
-                    tick={
-                      false
-                    }
-
-                    axisLine={
-                      false
-                    }
-
-                  />
-
+                  <PolarRadiusAxis angle={90} tick={false} axisLine={false} />
 
                   <Radar
-
                     name="Pollution"
-
                     dataKey="value"
-
                     stroke="#2563eb"
-
                     fill="#2563eb"
-
-                    fillOpacity={
-                      0.45
-                    }
-
+                    fillOpacity={0.45}
                   />
-
                 </RadarChart>
-
               </ResponsiveContainer>
-
             </div>
-
-
 
             {/* pollution status legend */}
 
@@ -1134,7 +1056,6 @@ function Dashboard() {
                 gap-[9px]
               "
             >
-
               <span
                 className="
                   flex
@@ -1146,7 +1067,6 @@ function Dashboard() {
                   text-[#667085]
                 "
               >
-
                 <i
                   className="
                     h-2
@@ -1158,11 +1078,8 @@ function Dashboard() {
                     bg-[#111827]
                   "
                 />
-
                 Dangerous
-
               </span>
-
 
               <span
                 className="
@@ -1175,7 +1092,6 @@ function Dashboard() {
                   text-[#667085]
                 "
               >
-
                 <i
                   className="
                     h-2
@@ -1187,11 +1103,8 @@ function Dashboard() {
                     bg-[#ef4444]
                   "
                 />
-
                 Very Unhealthy
-
               </span>
-
 
               <span
                 className="
@@ -1204,7 +1117,6 @@ function Dashboard() {
                   text-[#667085]
                 "
               >
-
                 <i
                   className="
                     h-2
@@ -1216,11 +1128,8 @@ function Dashboard() {
                     bg-[#f59e0b]
                   "
                 />
-
                 Unhealthy
-
               </span>
-
 
               <span
                 className="
@@ -1233,7 +1142,6 @@ function Dashboard() {
                   text-[#667085]
                 "
               >
-
                 <i
                   className="
                     h-2
@@ -1245,11 +1153,8 @@ function Dashboard() {
                     bg-[#6366f1]
                   "
                 />
-
                 Moderate
-
               </span>
-
 
               <span
                 className="
@@ -1262,7 +1167,6 @@ function Dashboard() {
                   text-[#667085]
                 "
               >
-
                 <i
                   className="
                     h-2
@@ -1274,26 +1178,14 @@ function Dashboard() {
                     bg-[#22c55e]
                   "
                 />
-
                 Good
-
               </span>
-
             </div>
-
           </div>
-
         </div>
-
-
       </section>
-
-
     </div>
-
-  )
-
+  );
 }
 
-
-export default Dashboard
+export default Dashboard;
