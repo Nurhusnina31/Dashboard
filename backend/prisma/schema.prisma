@@ -127,3 +127,22 @@ model Reading {
   @@index([recordedAt(sort: Desc)], name: "idx_reading_time")
   @@map("readings")
 }
+
+// ============================================================================
+// 5. PARAMETER THRESHOLD TABLE
+// ============================================================================
+model ParameterThreshold {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parameterKey           String   @map("parameter_key") @db.VarChar(32)         //existing metric key likes aqi/no2 and so on.
+  standardKey            String   @map("standard_key") @db.VarChar(64)
+  unit                   String?  @db.VarChar(24)
+  averagingPeriodSeconds Int?     @map("averaging_period_seconds")
+  status                 String   @db.VarChar(32)
+  minInclusive           Decimal  @map("min_inclusive") @db.Decimal(14, 6)
+  maxExclusive           Decimal? @map("max_exclusive") @db.Decimal(14, 6)
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([parameterKey, standardKey, minInclusive])
+  @@map("parameter_thresholds")
+}

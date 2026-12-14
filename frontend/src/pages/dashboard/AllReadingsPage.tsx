@@ -1,210 +1,293 @@
-import {
-  useMemo,
-  useState,
-} from "react"
+import { useEffect, useMemo, useState } from "react";
+
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
+
+import { ArrowLeft, Download } from "lucide-react";
+
+import { getDevices, type Device } from "../../services/device.service";
 
 import {
-  useNavigate,
-  useSearchParams,
-  useLocation,
-} from "react-router-dom"
+  getDeviceReadings,
+  type Reading,
+} from "../../services/reading.service";
+
+import ReadingRow from "../../components/readings/ReadingRow";
+
+import { downloadCsv } from "../../utils/downloadCsv";
 
 import {
-  ArrowLeft,
-  Download,
-} from "lucide-react"
+  formatReadingDate,
+  formatReadingTime,
+  getReadingMetricValue,
+  normalizeReadingStatus,
+} from "../../utils/reading.utils";
 
+import SelectFilter from "../../components/widgets/filters/SelectFilter";
 
-import {
-  mockDashboardReadings,
-} from "../../data/mockDashboard"
+import DateFilter from "../../components/widgets/filters/DateFilter";
 
-import {
-  devices,
-} from "../../data/mockDevices"
+function formatDateForInput(date: Date): string {
+  const year = date.getFullYear();
 
+  const month = String(date.getMonth() + 1).padStart(2, "0");
 
-import ReadingRow
-  from "../../components/readings/ReadingRow"
+  const day = String(date.getDate()).padStart(2, "0");
 
-import {
-  downloadCsv,
-} from "../../utils/downloadCsv"
+  return `${year}-${month}-${day}`;
+}
 
-import SelectFilter
-  from "../../components/widgets/filters/SelectFilter"
-
-import DateFilter
-  from "../../components/widgets/filters/DateFilter"
-
+function csvValue(value: number | null): number | string {
+  return value ?? "";
+}
 
 function AllReadings() {
+  const location = useLocation();
 
-  const location =
-    useLocation()
+  const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/user";
 
+  const navigate = useNavigate();
 
-  const basePath =
-    location.pathname.startsWith(
-      "/admin"
-    )
+  const [searchParams] = useSearchParams();
 
-      ? "/admin"
+  const deviceFromUrl = searchParams.get("device") ?? "";
 
-      : "/user"
+  const startDateFromUrl =
+    searchParams.get("startDate") ?? formatDateForInput(new Date());
 
+  const endDateFromUrl =
+    searchParams.get("endDate") ?? formatDateForInput(new Date());
 
-  const navigate =
-    useNavigate()
+  /* =====================================
+     FILTER STATE
+  ===================================== */
 
+  const [selectedDevice, setSelectedDevice] = useState(deviceFromUrl);
 
-  const [
-    searchParams,
-  ] =
-    useSearchParams()
+  const [selectedStartDate, setSelectedStartDate] = useState(startDateFromUrl);
 
+  const [selectedEndDate, setSelectedEndDate] = useState(endDateFromUrl);
 
-  const deviceFromUrl =
-    searchParams.get(
-      "device"
-    ) ?? "PD001"
+  const [selectedInterval, setSelectedInterval] = useState("all");
 
+  /* =====================================
+     BACKEND DATA STATE
+  ===================================== */
 
-  const dateFromUrl =
-    searchParams.get(
-      "date"
-    ) ?? "2026-09-30"
+  const [devices, setDevices] = useState<Device[]>([]);
 
+  const [readings, setReadings] = useState<Reading[]>([]);
 
+  const [isLoadingDevices, setIsLoadingDevices] = useState(false);
 
-  /*filter state*/
+  const [isLoadingReadings, setIsLoadingReadings] = useState(false);
 
-  const [
-    selectedDevice,
-    setSelectedDevice,
-  ] =
-    useState(
-      deviceFromUrl
-    )
+  const [deviceError, setDeviceError] = useState<string | null>(null);
 
+  const [readingError, setReadingError] = useState<string | null>(null);
 
-  const [
-    selectedDate,
-    setSelectedDate,
-  ] =
-    useState(
-      dateFromUrl
-    )
+  const selectedDeviceData = devices.find(
+    (device) => device.id === selectedDevice,
+  );
 
+  /* =====================================
+     LOAD DEVICES FROM BACKEND
+  ===================================== */
 
-  const [
-    selectedInterval,
-    setSelectedInterval,
-  ] =
-    useState(
-      "60"
-    )
+  useEffect(() => {
+    let cancelled = false;
 
+    async function loadDevices() {
+      try {
+        setIsLoadingDevices(true);
+        setDeviceError(null);
 
-  const dailyReadings =
-    useMemo(() => {
+        const result = await getDevices({
+          page: 1,
+          limit: 100,
+          status: "active",
+        });
 
-      return mockDashboardReadings
-
-        .filter(
-          (reading) => {
-
-            return (
-              reading.deviceId ===
-                selectedDevice &&
-
-              reading.date ===
-                selectedDate
-            )
-
-          }
-        )
-
-        .sort(
-          (a, b) =>
-            b.time.localeCompare(
-              a.time
-            )
-        )
-
-    }, [
-      selectedDevice,
-      selectedDate,
-    ])
-
-
-
-  {/*Reading frequency-  BACKEND / API LATER */}
-
-  const intervalReadings =
-    useMemo(() => {
-
-      const intervalMinutes =
-        Number(
-          selectedInterval
-        )
-
-
-      return dailyReadings.filter(
-        (reading) => {
-
-          const [
-            hour,
-            minute,
-          ] =
-            reading.time
-              .split(":")
-              .map(Number)
-
-
-          const totalMinutes =
-            hour * 60 +
-            minute
-
-
-          return (
-            totalMinutes %
-              intervalMinutes ===
-            0
-          )
-
+        if (cancelled) {
+          return;
         }
-      )
 
-    }, [
-      dailyReadings,
-      selectedInterval,
-    ])
+        setDevices(result.devices);
 
+        if (result.devices.length > 0) {
+          const urlDeviceExists = result.devices.some(
+            (device) => device.id === deviceFromUrl,
+          );
 
+          setSelectedDevice(
+            urlDeviceExists ? deviceFromUrl : result.devices[0].id,
+          );
+        }
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
 
-  {/*export reading to csv- BACKEND / API LATER*/}
+        console.error("Failed to load devices:", error);
 
-  const handleExportReadings = () => {
-
-    if (
-      intervalReadings.length ===
-      0
-    ) {
-
-      return
-
+        setDeviceError(
+          error instanceof Error ? error.message : "Unable to load devices",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoadingDevices(false);
+        }
+      }
     }
 
+    loadDevices();
 
+    return () => {
+      cancelled = true;
+    };
+  }, [deviceFromUrl]);
 
-    /*BACKEND / PARAMETER LATER*/
+  /* =====================================
+     LOAD READINGS FROM BACKEND
+
+     GET /api/readings/device/:deviceId
+  ===================================== */
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadReadings() {
+      if (!selectedDevice) {
+        setReadings([]);
+        return;
+      }
+
+      try {
+        setIsLoadingReadings(true);
+        setReadingError(null);
+
+        const backendReadings = await getDeviceReadings(selectedDevice);
+
+        if (cancelled) {
+          return;
+        }
+
+        setReadings(backendReadings);
+      } catch (error) {
+        if (cancelled) {
+          return;
+        }
+
+        console.error("Failed to load readings:", error);
+
+        setReadingError(
+          error instanceof Error ? error.message : "Unable to load readings",
+        );
+
+        setReadings([]);
+      } finally {
+        if (!cancelled) {
+          setIsLoadingReadings(false);
+        }
+      }
+    }
+
+    loadReadings();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDevice]);
+
+  /* =====================================
+     READINGS FOR SELECTED DATE
+  ===================================== */
+
+  const dailyReadings = useMemo(() => {
+    return [...readings]
+      .filter((reading) => {
+        return (
+          formatReadingDate(reading.recordedAt) >= selectedStartDate &&
+          formatReadingDate(reading.recordedAt) <= selectedEndDate
+        );
+      })
+      .sort((a, b) => {
+        return (
+          new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime()
+        );
+      });
+  }, [readings, selectedStartDate, selectedEndDate]);
+
+  /* =====================================
+     READING FREQUENCY
+
+     This keeps the previous frontend
+     interval-filter behaviour. It selects
+     readings that fall on the requested
+     minute interval; it does not calculate
+     a true average yet.
+  ===================================== */
+
+  const intervalReadings = useMemo(() => {
+    /*
+    Show every reading by default.
+  */
+    if (selectedInterval === "all") {
+      return dailyReadings;
+    }
+
+    const intervalMinutes = Number(selectedInterval);
+
+    if (!Number.isFinite(intervalMinutes) || intervalMinutes <= 0) {
+      return dailyReadings;
+    }
+
+    /*
+    Temporary interval sampling.
+
+    True 15-minute / 1-hour averages
+    should eventually be calculated
+    in the backend/database.
+  */
+
+    const sortedReadings = [...dailyReadings].sort(
+      (a, b) =>
+        new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime(),
+    );
+
+    const result: Reading[] = [];
+
+    let lastSelectedTime: number | null = null;
+
+    for (const reading of sortedReadings) {
+      const currentTime = new Date(reading.recordedAt).getTime();
+
+      if (
+        lastSelectedTime === null ||
+        currentTime - lastSelectedTime >= intervalMinutes * 60 * 1000
+      ) {
+        result.push(reading);
+
+        lastSelectedTime = currentTime;
+      }
+    }
+
+    return result.reverse();
+  }, [dailyReadings, selectedInterval]);
+
+  /* =====================================
+     EXPORT REAL BACKEND READINGS TO CSV
+  ===================================== */
+
+  const handleExportReadings = () => {
+    if (intervalReadings.length === 0) {
+      return;
+    }
 
     const headers = [
-
       "Date",
       "Time",
       "Device ID",
+      "Device Name",
       "Location",
       "Status",
       "AQI",
@@ -216,55 +299,59 @@ function AllReadings() {
       "CO2",
       "NH3",
       "H2S",
+      "Temperature",
+      "Humidity",
+      "Pressure",
+      "Wind Speed",
+      "Wind Direction",
+    ];
 
-    ]
+    const rows = intervalReadings.map((reading) => [
+      formatReadingDate(reading.recordedAt),
 
+      formatReadingTime(reading.recordedAt),
 
+      reading.deviceId,
 
-    /*BACKEND / PARAMETER LATER*/
+      selectedDeviceData?.name ?? "",
 
-    const rows =
-      intervalReadings.map(
-        (reading) => [
+      selectedDeviceData?.location ?? "",
 
-          reading.date,
-          reading.time,
+      normalizeReadingStatus(reading.aqiKey),
 
-          reading.deviceId,
-          reading.site,
+      csvValue(getReadingMetricValue(reading, "aqi")),
 
-          reading.status,
+      csvValue(getReadingMetricValue(reading, "co")),
 
-          reading.values.aqi,
-          reading.values.co,
-          reading.values.no2,
-          reading.values.so2,
-          reading.values.pm25,
-          reading.values.pm10,
-          reading.values.co2,
-          reading.values.nh3,
-          reading.values.h2s,
+      csvValue(getReadingMetricValue(reading, "no2")),
 
-        ]
-      )
+      csvValue(getReadingMetricValue(reading, "so2")),
 
+      csvValue(getReadingMetricValue(reading, "pm25")),
+
+      csvValue(getReadingMetricValue(reading, "pm10")),
+
+      csvValue(getReadingMetricValue(reading, "co2")),
+
+      csvValue(getReadingMetricValue(reading, "nh3")),
+
+      csvValue(getReadingMetricValue(reading, "h2s")),
+
+      reading.temperature ?? "",
+      reading.humidity ?? "",
+      reading.pressure ?? "",
+      reading.windSpeed ?? "",
+      reading.windDirection ?? "",
+    ]);
 
     downloadCsv(
-
-      `air-quality-${selectedDevice}-${selectedDate}-${selectedInterval}min`,
-
+      `air-quality-${selectedDevice}-${selectedStartDate}-${selectedEndDate}-${selectedInterval}min`,
       headers,
-
-      rows
-
-    )
-
-  }
-
-
+      rows,
+    );
+  };
 
   return (
-
     <div
       className="
         min-h-screen
@@ -279,22 +366,37 @@ function AllReadings() {
         max-[650px]:p-[18px]
       "
     >
+      {/* API STATUS */}
 
+      {isLoadingDevices && (
+        <div className="mb-3 rounded-lg border border-[#e5e7eb] bg-white px-4 py-3 text-xs text-[#667085]">
+          Loading devices...
+        </div>
+      )}
 
-      {/* go back to dashboard*/}
+      {deviceError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-600">
+          Unable to load devices: {deviceError}
+        </div>
+      )}
+
+      {readingError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-600">
+          Unable to load readings: {readingError}
+        </div>
+      )}
+
+      {/* GO BACK TO DASHBOARD */}
 
       <div
         className="
           mb-[14px]
-
           flex
           items-center
         "
       >
-
         <button
           type="button"
-
           className="
             inline-flex
             cursor-pointer
@@ -318,27 +420,14 @@ function AllReadings() {
             hover:-translate-x-0.5
             hover:text-blue-600
           "
-
-          onClick={() =>
-            navigate(
-              `${basePath}/dashboard`
-            )
-          }
+          onClick={() => navigate(`${basePath}/dashboard`)}
         >
-
-          <ArrowLeft
-            size={16}
-          />
-
+          <ArrowLeft size={16} />
           Back to Dashboard
-
         </button>
-
       </div>
 
-
-
-      {/* filter*/}
+      {/* FILTER */}
 
       <section
         className="
@@ -367,122 +456,79 @@ function AllReadings() {
           max-[650px]:items-stretch
         "
       >
-
-
-        {/* device- BACKEND / API LATER */}
-
         <SelectFilter
-
           label="Device"
-
-          value={
-            selectedDevice
-          }
-
-          onChange={
-            setSelectedDevice
-          }
-
-          options={
-            devices.map(
-              (device) => ({
-                value:
-                  device.id,
-
-                label:
-                  device.name,
-              })
-            )
-          }
-
+          value={selectedDevice}
+          onChange={setSelectedDevice}
+          options={devices.map((device) => ({
+            value: device.id,
+            label: device.name,
+          }))}
           size="lg"
-
           ariaLabel="Filter by device"
-
           className="
             min-w-[180px]
-
             max-[650px]:w-full
           "
-
         />
-
-
-
-        {/* date*/}
 
         <DateFilter
-
-          label="Date"
-
-          value={
-            selectedDate
-          }
-
-          onChange={
-            setSelectedDate
-          }
-
+          label="Start Date"
+          value={selectedStartDate}
+          onChange={setSelectedStartDate}
           size="lg"
-
           className="
             min-w-[160px]
-
             max-[650px]:w-full
           "
-
         />
 
-
-
-        {/* reading frequency- BACKEND / API LATER */}
+        <DateFilter
+          label="End Date"
+          value={selectedEndDate}
+          onChange={setSelectedEndDate}
+          size="lg"
+          className="
+            min-w-[160px]
+            max-[650px]:w-full
+          "
+        />
 
         <SelectFilter
-
           label="Reading Frequency"
-
-          value={
-            selectedInterval
-          }
-
-          onChange={
-            setSelectedInterval
-          }
-
+          value={selectedInterval}
+          onChange={setSelectedInterval}
           options={[
             {
+              value: "all",
+              label: "All readings",
+            },
+            {
               value: "15",
-              label: "15 minutes avg",
+              label: "15 minutes",
             },
             {
               value: "30",
-              label: "30 minutes avg",
+              label: "30 minutes",
             },
             {
               value: "60",
-              label: "1 hour avg",
+              label: "1 hour",
             },
             {
               value: "480",
-              label: "8 hours avg",
+              label: "8 hours",
             },
           ]}
-
           size="lg"
-
           ariaLabel="Filter by reading frequency"
-
           className="
             min-w-[180px]
-
             max-[650px]:w-full
           "
-
         />
 
-
-
-        {/* record count */}
+        {/* RECORD COUNT */}
 
         <div
           className="
@@ -509,36 +555,17 @@ function AllReadings() {
             max-[650px]:box-border
           "
         >
+          <small className="text-[11px] text-[#98a2b3]">Total Readings</small>
 
-          <small
-            className="
-              text-[11px]
-              text-[#98a2b3]
-            "
-          >
-            Total Readings
-          </small>
-
-
-          <strong
-            className="
-              text-lg
-              font-bold
-              text-[#183b70]
-            "
-          >
+          <strong className="text-lg font-bold text-[#183b70]">
             {intervalReadings.length}
           </strong>
-
         </div>
 
-
-
-        {/* export csv- BACKEND / API LATER*/}
+        {/* EXPORT CSV */}
 
         <button
           type="button"
-
           className="
             flex
             h-[42px]
@@ -575,30 +602,15 @@ function AllReadings() {
             disabled:bg-[#e5e7eb]
             disabled:text-[#98a2b3]
           "
-
-          onClick={
-            handleExportReadings
-          }
-
-          disabled={
-            intervalReadings.length ===
-            0
-          }
+          onClick={handleExportReadings}
+          disabled={intervalReadings.length === 0}
         >
-
-          <Download
-            size={16}
-          />
-
+          <Download size={16} />
           Download
-
         </button>
-
       </section>
 
-
-
-      {/* readings- BACKEND / API LATER*/}
+      {/* READINGS */}
 
       <section
         className="
@@ -614,8 +626,6 @@ function AllReadings() {
           shadow-[0_2px_8px_rgba(15,23,42,0.04)]
         "
       >
-
-
         <div
           className="
             mb-[14px]
@@ -625,62 +635,20 @@ function AllReadings() {
             justify-between
           "
         >
-
           <div>
-
-            <h2
-              className="
-                m-0
-
-                text-base
-                font-semibold
-                text-[#344054]
-              "
-            >
+            <h2 className="m-0 text-base font-semibold text-[#344054]">
               Readings
             </h2>
 
-
-            <p
-              className="
-                mt-1
-                mb-0
-
-                text-xs
-                leading-5
-                text-[#98a2b3]
-              "
-            >
-              {selectedDate}
+            <p className="mt-1 mb-0 text-xs leading-5 text-[#98a2b3]">
+              {selectedStartDate} to {selectedEndDate}
             </p>
-
           </div>
 
-
-          <span
-            className="
-              rounded-full
-
-              bg-slate-100
-
-              px-2.5
-              py-1.5
-
-              text-[11px]
-              font-medium
-              text-[#667085]
-            "
-          >
-            {intervalReadings.length}
-            {" "}
-            records
+          <span className="rounded-full bg-slate-100 px-2.5 py-1.5 text-[11px] font-medium text-[#667085]">
+            {intervalReadings.length} records
           </span>
-
         </div>
-
-
-
-        {/* reading row- BACKEND / API LATER */}
 
         <div
           className="
@@ -690,47 +658,31 @@ function AllReadings() {
             gap-[7px]
           "
         >
+          {isLoadingReadings ? (
+            <div className="flex min-h-[160px] items-center justify-center text-[11px] text-[#98a2b3]">
+              Loading readings...
+            </div>
+          ) : (
+            intervalReadings.map((reading) => (
+              <ReadingRow
+                key={reading.id}
+                reading={reading}
+                deviceName={selectedDeviceData?.name ?? "-"}
+                location={selectedDeviceData?.location ?? "-"}
+                variant="full"
+                showDetailsButton
+                onViewDetails={() =>
+                  navigate(
+                    `${basePath}/dashboard/readings/${reading.id}?device=${selectedDevice}`,
+                  )
+                }
+              />
+            ))
+          )}
 
-          {
-            intervalReadings.map(
-              (reading) => (
-
-                <ReadingRow
-
-                  key={
-                    reading.id
-                  }
-
-                  reading={
-                    reading
-                  }
-
-                  variant="full"
-
-                  showDetailsButton
-
-                  onViewDetails={() =>
-                    navigate(
-                      `${basePath}/dashboard/readings/${reading.id}`
-                    )
-                  }
-
-                />
-
-              )
-            )
-          }
-
-
-
-          {/* empty state */}
-
-          {
-            intervalReadings.length ===
-              0 && (
-
-              <div
-                className="
+          {!isLoadingReadings && intervalReadings.length === 0 && (
+            <div
+              className="
                   flex
                   min-h-[160px]
 
@@ -742,24 +694,14 @@ function AllReadings() {
                   text-[11px]
                   text-[#98a2b3]
                 "
-              >
-                No readings were found for
-                this device and date.
-              </div>
-
-            )
-          }
-
+            >
+              No readings were found for this device and date.
+            </div>
+          )}
         </div>
-
       </section>
-
-
     </div>
-
-  )
-
+  );
 }
 
-
-export default AllReadings
+export default AllReadings;

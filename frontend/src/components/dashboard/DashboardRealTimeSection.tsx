@@ -1,17 +1,17 @@
-import type { DashboardReading, MetricKey } from "../../data/mockDashboard";
+import type { MetricKey } from "../../data/mockDashboard";
 
 import { metricInformation } from "../../data/mockDashboard";
 
 import { mockThresholds } from "../../data/mockThresholds";
 
+import type { Reading } from "../../services/reading.service";
+
+import { getReadingMetricValue } from "../../utils/reading.utils";
+
 import RealtimeReadingCard from "../widgets/realtimeReadingCard";
 
 type DashboardRealtimeSectionProps = {
-  /*
-    This reading now comes from the backend-connected
-    DashboardPage.tsx.
-  */
-  reading: DashboardReading | null;
+  reading: Reading | null;
 
   selectedMetric: MetricKey;
 
@@ -23,16 +23,6 @@ function DashboardRealtimeSection({
   selectedMetric,
   onMetricSelect,
 }: DashboardRealtimeSectionProps) {
-  /*
-    =====================================
-    PARAMETERS SHOWN ON DASHBOARD
-    =====================================
-
-    These are UI choices.
-
-    They do not mean the readings are mock data.
-  */
-
   const realtimeMetrics: MetricKey[] = [
     "co",
     "no2",
@@ -66,10 +56,6 @@ function DashboardRealtimeSection({
         max-[1150px]:h-auto
       "
     >
-      {/* =====================================
-          HEADER
-      ====================================== */}
-
       <div
         className="
           mb-[14px]
@@ -103,8 +89,6 @@ function DashboardRealtimeSection({
           </p>
         </div>
 
-        {/* LIVE BADGE */}
-
         <span
           className="
             flex
@@ -134,10 +118,6 @@ function DashboardRealtimeSection({
         </span>
       </div>
 
-      {/* =====================================
-          READING CARDS
-      ====================================== */}
-
       {reading ? (
         <div
           className="
@@ -159,19 +139,15 @@ function DashboardRealtimeSection({
             max-[650px]:grid-cols-2
 
             [&::-webkit-scrollbar]:w-[5px]
-
             [&::-webkit-scrollbar-track]:bg-transparent
-
             [&::-webkit-scrollbar-thumb]:rounded-full
             [&::-webkit-scrollbar-thumb]:bg-[#d0d5dd]
-
-            hover:[&::-webkit-scrollbar-thumb]:bg-[#98a2b3]
           "
         >
           {realtimeMetrics.map((metric) => {
             const info = metricInformation[metric];
 
-            const value = reading.values[metric];
+            const value = getReadingMetricValue(reading, metric);
 
             return (
               <RealtimeReadingCard
@@ -179,10 +155,6 @@ function DashboardRealtimeSection({
                 metric={metric}
                 label={info.label}
                 unit={info.unit}
-                /*
-                    number | null is now accepted
-                    by RealtimeReadingCard.
-                  */
                 value={value}
                 thresholds={mockThresholds[metric] ?? []}
                 selected={selectedMetric === metric}

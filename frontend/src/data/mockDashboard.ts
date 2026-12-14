@@ -47,42 +47,42 @@ export const metricInformation: Record<
 
   co: {
     label: "CO",
-    unit: "unit",
+    unit: "ppm",
   },
 
   no2: {
     label: "NO2",
-    unit: "unit",
+    unit: "ppm",
   },
 
   so2: {
     label: "SO2",
-    unit: "unit",
+    unit: "ppm",
   },
 
   pm25: {
     label: "PM2.5",
-    unit: "unit",
+    unit: "µg/m³",
   },
 
   pm10: {
     label: "PM10",
-    unit: "unit",
+    unit: "µg/m³",
   },
 
   co2: {
     label: "CO2",
-    unit: "unit",
+    unit: "ppm",
   },
 
   nh3: {
     label: "NH3",
-    unit: "unit",
+    unit: "ppm",
   },
 
   h2s: {
     label: "H2S",
-    unit: "unit",
+    unit: "ppm",
   },
 
   temperature: {

@@ -1,51 +1,30 @@
-import {
-  useId,
-} from "react"
-
+import { useId } from "react";
 
 export type SelectFilterOption = {
+  value: string;
 
-  value:
-    string
-
-  label:
-    string
-
-}
-
-
+  label: string;
+};
 
 type SelectFilterProps = {
+  value: string;
 
-  value:
-    string
+  onChange: (value: string) => void;
 
-  onChange:
-    (value: string) => void
+  options: SelectFilterOption[];
 
-  options:
-    SelectFilterOption[]
+  label?: string;
 
-  label?:
-    string
+  size?: "sm" | "md" | "lg";
 
-  size?:
-    "sm" | "md" | "lg"
+  id?: string;
 
-  id?:
-    string
+  className?: string;
 
-  className?:
-    string
+  disabled?: boolean;
 
-  disabled?:
-    boolean
-
-  ariaLabel?:
-    string
-
-}
-
+  ariaLabel?: string;
+};
 
 function SelectFilter({
   value,
@@ -58,21 +37,14 @@ function SelectFilter({
   disabled = false,
   ariaLabel,
 }: SelectFilterProps) {
-
-
   /*select ID*/
 
-  const generatedId =
-    useId()
+  const generatedId = useId();
 
-
-  const selectId =
-    id ?? generatedId
+  const selectId = id ?? generatedId;
 
   const sizeStyles = {
-
-    sm:
-      `
+    sm: `
         h-[38px]
 
         rounded-[7px]
@@ -82,8 +54,7 @@ function SelectFilter({
         text-[13px]
       `,
 
-    md:
-      `
+    md: `
         h-10
 
         rounded-lg
@@ -93,8 +64,7 @@ function SelectFilter({
         text-[13px]
       `,
 
-    lg:
-      `
+    lg: `
         h-11
 
         rounded-[9px]
@@ -105,13 +75,9 @@ function SelectFilter({
 
         text-[13px]
       `,
-
-  }
-
-
+  };
 
   return (
-
     <div
       className={`
         flex
@@ -122,59 +88,29 @@ function SelectFilter({
         ${className}
       `}
     >
-
-
       {/* optional label*/}
 
-      {
-        label && (
-
-          <label
-            htmlFor={
-              selectId
-            }
-
-            className="
+      {label && (
+        <label
+          htmlFor={selectId}
+          className="
               text-xs
               font-semibold
               text-[#475467]
             "
-          >
-            {label}
-          </label>
-
-        )
-      }
-
-
+        >
+          {label}
+        </label>
+      )}
 
       {/* select*/}
 
       <select
-        id={
-          selectId
-        }
-
-        value={
-          value
-        }
-
-        disabled={
-          disabled
-        }
-
-        aria-label={
-          ariaLabel ??
-          label ??
-          "Filter"
-        }
-
-        onChange={(e) =>
-          onChange(
-            e.target.value
-          )
-        }
-
+        id={selectId}
+        value={value}
+        disabled={disabled}
+        aria-label={ariaLabel ?? label ?? "Filter"}
+        onChange={(e) => onChange(e.target.value)}
         className={`
           w-full
           box-border
@@ -205,44 +141,19 @@ function SelectFilter({
           ${sizeStyles[size]}
         `}
       >
-
-
-        {
-          options.map(
-            (option) => (
-
-              <option
-                key={
-                  option.value
-                }
-
-                value={
-                  option.value
-                }
-              >
-                {option.label}
-              </option>
-
-            )
-          )
-        }
-
-
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
       </select>
-
-
 
       {/*
         =====================================
         BACKEND / API LATER
         =====================================*/}
-
-
     </div>
-
-  )
-
+  );
 }
 
-
-export default SelectFilter
+export default SelectFilter;

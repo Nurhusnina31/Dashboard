@@ -1,22 +1,25 @@
 import { ArrowRight } from "lucide-react";
 
-import type { DashboardReading } from "../../data/mockDashboard";
+import type { Reading } from "../../services/reading.service";
 
 import ReadingRow from "../readings/ReadingRow";
 
 type RecentReadingsProps = {
-  /*
-    These readings are supplied by DashboardPage.
+  readings: Reading[];
 
-    DashboardPage is already loading them
-    from the Reading backend.
-  */
-  readings: DashboardReading[];
+  deviceName?: string;
+
+  location?: string;
 
   onViewAll: () => void;
 };
 
-function RecentReadings({ readings, onViewAll }: RecentReadingsProps) {
+function RecentReadings({
+  readings,
+  deviceName = "-",
+  location = "-",
+  onViewAll,
+}: RecentReadingsProps) {
   return (
     <section
       className="
@@ -38,10 +41,6 @@ function RecentReadings({ readings, onViewAll }: RecentReadingsProps) {
         max-[1150px]:h-auto
       "
     >
-      {/* ===================================
-          HEADER
-      ==================================== */}
-
       <div
         className="
           mb-[14px]
@@ -74,8 +73,6 @@ function RecentReadings({ readings, onViewAll }: RecentReadingsProps) {
           </p>
         </div>
 
-        {/* VIEW ALL */}
-
         <button
           type="button"
           className="
@@ -101,13 +98,6 @@ function RecentReadings({ readings, onViewAll }: RecentReadingsProps) {
 
             transition-all
             duration-200
-
-            hover:translate-x-0.5
-            hover:border-blue-200
-            hover:bg-blue-50
-            hover:text-blue-600
-
-            active:translate-x-px
           "
           onClick={onViewAll}
         >
@@ -115,10 +105,6 @@ function RecentReadings({ readings, onViewAll }: RecentReadingsProps) {
           <ArrowRight size={15} />
         </button>
       </div>
-
-      {/* ===================================
-          READING ROWS
-      ==================================== */}
 
       <div
         className="
@@ -130,10 +116,14 @@ function RecentReadings({ readings, onViewAll }: RecentReadingsProps) {
         "
       >
         {readings.map((reading) => (
-          <ReadingRow key={reading.id} reading={reading} variant="compact" />
+          <ReadingRow
+            key={reading.id}
+            reading={reading}
+            deviceName={deviceName}
+            location={location}
+            variant="compact"
+          />
         ))}
-
-        {/* EMPTY STATE */}
 
         {readings.length === 0 && (
           <div

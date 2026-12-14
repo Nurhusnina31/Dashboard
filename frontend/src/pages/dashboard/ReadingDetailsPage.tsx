@@ -1,66 +1,148 @@
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-//import {LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,} from "recharts"
+import { useEffect, useMemo, useState } from "react";
 
 import {
-  mockDashboardReadings,
-  metricInformation,
-} from "../../data/mockDashboard";
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+
+import { ArrowLeft } from "lucide-react";
+
+import { metricInformation } from "../../data/mockDashboard";
+
 import { mockThresholds } from "../../data/mockThresholds";
+
 import type { MetricKey, ReadingStatus } from "../../data/mockDashboard";
-import { devices } from "../../data/mockDevices";
+
+import { getDevices, type Device } from "../../services/device.service";
+
+import {
+  getDeviceReadings,
+  type Reading,
+} from "../../services/reading.service";
+
+import {
+  formatReadingDate,
+  formatReadingTime,
+  getReadingMetricValue,
+  normalizeReadingStatus,
+  toReadingNumber,
+} from "../../utils/reading.utils";
+
 import RealtimeReadingCard from "../../components/widgets/realtimeReadingCard";
+
 import ParameterTrendChart from "../../components/widgets/ParameterTrendChart";
+
+function formatEnvironmentalValue(value: unknown, unit: string): string {
+  const number = toReadingNumber(value);
+
+  if (number === null) {
+    return "-";
+  }
+
+  return `${number.toFixed(2)} ${unit}`;
+}
 
 function ReadingDetails() {
   const navigate = useNavigate();
 
+  const location = useLocation();
+
+  const basePath = location.pathname.startsWith("/admin") ? "/admin" : "/user";
+
   const { readingId } = useParams();
 
-  /*find selected reading*/
+  const [searchParams] = useSearchParams();
 
-  const reading = mockDashboardReadings.find(
-    (item) => String(item.id) === readingId,
-  );
+  /*
+    AllReadingsPage now passes the database
+    Device.id in the URL:
 
-  /*selected parameter for graph*/
+    /readings/:readingId?device=<device UUID>
+
+    This lets us use the existing backend route:
+    GET /api/readings/device/:deviceId
+  */
+  const deviceIdFromUrl = searchParams.get("device") ?? "";
 
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("pm10");
 
-  if (!reading) {
-    return (
-      <div className="min-h-screen w-full box-border bg-[#f6f8fc] px-7 pt-[22px] pb-8 max-[650px]:p-[18px]">
-        <div className="mx-auto my-20 max-w-[500px] rounded-xl border border-[#edf0f5] bg-white p-[35px] text-center shadow-[0_3px_12px_rgba(15,23,42,0.06)]">
-          <h2 className="mb-2 text-xl font-semibold text-[#344054]">
-            Reading not found
-          </h2>
+  const [devices, setDevices] = useState<Device[]>([]);
 
-          <p className="mb-[18px] text-[13px] text-[#98a2b3]">
-            The selected reading could not be found.
-          </p>
+  const [deviceReadings, setDeviceReadings] = useState<Reading[]>([]);
 
-          <button
-            type="button"
-            className="h-10 cursor-pointer rounded-[7px] border-0 bg-[#183b70] px-[18px] text-[13px] font-medium text-white"
-            onClick={() => navigate("/dashboard")}
-          >
-            Back to Dashboard
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const [isLoading, setIsLoading] = useState(true);
+
+  const [error, setError] = useState<string | null>(null);
+
+  /* =====================================
+     LOAD REAL DEVICES + READINGS
+  ===================================== */
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPageData() {
+      if (!deviceIdFromUrl) {
+        setError("Device ID is missing from the reading URL.");
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const [deviceResult, readingsResult] = await Promise.all([
+          getDevices({
+            page: 1,
+            limit: 100,
+          }),
+
+          getDeviceReadings(deviceIdFromUrl),
+        ]);
+
+        if (cancelled) {
+          return;
+        }
+
+        setDevices(deviceResult.devices);
+
+        setDeviceReadings(readingsResult);
+      } catch (loadError) {
+        if (cancelled) {
+          return;
+        }
+
+        console.error("Failed to load reading details:", loadError);
+
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "Unable to load reading details",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadPageData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [deviceIdFromUrl]);
+
+  const reading = useMemo(() => {
+    return deviceReadings.find((item) => item.id === readingId) ?? null;
+  }, [deviceReadings, readingId]);
 
   const selectedDevice = devices.find(
-    (device) => device.id === reading.deviceId,
+    (device) => device.id === deviceIdFromUrl,
   );
-
-  /*
-    =====================================
-    POLLUTANTS
-    =====================================
-  */
 
   const pollutantMetrics: MetricKey[] = [
     "co",
@@ -73,29 +155,27 @@ function ReadingDetails() {
     "h2s",
   ];
 
-  /*grpah data
-    Later this will come from the backend.
-  */
+  const graphData = useMemo(() => {
+    return [...deviceReadings]
+      .sort((a, b) => {
+        return (
+          new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime()
+        );
+      })
+      .map((item) => ({
+        time: formatReadingTime(item.recordedAt),
 
-  const graphData = mockDashboardReadings
-    .filter((item) => item.deviceId === reading.deviceId)
-    .map((item) => ({
-      time: item.time,
-
-      value: item.values[selectedMetric],
-    }))
-    .filter(
-      (
-        item,
-      ): item is {
-        time: string;
-        value: number;
-      } => item.value !== null,
-    );
-
-  /*
-    Information about the selected metric.
-  */
+        value: getReadingMetricValue(item, selectedMetric),
+      }))
+      .filter(
+        (
+          item,
+        ): item is {
+          time: string;
+          value: number;
+        } => item.value !== null && Number.isFinite(item.value),
+      );
+  }, [deviceReadings, selectedMetric]);
 
   const selectedMetricInfo = metricInformation[selectedMetric];
 
@@ -111,27 +191,52 @@ function ReadingDetails() {
     Dangerous: "bg-[#e5e7eb] text-[#111827]",
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen w-full box-border bg-[#f6f8fc] px-7 pt-[22px] pb-8 max-[650px]:p-[18px]">
+        <div className="mx-auto my-20 max-w-[500px] rounded-xl border border-[#edf0f5] bg-white p-[35px] text-center shadow-[0_3px_12px_rgba(15,23,42,0.06)]">
+          <p className="text-[13px] text-[#98a2b3]">
+            Loading reading details...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!reading) {
+    return (
+      <div className="min-h-screen w-full box-border bg-[#f6f8fc] px-7 pt-[22px] pb-8 max-[650px]:p-[18px]">
+        <div className="mx-auto my-20 max-w-[500px] rounded-xl border border-[#edf0f5] bg-white p-[35px] text-center shadow-[0_3px_12px_rgba(15,23,42,0.06)]">
+          <h2 className="mb-2 text-xl font-semibold text-[#344054]">
+            Reading not found
+          </h2>
+
+          <p className="mb-[18px] text-[13px] text-[#98a2b3]">
+            {error ?? "The selected reading could not be found."}
+          </p>
+
+          <button
+            type="button"
+            className="h-10 cursor-pointer rounded-[7px] border-0 bg-[#183b70] px-[18px] text-[13px] font-medium text-white"
+            onClick={() => navigate(`${basePath}/dashboard`)}
+          >
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const readingStatus = normalizeReadingStatus(reading.aqiKey);
+
   return (
     <div className="min-h-screen w-full box-border bg-[#f6f8fc] px-7 pt-[22px] pb-8 max-[650px]:p-[18px]">
       {/* BACK BUTTON */}
 
-      <div className=" mb-[14px] flex items-center">
+      <div className="mb-[14px] flex items-center">
         <button
           type="button"
-          className="inline-flex cursor-pointer items-center gap-[7px] border-0 bg-transparent
-
-          px-1
-          py-1.5
-
-          text-[13px]
-          font-semibold
-          text-[#475467]
-
-          transition-all
-          duration-200
-
-          hover:-translate-x-0.5
-          hover:text-blue-600"
+          className="inline-flex cursor-pointer items-center gap-[7px] border-0 bg-transparent px-1 py-1.5 text-[13px] font-semibold text-[#475467] transition-all duration-200 hover:-translate-x-0.5 hover:text-blue-600"
           onClick={() => navigate(-1)}
         >
           <ArrowLeft size={16} />
@@ -139,42 +244,34 @@ function ReadingDetails() {
         </button>
       </div>
 
-      {/* top section */}
+      {/* TOP SECTION */}
 
-      <div className=" mb-[18px] grid grid-cols-[minmax(300px,0.75fr)_minmax(0,2fr)] gap-[18px]  max-[900px]:grid-cols-1">
-        {/* information */}
+      <div className="mb-[18px] grid grid-cols-[minmax(300px,0.75fr)_minmax(0,2fr)] gap-[18px] max-[900px]:grid-cols-1">
+        {/* INFORMATION */}
 
         <section className="rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
           <h2 className="mb-4 text-base font-semibold text-[#344054]">
             Information
           </h2>
 
-          <div
-            className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
-          max-[650px]:grid-cols-[95px_1fr]"
-          >
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr] items-center gap-[14px] border-b border-[#eef1f5] max-[650px]:grid-cols-[95px_1fr]">
             <span className="text-xs font-medium text-[#667085]">Time</span>
 
             <strong className="text-[13px] font-semibold text-[#1f2937]">
-              {reading.date} {reading.time}
+              {formatReadingDate(reading.recordedAt)}{" "}
+              {formatReadingTime(reading.recordedAt)}
             </strong>
           </div>
 
-          <div
-            className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
-          max-[650px]:grid-cols-[95px_1fr]"
-          >
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr] items-center gap-[14px] border-b border-[#eef1f5] max-[650px]:grid-cols-[95px_1fr]">
             <span className="text-xs font-medium text-[#667085]">Location</span>
 
             <strong className="text-[13px] font-semibold text-[#1f2937]">
-              {selectedDevice?.location ?? reading.site ?? "-"}
+              {selectedDevice?.location ?? "-"}
             </strong>
           </div>
 
-          <div
-            className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
-          max-[650px]:grid-cols-[95px_1fr]"
-          >
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr] items-center gap-[14px] border-b border-[#eef1f5] max-[650px]:grid-cols-[95px_1fr]">
             <span className="text-xs font-medium text-[#667085]">Device</span>
 
             <strong className="text-[13px] font-semibold text-[#1f2937]">
@@ -182,51 +279,40 @@ function ReadingDetails() {
             </strong>
           </div>
 
-          <div
-            className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
-          max-[650px]:grid-cols-[95px_1fr]"
-          >
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr] items-center gap-[14px] border-b border-[#eef1f5] max-[650px]:grid-cols-[95px_1fr]">
             <span className="text-xs font-medium text-[#667085]">
               AQI Category
             </span>
 
             <strong
-              className={`w-fit rounded-full px-2.5 py-1.5 text-[11px] font-semibold
-
-                ${statusStyles[reading.status]}`}
+              className={`w-fit rounded-full px-2.5 py-1.5 text-[11px] font-semibold ${statusStyles[readingStatus]}`}
             >
-              {reading.status}
+              {readingStatus}
             </strong>
           </div>
 
-          <div
-            className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
-          max-[650px]:grid-cols-[95px_1fr]"
-          >
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr] items-center gap-[14px] border-b border-[#eef1f5] max-[650px]:grid-cols-[95px_1fr]">
             <span className="text-xs font-medium text-[#667085]">Latitude</span>
 
             <strong className="text-[13px] font-semibold text-[#1f2937]">
-              {selectedDevice ? selectedDevice.latitude : "-"}
+              {selectedDevice?.latitude ?? "-"}
             </strong>
           </div>
 
-          <div
-            className="grid min-h-[46px] grid-cols-[105px_1fr]  items-center gap-[14px] border-b border-[#eef1f5] 
-          max-[650px]:grid-cols-[95px_1fr]"
-          >
+          <div className="grid min-h-[46px] grid-cols-[105px_1fr] items-center gap-[14px] border-b border-[#eef1f5] max-[650px]:grid-cols-[95px_1fr]">
             <span className="text-xs font-medium text-[#667085]">
               Longitude
             </span>
 
             <strong className="text-[13px] font-semibold text-[#1f2937]">
-              {selectedDevice ? selectedDevice.longitude : "-"}
+              {selectedDevice?.longitude ?? "-"}
             </strong>
           </div>
         </section>
 
-        {/* parameter graph*/}
+        {/* PARAMETER GRAPH */}
 
-        <section className=" rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
+        <section className="rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
           <div className="mb-[14px]">
             <div>
               <h2 className="m-0 text-base font-semibold text-[#344054]">
@@ -239,27 +325,26 @@ function ReadingDetails() {
             </div>
           </div>
 
-          {/*Chart-dashboard.tsx + readingDetails.tsx*/}
           <ParameterTrendChart
             data={graphData}
             label={selectedMetricInfo.label}
             unit={selectedMetricInfo.unit}
             containerClassName="
-                h-[270px]
+              h-[270px]
 
-                border
-                border-[#f0f2f5]
+              border
+              border-[#f0f2f5]
 
-                p-3
+              p-3
 
-                max-[900px]:h-[240px]
-                max-[650px]:h-[210px]
-              "
+              max-[900px]:h-[240px]
+              max-[650px]:h-[210px]
+            "
           />
         </section>
       </div>
 
-      {/* pollutant readings */}
+      {/* POLLUTANT READINGS */}
 
       <section className="mb-4 rounded-xl border border-[#edf0f5] bg-white p-5 shadow-[0_2px_8px_rgba(15,23,42,0.04)]">
         <div className="mb-[14px] flex items-center justify-between">
@@ -272,56 +357,11 @@ function ReadingDetails() {
           </p>
         </div>
 
-        {/*reading Card*/}
-        <div className=" grid grid-cols-4 gap-3 max-[900px]:grid-cols-2 max-[650px]:grid-cols-2">
+        <div className="grid grid-cols-4 gap-3 max-[900px]:grid-cols-2 max-[650px]:grid-cols-2">
           {pollutantMetrics.map((metric) => {
             const info = metricInformation[metric];
 
-            const value = reading.values[metric];
-
-            /*
-                Real API/database readings may contain null.
-
-                If a value is unavailable, show a no-data card
-                instead of converting null into a fake 0.
-              */
-            if (value === null) {
-              return (
-                <button
-                  key={metric}
-                  type="button"
-                  className={`
-                      min-h-[105px]
-                      cursor-pointer
-                      rounded-[9px]
-                      border
-                      p-3
-                      text-left
-                      transition-colors
-                      duration-200
-
-                      ${
-                        selectedMetric === metric
-                          ? "border-[#183b70] bg-[#f5f8fc]"
-                          : "border-[#edf0f5] bg-white"
-                      }
-                    `}
-                  onClick={() => setSelectedMetric(metric)}
-                >
-                  <span className="block text-[11px] font-medium text-[#667085]">
-                    {info.label}
-                  </span>
-
-                  <strong className="mt-2 block text-lg font-semibold text-[#344054]">
-                    -
-                  </strong>
-
-                  <small className="mt-1 block text-[10px] text-[#98a2b3]">
-                    No data
-                  </small>
-                </button>
-              );
-            }
+            const value = getReadingMetricValue(reading, metric);
 
             return (
               <RealtimeReadingCard
@@ -339,9 +379,7 @@ function ReadingDetails() {
         </div>
       </section>
 
-      {/* ===================================
-          ENVIRONMENTAL + NOISE
-      ==================================== */}
+      {/* ENVIRONMENTAL + NOISE */}
 
       <div className="grid grid-cols-2 gap-4 max-[900px]:grid-cols-1">
         {/* ENVIRONMENTAL */}
@@ -356,7 +394,7 @@ function ReadingDetails() {
               <small className="text-[11px] text-[#667085]">Temperature</small>
 
               <strong className="text-sm font-semibold text-[#344054]">
-                -
+                {formatEnvironmentalValue(reading.temperature, "°C")}
               </strong>
             </div>
 
@@ -364,7 +402,7 @@ function ReadingDetails() {
               <small className="text-[11px] text-[#667085]">Humidity</small>
 
               <strong className="text-sm font-semibold text-[#344054]">
-                -
+                {formatEnvironmentalValue(reading.humidity, "%")}
               </strong>
             </div>
 
@@ -372,7 +410,7 @@ function ReadingDetails() {
               <small className="text-[11px] text-[#667085]">Wind Speed</small>
 
               <strong className="text-sm font-semibold text-[#344054]">
-                -
+                {formatEnvironmentalValue(reading.windSpeed, "m/s")}
               </strong>
             </div>
           </div>
@@ -389,7 +427,7 @@ function ReadingDetails() {
             <div className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
               <small className="text-[11px] text-[#667085]">Leq</small>
 
-              <strong className="text-sm font-semibold text-[#344054]">
+              <strong className="text-sm font-semibold text-[#98a2b3]">
                 -
               </strong>
             </div>
@@ -397,7 +435,7 @@ function ReadingDetails() {
             <div className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
               <small className="text-[11px] text-[#667085]">Lmin</small>
 
-              <strong className="text-sm font-semibold text-[#344054]">
+              <strong className="text-sm font-semibold text-[#98a2b3]">
                 -
               </strong>
             </div>
@@ -405,7 +443,7 @@ function ReadingDetails() {
             <div className="flex min-h-[78px] flex-col justify-center gap-1.5 rounded-[9px] border border-[#f0f2f5] bg-slate-50 p-3">
               <small className="text-[11px] text-[#667085]">Lmax</small>
 
-              <strong className="text-sm font-semibold text-[#344054]">
+              <strong className="text-sm font-semibold text-[#98a2b3]">
                 -
               </strong>
             </div>

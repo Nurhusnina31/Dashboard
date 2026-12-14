@@ -1,9 +1,24 @@
 import { ChevronRight } from "lucide-react";
 
-import type { DashboardReading } from "../../data/mockDashboard";
+import { metricInformation } from "../../data/mockDashboard";
+
+import type { MetricKey, ReadingStatus } from "../../data/mockDashboard";
+
+import type { Reading } from "../../services/reading.service";
+
+import {
+  formatReadingDate,
+  formatReadingTime,
+  getReadingMetricValue,
+  normalizeReadingStatus,
+} from "../../utils/reading.utils";
 
 type ReadingRowProps = {
-  reading: DashboardReading;
+  reading: Reading;
+
+  deviceName?: string;
+
+  location?: string;
 
   variant?: "compact" | "full";
 
@@ -14,17 +29,13 @@ type ReadingRowProps = {
 
 function ReadingRow({
   reading,
+  deviceName = "-",
+  location = "-",
   variant = "compact",
   showDetailsButton = false,
   onViewDetails,
 }: ReadingRowProps) {
-  /*
-    =====================================
-    STATUS STYLE
-    =====================================
-  */
-
-  const statusStyles: Record<DashboardReading["status"], string> = {
+  const statusStyles: Record<ReadingStatus, string> = {
     Good: "bg-[#dcfce7] text-[#16a34a]",
 
     Moderate: "bg-[#e0e7ff] text-[#4f46e5]",
@@ -36,20 +47,6 @@ function ReadingRow({
     Dangerous: "bg-[#e5e7eb] text-[#111827]",
   };
 
-  /*
-    =====================================
-    FORMAT SENSOR VALUE
-    =====================================
-
-    Backend/database readings can be null.
-
-    Example:
-
-    36.1  -> 36.10
-    59    -> 59.00
-    null  -> -
-  */
-
   const formatValue = (value: number | null) => {
     if (value === null) {
       return "-";
@@ -58,38 +55,37 @@ function ReadingRow({
     return value.toFixed(2);
   };
 
-  /*Parameters shown on the row*/
-  const rowMetrics = [
+  const rowMetrics: {
+    key: MetricKey;
+    hideClass: string;
+  }[] = [
     {
       key: "co",
-      label: "CO",
+
       hideClass: "max-[650px]:hidden",
     },
+
     {
       key: "no2",
-      label: "NO2",
+
       hideClass:
         variant === "compact" ? "max-[650px]:hidden" : "max-[850px]:hidden",
     },
+
     {
       key: "pm25",
-      label: "PM2.5",
+
       hideClass:
         variant === "compact" ? "max-[650px]:hidden" : "max-[1150px]:hidden",
     },
+
     {
       key: "pm10",
-      label: "PM10",
+
       hideClass:
         variant === "compact" ? "max-[650px]:hidden" : "max-[1150px]:hidden",
     },
-  ] as const;
-
-  /*
-    =====================================
-    LAYOUT VARIANT
-    =====================================
-  */
+  ];
 
   const rowLayout =
     variant === "compact"
@@ -123,6 +119,8 @@ function ReadingRow({
   const secondaryTextSize =
     variant === "compact" ? "text-[10px]" : "text-[11px]";
 
+  const readingStatus = normalizeReadingStatus(reading.aqiKey);
+
   return (
     <div
       className={`
@@ -145,9 +143,7 @@ function ReadingRow({
         ${rowLayout}
       `}
     >
-      {/* =====================================
-          TIME
-      ====================================== */}
+      {/* TIME */}
 
       <div
         className="
@@ -164,7 +160,7 @@ function ReadingRow({
             ${mainTextSize}
           `}
         >
-          {reading.time}
+          {formatReadingTime(reading.recordedAt)}
         </strong>
 
         <small
@@ -174,17 +170,11 @@ function ReadingRow({
             ${secondaryTextSize}
           `}
         >
-          {reading.date}
+          {formatReadingDate(reading.recordedAt)}
         </small>
       </div>
 
-      {/* =====================================
-          LOCATION / SITE
-
-          site is still a temporary compatibility
-          field. It currently comes from the real
-          Device.location in DashboardPage.
-      ====================================== */}
+      {/* DEVICE / LOCATION */}
 
       <div
         className="
@@ -201,7 +191,7 @@ function ReadingRow({
             ${mainTextSize}
           `}
         >
-          {reading.site}
+          {location}
         </strong>
 
         <small
@@ -211,13 +201,11 @@ function ReadingRow({
             ${secondaryTextSize}
           `}
         >
-          {reading.deviceId}
+          {deviceName}
         </small>
       </div>
 
-      {/* =====================================
-          STATUS
-      ====================================== */}
+      {/* STATUS */}
 
       <span
         className={`
@@ -235,63 +223,61 @@ function ReadingRow({
               : "text-[11px]"
           }
 
-          ${statusStyles[reading.status]}
+          ${statusStyles[readingStatus]}
         `}
       >
-        {reading.status}
+        {readingStatus}
       </span>
+
+      {/* PARAMETERS */}
 
       {rowMetrics.map((metric) => (
         <ReadingValue
           key={metric.key}
-          label={metric.label}
-          value={formatValue(reading.values[metric.key])}
+          label={metricInformation[metric.key].label}
+          value={formatValue(getReadingMetricValue(reading, metric.key))}
           variant={variant}
           hideClass={metric.hideClass}
         />
       ))}
 
-      {/* =====================================
-          VIEW DETAILS
-      ====================================== */}
-
       {showDetailsButton && (
         <button
           type="button"
           className="
-              flex
-              h-[38px]
-              min-w-[105px]
+            flex
+            h-[38px]
+            min-w-[105px]
 
-              cursor-pointer
+            cursor-pointer
 
-              items-center
-              justify-center
+            items-center
+            justify-center
 
-              gap-1.5
+            gap-1.5
 
-              rounded-[7px]
+            rounded-[7px]
 
-              border
-              border-[#d9dee8]
+            border
+            border-[#d9dee8]
 
-              bg-white
+            bg-white
 
-              px-3
+            px-3
 
-              text-xs
-              font-medium
-              text-[#475467]
+            text-xs
+            font-medium
+            text-[#475467]
 
-              transition-colors
-              duration-200
+            transition-colors
+            duration-200
 
-              hover:border-[#183b70]
-              hover:bg-[#183b70]
-              hover:text-white
+            hover:border-[#183b70]
+            hover:bg-[#183b70]
+            hover:text-white
 
-              max-[650px]:w-full
-            "
+            max-[650px]:w-full
+          "
           onClick={onViewDetails}
         >
           View details
@@ -301,15 +287,6 @@ function ReadingRow({
     </div>
   );
 }
-
-/*
-  =====================================
-  SENSOR VALUE
-  =====================================
-
-  Reusable display for CO, NO2,
-  PM2.5 and PM10.
-*/
 
 type ReadingValueProps = {
   label: string;
