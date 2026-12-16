@@ -4,11 +4,7 @@ import { z } from "zod";
  * Create device validation schema
  */
 export const createDeviceSchema = z.object({
-  deviceCode: z
-    .string()
-    .min(1, "Device code is required")
-    .max(50, "Device code must not exceed 50 characters"),
-
+  userId: z.string().uuid("A valid user ID is required"),
   /**
    * Oizom Device ID
    * Optional for now because devices

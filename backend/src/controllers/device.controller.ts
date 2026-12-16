@@ -7,6 +7,7 @@ import {
   updateDeviceSchema,
   deviceQuerySchema,
 } from "../utils/validation";
+import { UnauthorizedError } from "../utils/errors";
 
 import { z } from "zod";
 
@@ -22,7 +23,11 @@ export const getAllDevices = async (
   try {
     const query = deviceQuerySchema.parse(req.query);
 
-    const result = await deviceService.getAllDevices(query);
+    if (!req.user) {
+      throw new UnauthorizedError("Authentication required");
+    }
+
+    const result = await deviceService.getAllDevices(query, req.user);
 
     res.status(200).json({
       success: true,
@@ -57,7 +62,11 @@ export const getDeviceById = async (
   try {
     const { id } = req.params;
 
-    const device = await deviceService.getDeviceById(id);
+    if (!req.user) {
+      throw new UnauthorizedError("Authentication required");
+    }
+
+    const device = await deviceService.getDeviceById(id, req.user);
 
     res.status(200).json({
       success: true,
@@ -175,7 +184,11 @@ export const getDeviceStats = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const stats = await deviceService.getDeviceStats();
+    if (!req.user) {
+      throw new UnauthorizedError("Authentication required");
+    }
+
+    const stats = await deviceService.getDeviceStats(req.user);
 
     res.status(200).json({
       success: true,

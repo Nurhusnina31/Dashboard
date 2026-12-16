@@ -1,22 +1,33 @@
 import prisma from "../config/prisma";
 
 import { ConflictError, NotFoundError } from "../utils/errors";
+import type { Prisma } from "../../generated/prisma/client";
+
+type DeviceViewer = {
+  userId: string;
+  role: string;
+};
+
+function getDeviceScope(user: DeviceViewer): Prisma.DeviceWhereInput {
+  return user.role === "admin" ? {} : { userId: user.userId };
+}
 
 /**
  * Get all devices with pagination
  * and filtering
  */
-export const getAllDevices = async (options: {
-  page?: number;
-  limit?: number;
-  status?: string;
-  search?: string;
-}) => {
+export const getAllDevices = async (
+  options: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    search?: string;
+  },
+  user: DeviceViewer,
+) => {
   const { page = 1, limit = 10, status, search } = options;
-
   const skip = (page - 1) * limit;
-
-  const where: any = {};
+  const where = getDeviceScope(user);
 
   /**
    * Filter by device status
@@ -29,7 +40,6 @@ export const getAllDevices = async (options: {
    * Search device
    *
    * Can search using:
-   * - AQMS device code
    * - Oizom device ID
    * - Device name
    * - Device type
@@ -37,40 +47,10 @@ export const getAllDevices = async (options: {
    */
   if (search) {
     where.OR = [
-      {
-        deviceCode: {
-          contains: search,
-          mode: "insensitive",
-        },
-      },
-
-      {
-        oizomDeviceId: {
-          contains: search,
-          mode: "insensitive",
-        },
-      },
-
-      {
-        name: {
-          contains: search,
-          mode: "insensitive",
-        },
-      },
-
-      {
-        deviceType: {
-          contains: search,
-          mode: "insensitive",
-        },
-      },
-
-      {
-        location: {
-          contains: search,
-          mode: "insensitive",
-        },
-      },
+      { oizomDeviceId: { contains: search, mode: "insensitive" } },
+      { name: { contains: search, mode: "insensitive" } },
+      { deviceType: { contains: search, mode: "insensitive" } },
+      { location: { contains: search, mode: "insensitive" } },
     ];
   }
 
@@ -110,35 +90,18 @@ export const getAllDevices = async (options: {
 /**
  * Get device by database ID
  */
-export const getDeviceById = async (deviceId: string) => {
-  const device = await prisma.device.findUnique({
-    where: {
-      id: deviceId,
-    },
-  });
+async function findDeviceOrThrow(where: Prisma.DeviceWhereInput) {
+  const device = await prisma.device.findFirst({ where });
 
   if (!device) {
     throw new NotFoundError("Device not found");
   }
 
   return device;
-};
+}
 
-/**
- * Get device by AQMS device code
- */
-export const getDeviceByCode = async (deviceCode: string) => {
-  const device = await prisma.device.findUnique({
-    where: {
-      deviceCode,
-    },
-  });
-
-  if (!device) {
-    throw new NotFoundError("Device not found");
-  }
-
-  return device;
+export const getDeviceById = async (deviceId: string, user: DeviceViewer) => {
+  return findDeviceOrThrow({ id: deviceId, ...getDeviceScope(user) });
 };
 
 /**
@@ -162,80 +125,48 @@ export const getDeviceByOizomId = async (oizomDeviceId: string) => {
  * Create a new device
  */
 export const createDevice = async (data: {
-  deviceCode: string;
-
+  userId: string;
   oizomDeviceId?: string;
-
   deviceType?: string;
-
   name: string;
-
   location?: string;
-
   latitude?: number;
-
   longitude?: number;
-
   status?: string;
 }) => {
-  /**
-   * Check whether AQMS
-   * device code already exists
-   */
-  const existingCode = await prisma.device.findUnique({
-    where: {
-      deviceCode: data.deviceCode,
-    },
+  const assignedUser = await prisma.user.findUnique({
+    where: { id: data.userId },
+    select: { id: true },
   });
 
-  if (existingCode) {
-    throw new ConflictError(
-      `Device with code ${data.deviceCode} already exists`,
-    );
+  if (!assignedUser) {
+    throw new NotFoundError("The selected user does not exist");
   }
 
-  /**
-   * Check whether Oizom Device ID
-   * already exists
-   *
-   * Only check when one has
-   * been provided.
-   */
   if (data.oizomDeviceId) {
-    const existingOizomDevice = await prisma.device.findUnique({
-      where: {
-        oizomDeviceId: data.oizomDeviceId,
-      },
+    const existingDevice = await prisma.device.findUnique({
+      where: { oizomDeviceId: data.oizomDeviceId },
     });
 
-    if (existingOizomDevice) {
+    if (existingDevice) {
       throw new ConflictError(
         `Oizom device ${data.oizomDeviceId} already exists`,
       );
     }
   }
 
-  const device = await prisma.device.create({
+  return prisma.device.create({
     data: {
-      deviceCode: data.deviceCode,
-
+      userId: assignedUser.id,
       oizomDeviceId: data.oizomDeviceId,
-
       deviceType: data.deviceType,
-
       name: data.name,
-
       location: data.location,
-
       latitude: data.latitude,
-
       longitude: data.longitude,
-
       status: data.status ?? "active",
     },
   });
-
-  return device;
 };
 
 /**
@@ -263,7 +194,7 @@ export const updateDevice = async (
   /**
    * Make sure device exists
    */
-  await getDeviceById(deviceId);
+  await findDeviceOrThrow({ id: deviceId });
 
   /**
    * If Oizom Device ID is changed,
@@ -324,7 +255,7 @@ export const deleteDevice = async (deviceId: string) => {
   /**
    * Make sure device exists
    */
-  await getDeviceById(deviceId);
+  await findDeviceOrThrow({ id: deviceId });
 
   await prisma.device.delete({
     where: {
@@ -342,33 +273,15 @@ export const deleteDevice = async (deviceId: string) => {
 /**
  * Get device statistics
  */
-export const getDeviceStats = async () => {
+export const getDeviceStats = async (user: DeviceViewer) => {
+  const scope = getDeviceScope(user);
+
   const [total, active, inactive, maintenance] = await Promise.all([
-    prisma.device.count(),
-
-    prisma.device.count({
-      where: {
-        status: "active",
-      },
-    }),
-
-    prisma.device.count({
-      where: {
-        status: "inactive",
-      },
-    }),
-
-    prisma.device.count({
-      where: {
-        status: "maintenance",
-      },
-    }),
+    prisma.device.count({ where: scope }),
+    prisma.device.count({ where: { ...scope, status: "active" } }),
+    prisma.device.count({ where: { ...scope, status: "inactive" } }),
+    prisma.device.count({ where: { ...scope, status: "maintenance" } }),
   ]);
 
-  return {
-    total,
-    active,
-    inactive,
-    maintenance,
-  };
+  return { total, active, inactive, maintenance };
 };

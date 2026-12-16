@@ -3,8 +3,6 @@ import api from "./api";
 export interface Device {
   id: string;
 
-  deviceCode: string;
-
   oizomDeviceId: string | null;
 
   deviceType: string | null;
@@ -42,7 +40,7 @@ export interface DeviceListResponse {
  * Data that can be updated
  * for a device.
  *
- * deviceCode is not included
+ * oizomDeviceId is not included
  * because the backend currently
  * does not allow it to be changed.
  */

@@ -225,60 +225,6 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
           </div>
         )}
 
-        {/* DEVICE CODE */}
-
-        <div
-          className="
-            flex
-            flex-col
-            gap-1.5
-          "
-        >
-          <label
-            className="
-              text-xs
-              font-medium
-              text-[#475467]
-            "
-          >
-            Device Code
-          </label>
-
-          <input
-            type="text"
-            value={device.deviceCode}
-            disabled
-            className="
-              h-[42px]
-
-              rounded-lg
-
-              border
-              border-[#e4e7ec]
-
-              bg-[#f8fafc]
-
-              px-3
-
-              text-[13px]
-              text-[#98a2b3]
-
-              outline-none
-
-              cursor-not-allowed
-            "
-          />
-
-          <span
-            className="
-              text-[11px]
-              text-[#98a2b3]
-            "
-          >
-            Device code cannot be changed.
-          </span>
-        </div>
-
         {/* OIZOM DEVICE ID */}
 
         <div

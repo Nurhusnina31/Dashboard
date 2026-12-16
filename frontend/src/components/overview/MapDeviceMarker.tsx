@@ -1,32 +1,19 @@
-import type {
-  DeviceData,
-} from "../../types/device"
-
+import type { Device } from "../../data/mockDevices";
 
 type MapDeviceMarkerProps = {
-
-  device:
-    DeviceData
-
+  device: Pick<Device, "name" | "location" | "status">;
 
   /*true when this device is currently selected from:
         - Devices -> View on Map*/
 
-  selected:
-    boolean
-
+  selected: boolean;
 
   /*Temporary Positioning - BACKEND / REAL MAP LATER*/
 
-  positionClassName:
-    string
+  positionClassName: string;
 
-
-  onClick:
-    () => void
-
-}
-
+  onClick: () => void;
+};
 
 function MapDeviceMarker({
   device,
@@ -34,28 +21,15 @@ function MapDeviceMarker({
   positionClassName,
   onClick,
 }: MapDeviceMarkerProps) {
-
-
   /*Device Status - BACKEND / API LATER*/
 
-  const isOnline =
-    device.status === "Online"
-
-
+  const isOnline = device.status === "Online";
 
   return (
-
     <button
       type="button"
-
-      onClick={
-        onClick
-      }
-
-      title={
-        `${device.name} - ${device.location}`
-      }
-
+      onClick={onClick}
+      title={`${device.name} - ${device.location}`}
       className={`
         absolute
 
@@ -86,7 +60,6 @@ function MapDeviceMarker({
 
         ${
           selected
-
             ? `
                 border-blue-500
                 ring-4
@@ -96,7 +69,6 @@ function MapDeviceMarker({
 
                 z-20
               `
-
             : `
                 border-slate-200
 
@@ -108,8 +80,6 @@ function MapDeviceMarker({
         ${positionClassName}
       `}
     >
-
-
       {/* Online/Offline Dot */}
 
       <span
@@ -122,13 +92,11 @@ function MapDeviceMarker({
 
           ${
             isOnline
-
               ? `
                   bg-green-600
 
                   shadow-[0_0_0_4px_rgba(22,163,74,0.15)]
                 `
-
               : `
                   bg-red-500
 
@@ -138,8 +106,6 @@ function MapDeviceMarker({
         `}
       />
 
-
-
       {/*Device Information*/}
 
       <div
@@ -147,7 +113,6 @@ function MapDeviceMarker({
           min-w-0
         "
       >
-
         <strong
           className="
             block
@@ -165,7 +130,6 @@ function MapDeviceMarker({
           {device.name}
         </strong>
 
-
         <small
           className="
             mt-px
@@ -181,14 +145,9 @@ function MapDeviceMarker({
         >
           {device.location}
         </small>
-
       </div>
-
-
     </button>
-
-  )
+  );
 }
 
-
-export default MapDeviceMarker
+export default MapDeviceMarker;

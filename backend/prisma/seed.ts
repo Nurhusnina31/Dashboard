@@ -57,22 +57,13 @@ async function main() {
   };
 
   const device = await prisma.device.upsert({
-    where: {
-      deviceCode: "AQMS-001",
-    },
-
+    where: { oizomDeviceId: deviceData.oizomDeviceId },
     update: deviceData,
-
-    create: {
-      deviceCode: "AQMS-001",
-
-      ...deviceData,
-    },
+    create: deviceData,
   });
 
   console.log(`Device created: ${device.name}`);
-
-  console.log(`Device Code: ${device.deviceCode}`);
+  console.log(`Oizom Device ID: ${device.oizomDeviceId}`);
 
   console.log(`Location: ${device.location}`);
 

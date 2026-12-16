@@ -32,17 +32,6 @@ import PollutionRose from "../../components/dashboard/PollutionRose";
 
 import ParameterTrendChart from "../../components/widgets/ParameterTrendChart";
 
-/* Format a Date as YYYY-MM-DD for <input type="date"> */
-function formatDateForInput(date: Date): string {
-  const year = date.getFullYear();
-
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
 function Dashboard() {
   const location = useLocation();
 
@@ -71,18 +60,8 @@ function Dashboard() {
 
   const [readingError, setReadingError] = useState<string | null>(null);
 
-  /* Default date range: yesterday -> today */
-  const [startDate, setStartDate] = useState(() => {
-    const yesterday = new Date();
-
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    return formatDateForInput(yesterday);
-  });
-
-  const [endDate, setEndDate] = useState(() => {
-    return formatDateForInput(new Date());
-  });
+  const today = formatReadingDate(new Date().toISOString());
+  const [historyDate, setHistoryDate] = useState(today);
 
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("aqi");
 
@@ -193,32 +172,31 @@ function Dashboard() {
   }, [selectedDevice]);
 
   /* Filter real backend readings using recordedAt. */
-  const filteredReadings = useMemo(() => {
-    return [...readings]
-      .filter((reading) => {
-        const readingDate = formatReadingDate(reading.recordedAt);
+  const sortedReadings = useMemo(
+    () =>
+      [...readings].sort(
+        (a, b) =>
+          new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime(),
+      ),
+    [readings],
+  );
 
-        return readingDate >= startDate && readingDate <= endDate;
-      })
-      .sort((a, b) => {
-        return (
-          new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime()
-        );
-      });
-  }, [readings, startDate, endDate]);
+  const todayReadings = sortedReadings.filter(
+    (reading) => formatReadingDate(reading.recordedAt) === today,
+  );
 
-  const latestReading =
-    filteredReadings.length > 0
-      ? filteredReadings[filteredReadings.length - 1]
-      : null;
+  const latestReading = todayReadings[todayReadings.length - 1] ?? null;
 
-  const dashboardReadings = [...filteredReadings].reverse().slice(0, 4);
+  const dashboardReadings = sortedReadings
+    .filter((reading) => formatReadingDate(reading.recordedAt) === historyDate)
+    .slice(-4)
+    .reverse();
 
   /*
    * Build chart points from the real backend Reading fields.
    * Missing/null readings are excluded from the graph.
    */
-  const chartData = filteredReadings
+  const chartData = todayReadings
     .map((reading) => ({
       time: formatReadingTime(reading.recordedAt),
 
@@ -338,10 +316,6 @@ function Dashboard() {
         selectedDevice={selectedDevice}
         onDeviceChange={setSelectedDevice}
         location={selectedDeviceData?.location ?? "-"}
-        startDate={startDate}
-        onStartDateChange={setStartDate}
-        endDate={endDate}
-        onEndDateChange={setEndDate}
         /*BACKEND / API LATER:*/
 
         lastUpdated={
@@ -390,11 +364,19 @@ function Dashboard() {
             readings={dashboardReadings}
             deviceName={selectedDeviceData?.name ?? "-"}
             location={selectedDeviceData?.location ?? "-"}
-            onViewAll={() =>
-              navigate(
-                `${basePath}/dashboard/readings?device=${selectedDevice}&startDate=${startDate}&endDate=${endDate}`,
-              )
-            }
+            historyDate={historyDate}
+            onHistoryDateChange={(value) => setHistoryDate(value || today)}
+            onViewAll={() => {
+              if (!selectedDevice) return;
+
+              const params = new URLSearchParams({
+                device: selectedDevice,
+                startDate: historyDate,
+                endDate: historyDate,
+              });
+
+              navigate(`${basePath}/dashboard/readings?${params.toString()}`);
+            }}
           />
         </div>
       </section>

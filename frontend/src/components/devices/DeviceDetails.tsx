@@ -255,7 +255,7 @@ function DeviceDetails({
             text-[#98a2b3]
           "
         >
-          {device.deviceCode}
+          {device.oizomDeviceId ?? "No device ID available"}
         </span>
       </div>
 
@@ -269,41 +269,6 @@ function DeviceDetails({
           flex-col
         "
       >
-        {/* DEVICE CODE */}
-
-        <div
-          className="
-            flex
-            min-h-12
-
-            items-center
-            justify-between
-            gap-[15px]
-
-            border-b
-            border-[#f1f3f6]
-          "
-        >
-          <span
-            className="
-              text-xs
-              text-[#667085]
-            "
-          >
-            Device Code
-          </span>
-
-          <strong
-            className="
-              text-[13px]
-              font-semibold
-              text-[#344054]
-            "
-          >
-            {device.deviceCode}
-          </strong>
-        </div>
-
         {/* OIZOM DEVICE ID */}
 
         <div

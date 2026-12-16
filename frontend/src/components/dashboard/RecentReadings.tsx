@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import type { Reading } from "../../services/reading.service";
 
 import ReadingRow from "../readings/ReadingRow";
+import DateFilter from "../widgets/filters/DateFilter";
 
 type RecentReadingsProps = {
   readings: Reading[];
@@ -10,6 +11,8 @@ type RecentReadingsProps = {
   deviceName?: string;
 
   location?: string;
+  historyDate: string;
+  onHistoryDateChange: (value: string) => void;
 
   onViewAll: () => void;
 };
@@ -18,6 +21,8 @@ function RecentReadings({
   readings,
   deviceName = "-",
   location = "-",
+  historyDate,
+  onHistoryDateChange,
   onViewAll,
 }: RecentReadingsProps) {
   return (
@@ -73,9 +78,18 @@ function RecentReadings({
           </p>
         </div>
 
-        <button
-          type="button"
-          className="
+        <div className="flex max-w-full flex-wrap items-end gap-2">
+          <DateFilter
+            label="Date"
+            value={historyDate}
+            onChange={onHistoryDateChange}
+            size="sm"
+            className="w-[150px] max-w-full"
+          />
+
+          <button
+            type="button"
+            className="
             inline-flex
             h-9
             cursor-pointer
@@ -99,11 +113,12 @@ function RecentReadings({
             transition-all
             duration-200
           "
-          onClick={onViewAll}
-        >
-          View all readings
-          <ArrowRight size={15} />
-        </button>
+            onClick={onViewAll}
+          >
+            View all readings
+            <ArrowRight size={15} />
+          </button>
+        </div>
       </div>
 
       <div

@@ -28,6 +28,7 @@ model User {
   updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   userRole UserRole?
+  assignedDevices Device[]
 
   @@index([isActive], name: "idx_users_active")
   @@map("users")
@@ -67,7 +68,6 @@ model UserRole {
 // ============================================================================
 model Device {
   id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  deviceCode    String   @unique @map("device_code") @db.VarChar(50)
   oizomDeviceId String?  @unique @map("oizom_device_id") @db.VarChar(100)
   deviceType    String?  @map("device_type") @db.VarChar(100)
   name          String   @db.VarChar(255)
@@ -79,8 +79,12 @@ model Device {
   updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   // Relations
+    userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
   readings Reading[]
 
+  @@index([userId], map: "idx_devices_user")
   @@map("devices")
 }
 

@@ -1,8 +1,6 @@
 export interface DeviceData {
   id: string;
 
-  deviceCode: string;
-
   oizomDeviceId: string | null;
 
   deviceType: string | null;

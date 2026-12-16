@@ -175,7 +175,7 @@ function DashboardRealtimeSection({
             text-[#98a2b3]
           "
         >
-          No readings available for this device and date range.
+          No readings recorded today for this device. Please check back later.
         </div>
       )}
     </div>
