@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import { Wind } from "lucide-react";
 
-function WindRose() {
+function WindRose({ legend }: { legend: ReactNode }) {
   return (
     <div
       className="
@@ -222,6 +223,7 @@ function WindRose() {
           "
         />
       </div>
+      <div className="mt-4">{legend}</div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Activity } from "lucide-react";
 
 import {
@@ -11,7 +12,7 @@ import {
 
 import { pollutionRoseData } from "../../data/mockDashboard";
 
-function PollutionRose() {
+function PollutionRose({ legend }: { legend: ReactNode }) {
   return (
     <div
       className="
@@ -123,154 +124,8 @@ function PollutionRose() {
           </ResponsiveContainer>
         </div>
 
-        {/* =====================================
-            POLLUTION STATUS LEGEND
-        ====================================== */}
-
-        <div
-          className="
-            flex
-            flex-col
-
-            gap-[9px]
-          "
-        >
-          {/* DANGEROUS */}
-
-          <span
-            className="
-              flex
-              items-center
-
-              gap-2
-
-              text-[11px]
-              text-[#667085]
-            "
-          >
-            <i
-              className="
-                h-2
-                w-2
-                shrink-0
-
-                rounded-full
-
-                bg-[#111827]
-              "
-            />
-            Dangerous
-          </span>
-
-          {/* VERY UNHEALTHY */}
-
-          <span
-            className="
-              flex
-              items-center
-
-              gap-2
-
-              text-[11px]
-              text-[#667085]
-            "
-          >
-            <i
-              className="
-                h-2
-                w-2
-                shrink-0
-
-                rounded-full
-
-                bg-[#ef4444]
-              "
-            />
-            Very Unhealthy
-          </span>
-
-          {/* UNHEALTHY */}
-
-          <span
-            className="
-              flex
-              items-center
-
-              gap-2
-
-              text-[11px]
-              text-[#667085]
-            "
-          >
-            <i
-              className="
-                h-2
-                w-2
-                shrink-0
-
-                rounded-full
-
-                bg-[#f59e0b]
-              "
-            />
-            Unhealthy
-          </span>
-
-          {/* MODERATE */}
-
-          <span
-            className="
-              flex
-              items-center
-
-              gap-2
-
-              text-[11px]
-              text-[#667085]
-            "
-          >
-            <i
-              className="
-                h-2
-                w-2
-                shrink-0
-
-                rounded-full
-
-                bg-[#6366f1]
-              "
-            />
-            Moderate
-          </span>
-
-          {/* GOOD */}
-
-          <span
-            className="
-              flex
-              items-center
-
-              gap-2
-
-              text-[11px]
-              text-[#667085]
-            "
-          >
-            <i
-              className="
-                h-2
-                w-2
-                shrink-0
-
-                rounded-full
-
-                bg-[#22c55e]
-              "
-            />
-            Good
-          </span>
-        </div>
       </div>
+      <div className="mt-4">{legend}</div>
     </div>
   );
 }

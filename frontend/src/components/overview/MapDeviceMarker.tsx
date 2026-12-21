@@ -1,4 +1,4 @@
-import type { Device } from "../../data/mockDevices";
+import type { Device } from "../../services/device.service";
 
 type MapDeviceMarkerProps = {
   device: Pick<Device, "name" | "location" | "status">;
@@ -23,13 +23,14 @@ function MapDeviceMarker({
 }: MapDeviceMarkerProps) {
   /*Device Status - BACKEND / API LATER*/
 
-  const isOnline = device.status === "Online";
+  const isActive = device.status === "active";
+  const location = device.location ?? "No location";
 
   return (
     <button
       type="button"
       onClick={onClick}
-      title={`${device.name} - ${device.location}`}
+      title={`${device.name} - ${location}`}
       className={`
         absolute
 
@@ -91,7 +92,7 @@ function MapDeviceMarker({
           rounded-full
 
           ${
-            isOnline
+            isActive
               ? `
                   bg-green-600
 
@@ -143,7 +144,7 @@ function MapDeviceMarker({
             text-[#98a2b3]
           "
         >
-          {device.location}
+          {location}
         </small>
       </div>
     </button>

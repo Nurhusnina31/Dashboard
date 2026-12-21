@@ -4,9 +4,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import { metricInformation } from "../../data/mockDashboard";
 
-import { mockThresholds } from "../../data/mockThresholds";
+import { useThresholds } from "../../hooks/useThresholds";
 
-import type { MetricKey, ReadingStatus } from "../../data/mockDashboard";
+import type { MetricKey } from "../../data/mockDashboard";
 
 import { getDevices, type Device } from "../../services/device.service";
 
@@ -31,6 +31,7 @@ import WindRose from "../../components/dashboard/WindRose";
 import PollutionRose from "../../components/dashboard/PollutionRose";
 
 import ParameterTrendChart from "../../components/widgets/ParameterTrendChart";
+import ThresholdLegend from "../../components/widgets/ThresholdLegend";
 
 function Dashboard() {
   const location = useLocation();
@@ -65,7 +66,14 @@ function Dashboard() {
 
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("aqi");
 
-  const selectedThresholds = mockThresholds[selectedMetric] ?? [];
+  const { thresholds, failedMetrics, windBands, windFailed, isLoading: isLoadingThresholds } =
+    useThresholds(true);
+
+  function thresholdMessage(failed: boolean) {
+    if (isLoadingThresholds) return "Loading thresholds...";
+    return failed ? "Unable to load thresholds." : undefined;
+  }
+  const selectedThresholds = thresholds[selectedMetric] ?? [];
 
   const selectedDeviceData = devices.find(
     (device) => device.id === selectedDevice,
@@ -225,18 +233,6 @@ function Dashboard() {
     "h2s",
   ];
 
-  const thresholdDotStyles: Record<ReadingStatus, string> = {
-    Good: "bg-[#22c55e]",
-
-    Moderate: "bg-[#6366f1]",
-
-    Unhealthy: "bg-[#f59e0b]",
-
-    "Very Unhealthy": "bg-[#ef4444]",
-
-    Dangerous: "bg-[#111827]",
-  };
-
   return (
     <div
       className="
@@ -354,6 +350,7 @@ function Dashboard() {
 
           <DashboardRealtimeSection
             reading={latestReading}
+            thresholds={thresholds}
             selectedMetric={selectedMetric}
             onMetricSelect={setSelectedMetric}
           />
@@ -499,115 +496,25 @@ function Dashboard() {
           </div>
         </div>
 
-        <div
-          className="
-            grid
-
-            grid-cols-[minmax(0,1fr)_170px]
-
-            gap-5
-
-            max-[900px]:grid-cols-1
-          "
-        >
-          {/* Parameter trend chart- BACKEND / API LATER */}
-
+        <div className="grid min-w-0 gap-3">
           <ParameterTrendChart
             data={chartData}
             label={currentMetric.label}
             unit={currentMetric.unit}
-            containerClassName="
-              h-[280px]
-              p-[14px]
-            "
+            containerClassName="h-[280px] p-[14px]"
           />
 
-          {/* Status legend- BACKEND / API LATER */}
-
-          <div
-            className="
-              flex
-              flex-col
-
-              px-2
-              py-3
-            "
-          >
-            <h3
-              className="
-                mb-[14px]
-
-                text-xs
-                font-semibold
-                text-[#475467]
-              "
-            >
-              Threshold
-            </h3>
-
-            {selectedThresholds.length > 0 ? (
-              [...selectedThresholds].reverse().map((threshold) => (
-                <span
-                  key={threshold.status}
-                  className="
-                            mb-[7px]
-
-                            grid
-
-                            grid-cols-[8px_78px_1fr]
-
-                            items-center
-
-                            gap-2
-                          "
-                >
-                  <i
-                    className={`
-                              h-[7px]
-                              w-[7px]
-
-                              rounded-full
-
-                              ${thresholdDotStyles[threshold.status]}
-                            `}
-                  />
-
-                  <strong
-                    className="
-                              text-[11px]
-                              font-semibold
-                              text-[#344054]
-                            "
-                  >
-                    {threshold.min}
-                    {" - "}
-                    {threshold.max}
-                  </strong>
-
-                  <small
-                    className="
-                              text-[11px]
-                              text-[#667085]
-                            "
-                  >
-                    {threshold.status}
-                  </small>
-                </span>
-              ))
-            ) : (
-              <p
-                className="
-                      m-0
-
-                      text-[11px]
-                      leading-5
-                      text-[#98a2b3]
-                    "
-              >
-                Threshold information will be available from parameter data.
-              </p>
-            )}
-          </div>
+          {selectedThresholds.length > 0 ? (
+            <ThresholdLegend bands={selectedThresholds} metricLabel={currentMetric.label} />
+          ) : (
+            <p className="m-0 text-xs text-slate-500" role="status">
+              {isLoadingThresholds
+                ? "Loading thresholds..."
+                : failedMetrics.includes(selectedMetric)
+                  ? "Unable to load thresholds."
+                  : "No thresholds configured for this parameter."}
+            </p>
+          )}
         </div>
       </section>
 
@@ -625,9 +532,26 @@ function Dashboard() {
     max-[650px]:grid-cols-1
   "
       >
-        <WindRose />
+        <WindRose
+          legend={
+            <ThresholdLegend
+              bands={windBands}
+              metricLabel="Wind speed (m/s)"
+              variant="speed"
+              emptyMessage={thresholdMessage(windFailed)}
+            />
+          }
+        />
 
-        <PollutionRose />
+        <PollutionRose
+          legend={
+            <ThresholdLegend
+              bands={thresholds.aqi ?? []}
+              metricLabel="AQI"
+              emptyMessage={thresholdMessage(failedMetrics.includes("aqi"))}
+            />
+          }
+        />
       </section>
     </div>
   );

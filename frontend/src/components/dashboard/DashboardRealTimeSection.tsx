@@ -2,7 +2,7 @@ import type { MetricKey } from "../../data/mockDashboard";
 
 import { metricInformation } from "../../data/mockDashboard";
 
-import { mockThresholds } from "../../data/mockThresholds";
+import type { ThresholdsByMetric } from "../../services/threshold.service";
 
 import type { Reading } from "../../services/reading.service";
 
@@ -11,6 +11,7 @@ import { getReadingMetricValue } from "../../utils/reading.utils";
 import RealtimeReadingCard from "../widgets/realtimeReadingCard";
 
 type DashboardRealtimeSectionProps = {
+  thresholds: ThresholdsByMetric;
   reading: Reading | null;
 
   selectedMetric: MetricKey;
@@ -19,6 +20,7 @@ type DashboardRealtimeSectionProps = {
 };
 
 function DashboardRealtimeSection({
+  thresholds,
   reading,
   selectedMetric,
   onMetricSelect,
@@ -156,7 +158,7 @@ function DashboardRealtimeSection({
                 label={info.label}
                 unit={info.unit}
                 value={value}
-                thresholds={mockThresholds[metric] ?? []}
+                thresholds={thresholds[metric] ?? []}
                 selected={selectedMetric === metric}
                 onClick={() => onMetricSelect(metric)}
               />

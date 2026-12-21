@@ -1,16 +1,6 @@
 import type { MetricKey, ReadingStatus } from "../../data/mockDashboard";
 
-/*
-  Threshold structure used by this card.
-
-  We define it here because ThresholdLevel is
-  not exported from mockDashboard.ts.
-*/
-type ThresholdLevel = {
-  min: number;
-  max: number;
-  status: ReadingStatus;
-};
+import type { ThresholdBand } from "../../services/threshold.service";
 
 type RealtimeReadingCardProps = {
   metric: MetricKey;
@@ -24,7 +14,7 @@ type RealtimeReadingCardProps = {
   */
   value: number | null;
 
-  thresholds?: ThresholdLevel[];
+  thresholds?: ThresholdBand[];
 
   selected?: boolean;
 
@@ -56,63 +46,19 @@ function RealtimeReadingCard({
 
   const formattedValue = hasValue ? value.toFixed(2) : "-";
 
-  /*
-    =====================================
-    GET CONDITION
-    =====================================
-  */
-
-  const getCondition = (): ReadingStatus | null => {
-    /*
-      If there is no sensor value,
-      there cannot be a health condition.
-    */
-    if (!hasValue || thresholds.length === 0) {
-      return null;
-    }
-
-    const matchedThreshold = thresholds.find(
-      (threshold) => value >= threshold.min && value <= threshold.max,
-    );
-
-    return matchedThreshold?.status ?? null;
-  };
-
-  /*
-    =====================================
-    RING PROGRESS
-    =====================================
-  */
+  // Each band includes its lower edge and excludes its upper edge.
+  const levelIndex = value === null ? -1 : thresholds.findIndex(
+    ({ minInclusive, maxExclusive }) =>
+      value >= minInclusive && (maxExclusive === null || value < maxExclusive),
+  );
+  const band = thresholds[levelIndex];
 
   const getProgress = () => {
-    /*
-      No measurement = no progress.
-    */
-    if (!hasValue || thresholds.length === 0) {
-      return 0;
-    }
+    if (value === null || !band) return 0;
+    if (band.maxExclusive === null) return 100;
 
-    const levelIndex = thresholds.findIndex(
-      (threshold) => value >= threshold.min && value <= threshold.max,
-    );
-
-    if (levelIndex === -1) {
-      const lastThreshold = thresholds[thresholds.length - 1];
-
-      return value > lastThreshold.max ? 100 : 0;
-    }
-
-    const currentLevel = thresholds[levelIndex];
-
-    const range = currentLevel.max - currentLevel.min;
-
-    const positionInRange = range > 0 ? (value - currentLevel.min) / range : 0;
-
-    const sectionSize = 100 / thresholds.length;
-
-    const progress = levelIndex * sectionSize + positionInRange * sectionSize;
-
-    return Math.min(100, Math.max(0, progress));
+    const position = (value - band.minInclusive) / (band.maxExclusive - band.minInclusive);
+    return ((levelIndex + position) / thresholds.length) * 100;
   };
 
   /*
@@ -178,7 +124,7 @@ function RealtimeReadingCard({
     },
   };
 
-  const condition = getCondition();
+  const condition = band?.status;
 
   const progress = getProgress();
 

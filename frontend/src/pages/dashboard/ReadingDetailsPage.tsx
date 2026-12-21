@@ -11,7 +11,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { metricInformation } from "../../data/mockDashboard";
 
-import { mockThresholds } from "../../data/mockThresholds";
+import { useThresholds } from "../../hooks/useThresholds";
 
 import type { MetricKey, ReadingStatus } from "../../data/mockDashboard";
 
@@ -45,6 +45,7 @@ function formatEnvironmentalValue(value: unknown, unit: string): string {
 }
 
 function ReadingDetails() {
+  const { thresholds } = useThresholds();
   const navigate = useNavigate();
 
   const location = useLocation();
@@ -370,7 +371,7 @@ function ReadingDetails() {
                 label={info.label}
                 unit={info.unit}
                 value={value}
-                thresholds={mockThresholds[metric] ?? []}
+                thresholds={thresholds[metric] ?? []}
                 selected={selectedMetric === metric}
                 onClick={() => setSelectedMetric(metric)}
               />

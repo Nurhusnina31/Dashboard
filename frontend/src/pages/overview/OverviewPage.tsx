@@ -1,10 +1,6 @@
-import {
-  useState,
-} from "react"
+import { useEffect, useState } from "react";
 
-import {
-  useSearchParams,
-} from "react-router-dom"
+import { useSearchParams } from "react-router-dom";
 
 import {
   Bell,
@@ -13,237 +9,162 @@ import {
   TriangleAlert,
   MapPin,
   X,
-} from "lucide-react"
+} from "lucide-react";
+//call existing API - /api/devices
+import { getDevices, type Device } from "../../services/device.service";
 
-import {
-  devices,
-} from "../../data/mockDevices"
+import SummaryCard from "../../components/overview/SummaryCard";
 
-import SummaryCard
-  from "../../components/overview/SummaryCard"
+import MapDeviceMarker from "../../components/overview/MapDeviceMarker";
 
-import MapDeviceMarker
-  from "../../components/overview/MapDeviceMarker"
+import SearchInput from "../../components/widgets/filters/SearchInput";
 
-import SearchInput
-  from "../../components/widgets/filters/SearchInput"
-
-import SelectFilter
-  from "../../components/widgets/filters/SelectFilter"
-
+import SelectFilter from "../../components/widgets/filters/SelectFilter";
 
 function Overview() {
+  const [devices, setDevices] = useState<Device[]>([]);
+  const [isLoadingDevices, setIsLoadingDevices] = useState(true);
+  const [deviceError, setDeviceError] = useState<string | null>(null);
 
+  useEffect(() => {
+    let cancelled = false;
 
-  {/*URL Parameter: /overview?device=PD001 - backend later*/}
+    async function loadDevices() {
+      try {
+        const limit = 100;
+        const firstPage = await getDevices({ page: 1, limit });
+        const allDevices = [...firstPage.devices];
 
-  const [
-    searchParams,
-    setSearchParams,
-  ] =
-    useSearchParams()
+        for (let page = 2; page <= firstPage.pagination.totalPages; page++) {
+          if (cancelled) return;
 
+          const result = await getDevices({ page, limit });
+          allDevices.push(...result.devices);
+        }
 
+        if (!cancelled) {
+          setDevices(allDevices);
+        }
+      } catch {
+        if (!cancelled) {
+          setDeviceError("Unable to load devices.");
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingDevices(false);
+        }
+      }
+    }
 
-  const selectedDeviceId =
-    searchParams.get(
-      "device"
-    )
+    void loadDevices();
 
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  {
+    /*URL Parameter: /overview?device=PD001 - backend later*/
+  }
+
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const selectedDeviceId = searchParams.get("device");
 
   /*Search -BACKEND / API LATER
     CURRENT:
     Filters mock devices shown on map.*/
-  const [
-    search,
-    setSearch,
-  ] =
-    useState("")
+  const [search, setSearch] = useState("");
 
+  {
+    /*Device Filter*/
+  }
 
-
-  {/*Device Filter*/}
-
-  const [
-    deviceFilter,
-    setDeviceFilter,
-  ] =
-    useState("All")
-
-
+  const [deviceFilter, setDeviceFilter] = useState("All");
 
   /*Selected Device- BACKEND / API LATER*/
 
-  const selectedDevice =
-    devices.find(
-      (device) =>
-        device.id ===
-        selectedDeviceId
-    )
+  const selectedDevice = devices.find(
+    (device) => device.id === selectedDeviceId,
+  );
 
+  {
+    /*Filter Devices- The devices are used for markers
+    shown on the temporary map.*/
+  }
 
+  const visibleDevices = devices.filter((device) => {
+    const searchText = search.trim().toLowerCase();
 
-  {/*Filter Devices- The devices are used for markers
-    shown on the temporary map.*/}
+    const matchesSearch =
+      searchText === "" ||
+      device.id.toLowerCase().includes(searchText) ||
+      device.name.toLowerCase().includes(searchText) ||
+      (device.location ?? "").toLowerCase().includes(searchText);
 
-  const visibleDevices =
-    devices.filter(
-      (device) => {
+    const matchesDevice = deviceFilter === "All" || device.id === deviceFilter;
 
-        const searchText =
-          search
-            .trim()
-            .toLowerCase()
-
-
-        const matchesSearch =
-          searchText === "" ||
-
-          device.id
-            .toLowerCase()
-            .includes(
-              searchText
-            ) ||
-
-          device.name
-            .toLowerCase()
-            .includes(
-              searchText
-            ) ||
-
-          device.location
-            .toLowerCase()
-            .includes(
-              searchText
-            )
-
-
-        const matchesDevice =
-          deviceFilter === "All" ||
-          device.id ===
-            deviceFilter
-
-
-        return (
-          matchesSearch &&
-          matchesDevice
-        )
-
-      }
-    )
-
-
+    return matchesSearch && matchesDevice;
+  });
 
   /*Device summary - BACKEND / API LATER */
 
-  const totalDevices =
-    devices.length
+  const totalDevices = devices.length;
 
+  const activeDevices = devices.filter(
+    (device) => device.status === "active",
+  ).length;
 
-  const activeDevices =
-    devices.filter(
-      (device) =>
-        device.status ===
-        "Online"
-    ).length
+  {
+    /*Temporary alert count - BACKEND / API LATER*/
+  }
 
+  const activeAlerts = 1;
 
+  const recentAlerts = 2;
 
-  {/*Temporary alert count - BACKEND / API LATER*/}
-
-  const activeAlerts =
-    1
-
-
-  const recentAlerts =
-    2
-
-
-
-  {/*Clear Selected Devices*/}
+  {
+    /*Clear Selected Devices*/
+  }
 
   const clearSelectedDevice = () => {
+    const newParams = new URLSearchParams(searchParams);
 
-    const newParams =
-      new URLSearchParams(
-        searchParams
-      )
+    newParams.delete("device");
 
+    setSearchParams(newParams, {
+      replace: true,
+    });
+  };
 
-    newParams.delete(
-      "device"
-    )
-
-
-    setSearchParams(
-      newParams,
-      {
-        replace: true,
-      }
-    )
-
+  {
+    /*Select Device on Map*/
   }
 
+  const selectDevice = (deviceId: string) => {
+    const newParams = new URLSearchParams(searchParams);
 
+    newParams.set("device", deviceId);
 
-  {/*Select Device on Map*/}
+    setSearchParams(newParams, {
+      replace: true,
+    });
+  };
 
-  const selectDevice = (
-    deviceId: string
-  ) => {
-
-    const newParams =
-      new URLSearchParams(
-        searchParams
-      )
-
-
-    newParams.set(
-      "device",
-      deviceId
-    )
-
-
-    setSearchParams(
-      newParams,
-      {
-        replace: true,
-      }
-    )
-
+  {
+    /*Device Filter Change*/
   }
 
+  const handleDeviceFilterChange = (value: string) => {
+    setDeviceFilter(value);
 
-
-  {/*Device Filter Change*/}
-
-  const handleDeviceFilterChange = (
-    value: string
-  ) => {
-
-    setDeviceFilter(
-      value
-    )
-
-
-    if (
-      value !== "All"
-    ) {
-
-      selectDevice(
-        value
-      )
-
+    if (value !== "All") {
+      selectDevice(value);
     }
-
-  }
-
-
+  };
 
   /*Temporary marker position- BACKEND / REAL MAP LATER*/
 
   const markerPositions = [
-
     `
       top-[23%]
       left-[40%]
@@ -264,13 +185,9 @@ function Overview() {
 
       max-[650px]:right-[8%]
     `,
-
-  ]
-
-
+  ];
 
   return (
-
     <div
       className="
         min-h-screen
@@ -286,8 +203,6 @@ function Overview() {
         max-[650px]:p-[18px]
       "
     >
-
-
       {/* Overview Control*/}
 
       <div
@@ -304,34 +219,20 @@ function Overview() {
           max-[800px]:items-stretch
         "
       >
-
-
         {/*Search part*/}
 
         <SearchInput
-
-          value={
-            search
-          }
-
-          onChange={
-            setSearch
-          }
-
+          value={search}
+          onChange={setSearch}
           placeholder="Search devices or sites..."
-
           size="lg"
-
           className="
             max-w-[620px]
             flex-1
 
             max-[800px]:max-w-none
           "
-
         />
-
-
 
         {/* Device Filter*/}
 
@@ -344,54 +245,33 @@ function Overview() {
             max-[800px]:flex-wrap
           "
         >
-
           {/*BACKEND / API LATER:*/}
 
           <SelectFilter
-
-            value={
-              deviceFilter
-            }
-
-            onChange={
-              handleDeviceFilterChange
-            }
-
+            value={deviceFilter}
+            onChange={handleDeviceFilterChange}
             options={[
               {
                 value: "All",
                 label: "All Devices",
               },
 
-              ...devices.map(
-                (device) => ({
-                  value:
-                    device.id,
+              ...devices.map((device) => ({
+                value: device.id,
 
-                  label:
-                    device.name,
-                })
-              ),
+                label: device.name,
+              })),
             ]}
-
             size="lg"
-
             ariaLabel="Filter by device"
-
             className="
               min-w-[145px]
 
               max-[650px]:w-full
             "
-
           />
-
         </div>
-
-
       </div>
-
-
 
       {/* Summary Card*/}
 
@@ -409,92 +289,39 @@ function Overview() {
           max-[650px]:grid-cols-1
         "
       >
-
-
         <SummaryCard
-
           title="Total Devices"
-
-          value={
-            totalDevices
-          }
-
+          value={totalDevices}
           description="All registered devices"
-
-          icon={
-            RadioTower
-          }
-
+          icon={RadioTower}
           variant="blue"
-
         />
 
-
-
         <SummaryCard
-
           title="Active Devices"
-
-          value={
-            activeDevices
-          }
-
+          value={activeDevices}
           description="All systems operational"
-
-          icon={
-            MonitorCheck
-          }
-
+          icon={MonitorCheck}
           variant="green"
-
           showStatusDot
-
         />
 
-
-
         <SummaryCard
-
           title="Alerts"
-
-          value={
-            activeAlerts
-          }
-
+          value={activeAlerts}
           description="Requires attention"
-
-          icon={
-            TriangleAlert
-          }
-
+          icon={TriangleAlert}
           variant="red"
-
         />
-
-
 
         <SummaryCard
-
           title="Recent Alerts"
-
-          value={
-            recentAlerts
-          }
-
+          value={recentAlerts}
           description="In the last 7 days"
-
-          icon={
-            Bell
-          }
-
+          icon={Bell}
           variant="violet"
-
         />
-
-
       </section>
-
-
 
       {/* Map*/}
 
@@ -503,7 +330,6 @@ function Overview() {
           w-full
         "
       >
-
         <div
           className="
             w-full
@@ -520,8 +346,6 @@ function Overview() {
             shadow-[0_2px_8px_rgba(15,23,42,0.04)]
           "
         >
-
-
           {/*Map Header */}
 
           <div
@@ -537,7 +361,6 @@ function Overview() {
               max-[500px]:items-start
             "
           >
-
             <div
               className="
                 flex
@@ -546,7 +369,6 @@ function Overview() {
                 gap-2.5
               "
             >
-
               <div
                 className="
                   flex
@@ -563,16 +385,10 @@ function Overview() {
                   text-blue-600
                 "
               >
-
-                <MapPin
-                  size={20}
-                />
-
+                <MapPin size={20} />
               </div>
 
-
               <div>
-
                 <h3
                   className="
                     m-0
@@ -585,7 +401,6 @@ function Overview() {
                   Map View
                 </h3>
 
-
                 <p
                   className="
                     mt-[3px]
@@ -597,12 +412,8 @@ function Overview() {
                 >
                   Live Sensor Data Overview
                 </p>
-
               </div>
-
             </div>
-
-
 
             {/* Real time badge */}
 
@@ -626,7 +437,6 @@ function Overview() {
                 text-green-600
               "
             >
-
               <span
                 className="
                   h-[7px]
@@ -637,22 +447,15 @@ function Overview() {
                   bg-green-600
                 "
               />
-
               Real-Time
-
             </div>
-
           </div>
-
-
 
           {/*Selected Device Information*/}
 
-          {
-            selectedDevice && (
-
-              <div
-                className="
+          {selectedDevice && (
+            <div
+              className="
                   mb-3
 
                   flex
@@ -676,10 +479,9 @@ function Overview() {
 
                   max-[600px]:items-start
                 "
-              >
-
-                <div
-                  className="
+            >
+              <div
+                className="
                     flex
                     min-w-0
 
@@ -689,69 +491,48 @@ function Overview() {
                     gap-x-3
                     gap-y-1
                   "
-                >
-
-                  <strong
-                    className="
+              >
+                <strong
+                  className="
                       text-blue-700
                     "
-                  >
-                    {selectedDevice.name}
-                  </strong>
+                >
+                  {selectedDevice.name}
+                </strong>
 
-
-                  <span
-                    className="
+                <span
+                  className="
                       text-slate-500
                     "
-                  >
+                >
+                  {selectedDevice.oizomDeviceId ?? "No Oizom ID"}
+                  {" • "}
+                  {selectedDevice.location ?? "No location"}
+                </span>
 
-                    {selectedDevice.id}
-
-                    {" • "}
-
-                    {selectedDevice.location}
-
-                  </span>
-
-
-                  <span
-                    className={
-                      selectedDevice.status ===
-                      "Online"
-
-                        ? `
+                <span
+                  className={
+                    selectedDevice.status === "active"
+                      ? `
                             font-medium
                             text-green-600
                           `
-
-                        : `
+                      : `
                             font-medium
                             text-red-500
                           `
-                    }
-                  >
-
-                    {selectedDevice.status}
-
-                  </span>
-
-                </div>
-
-
-
-                <button
-                  type="button"
-
-                  title="Clear selected device"
-
-                  aria-label="Clear selected device"
-
-                  onClick={
-                    clearSelectedDevice
                   }
+                >
+                  {selectedDevice.status}
+                </span>
+              </div>
 
-                  className="
+              <button
+                type="button"
+                title="Clear selected device"
+                aria-label="Clear selected device"
+                onClick={clearSelectedDevice}
+                className="
                     flex
                     h-[30px]
                     w-[30px]
@@ -776,20 +557,11 @@ function Overview() {
                     hover:bg-blue-100
                     hover:text-blue-800
                   "
-                >
-
-                  <X
-                    size={17}
-                  />
-
-                </button>
-
-              </div>
-
-            )
-          }
-
-
+              >
+                <X size={17} />
+              </button>
+            </div>
+          )}
 
           {/* Temporary map- BACKEND / REAL MAP LATER*/}
 
@@ -816,7 +588,6 @@ function Overview() {
               max-[650px]:h-[320px]
             "
           >
-
             <p
               className="
                 text-[26px]
@@ -827,71 +598,31 @@ function Overview() {
               Map
             </p>
 
-
-
             {/* Device marker */}
 
-            {
-              visibleDevices.map(
-                (
-                  device,
-                  index
-                ) => {
+            {visibleDevices.map((device, index) => {
+              {
+                /*BACKEND / REAL MAP LATER*/
+              }
 
+              const position = markerPositions[index % markerPositions.length];
 
-                  {/*BACKEND / REAL MAP LATER*/}
-
-                  const position =
-                    markerPositions[
-                      index %
-                      markerPositions.length
-                    ]
-
-
-                  return (
-
-                    <MapDeviceMarker
-
-                      key={
-                        device.id
-                      }
-
-                      device={
-                        device
-                      }
-
-                      selected={
-                        selectedDeviceId ===
-                        device.id
-                      }
-
-                      positionClassName={
-                        position
-                      }
-
-                      onClick={() =>
-                        selectDevice(
-                          device.id
-                        )
-                      }
-
-                    />
-
-                  )
-
-                }
-              )
-            }
-
-
+              return (
+                <MapDeviceMarker
+                  key={device.id}
+                  device={device}
+                  selected={selectedDeviceId === device.id}
+                  positionClassName={position}
+                  onClick={() => selectDevice(device.id)}
+                />
+              );
+            })}
 
             {/* Search empty state */}
 
-            {
-              visibleDevices.length === 0 && (
-
-                <div
-                  className="
+            {visibleDevices.length === 0 && (
+              <div
+                className="
                     absolute
 
                     bottom-6
@@ -914,26 +645,18 @@ function Overview() {
 
                     shadow-sm
                   "
-                >
-                  No matching devices found.
-                </div>
-
-              )
-            }
-
-
+              >
+                {deviceError ??
+                  (isLoadingDevices
+                    ? "Loading devices..."
+                    : "No matching devices found.")}
+              </div>
+            )}
           </div>
-
-
         </div>
-
       </section>
-
-
     </div>
-
-  )
+  );
 }
 
-
-export default Overview
+export default Overview;
