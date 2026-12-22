@@ -119,7 +119,7 @@ function ProfileInformation({
               text-[#98a2b3]
             "
           >
-            User Account
+            {profile.role === "admin" ? "Administrator Account" : "User Account"}
           </span>
 
         </div>
@@ -268,7 +268,7 @@ function ProfileInformation({
                   text-[#344054]
                 "
               >
-                {profile.companyName}
+                {profile.companyName || "Not set"}
               </strong>
 
             </div>
@@ -376,7 +376,7 @@ function ProfileInformation({
                   text-[#344054]
                 "
               >
-                {profile.organizationName}
+                {profile.organizationName || "Not set"}
               </strong>
 
             </div>
@@ -430,7 +430,7 @@ function ProfileInformation({
                   text-[#344054]
                 "
               >
-                {profile.contact}
+                {profile.contact || "Not set"}
               </strong>
 
             </div>
@@ -484,7 +484,7 @@ function ProfileInformation({
                   text-[#344054]
                 "
               >
-                {profile.location}
+                {profile.location || "Not set"}
               </strong>
 
             </div>
@@ -536,7 +536,7 @@ function ProfileInformation({
                   text-[#344054]
                 "
               >
-                {profile.city}
+                {profile.city || "Not set"}
               </strong>
 
             </div>
@@ -571,7 +571,7 @@ function ProfileInformation({
                   text-[#344054]
                 "
               >
-                {profile.state}
+                {profile.state || "Not set"}
               </strong>
 
             </div>
@@ -606,7 +606,7 @@ function ProfileInformation({
                   text-[#344054]
                 "
               >
-                {profile.country}
+                {profile.country || "Not set"}
               </strong>
 
             </div>

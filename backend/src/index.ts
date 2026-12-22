@@ -6,6 +6,7 @@ import cors from "cors";
 import authRoutes from "./routes/auth.routes";
 import deviceRoutes from "./routes/device.routes";
 import readingRoutes from "./routes/reading.routes";
+import userRoutes from "./routes/user.routes";
 import thresholdRoutes from "./routes/threshold.routes";
 
 import { errorHandler } from "./middleware/error.middleware";
@@ -34,6 +35,7 @@ app.get("/", (req, res) => {
  * Authentication routes
  */
 app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 
 /**
  * Device routes

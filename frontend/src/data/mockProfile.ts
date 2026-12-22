@@ -3,53 +3,6 @@ import type {
 } from "../types/profile"
 
 
-/*Mock Profile Data-  BACKEND / AUTH LATER*/
-
-export const mockProfile = {
-
-  name:
-    "User Name",
-
-  companyName:
-    "Enviro Exceltech Sdn Bhd",
-
-  email:
-    "user@example.com",
-
-  organizationName:
-    "Organization Name",
-
-  contact:
-    "+60 12-345 6789",
-
-  location:
-    "Selangor",
-
-  city:
-    "Cyberjaya",
-
-  state:
-    "Selangor",
-
-  country:
-    "Malaysia",
-
-  timezone:
-    "Asia/Kuala_Lumpur",
-
-  timeFormat:
-    "24 hours",
-
-  language:
-    "English",
-
-  theme:
-    "Light",
-
-}
-
-
-
 /*Mock Parameter Data-BACKEND / API LATER:*/
 
 

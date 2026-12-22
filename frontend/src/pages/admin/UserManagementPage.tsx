@@ -1,5 +1,5 @@
 import {
-  useMemo,
+  useEffect,
   useState,
 } from "react"
 
@@ -7,24 +7,13 @@ import {
   Plus,
 } from "lucide-react"
 
-import {
-  useNavigate,
-} from "react-router-dom"
-
-import {
-  mockUsers,
-} from "../../data/mockUser"
-
-import type {
-  SystemUser,
-} from "../../data/mockUser"
-
-import EditUserModal
-  from "../../components/admin/editUser"
+import { getUsers, updateUser } from "../../services/user.service"
+import type { SystemUser, UserEdit } from "../../types/user"
 
 import UserTableRow
   from "../../components/admin/UserTableRow"
 
+import EditUser from "../../components/admin/editUser"
 import UserDetails
   from "../../components/admin/UserDetails"
 
@@ -36,264 +25,91 @@ import SelectFilter
 
 
 function UserManagement() {
+  const [editingUser, setEditingUser] = useState<SystemUser | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [revision, setRevision] = useState(0)
+  const [users, setUsers] = useState<SystemUser[]>([])
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+  const [search, setSearch] = useState("")
+  const [statusFilter, setStatusFilter] = useState("All")
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [summary, setSummary] = useState<{ total: number; active: number; inactive: number } | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
+  // Debounce search and cancel requests for filters the user has already changed.
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await getUsers({
+          search,
+          status: statusFilter === "All" ? undefined : statusFilter.toLowerCase(),
+          page,
+        }, controller.signal)
+        if (controller.signal.aborted) return
 
-  const navigate =
-    useNavigate()
+        setUsers(result.users)
+        setSummary(result.summary)
+        setTotalPages(result.pagination.totalPages)
+      } catch {
+        if (!controller.signal.aborted) setError("Unable to load users.")
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false)
+      }
+    }, 250)
 
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [page, search, statusFilter, revision])
 
-  const [
-    users,
-    setUsers,
-  ] =
-    useState<SystemUser[]>(
-      mockUsers
-    )
+  const selectedUser = users.find((user) => user.id === selectedUserId)
 
+  async function saveUser(draft: UserEdit) {
+    if (!editingUser || isSaving) return
+    setSaveError(null)
+    setIsSaving(true)
 
-  const [
-    selectedUserId,
-    setSelectedUserId,
-  ] =
-    useState<number | null>(
-      null
-    )
-
-
-  const [
-    editingUser,
-    setEditingUser,
-  ] =
-    useState<SystemUser | null>(
-      null
-    )
-
-
-
-  const [
-    search,
-    setSearch,
-  ] =
-    useState("")
-
-
-  const [
-    statusFilter,
-    setStatusFilter,
-  ] =
-    useState("All")
-
-
-
-  /*
-    =====================================
-    FIND SELECTED USER
-    =====================================
-    BACKEND / API LATER:
-  */
-
-  const selectedUser =
-    selectedUserId === null
-
-      ? null
-
-      : users.find(
-          (user) =>
-            user.id ===
-            selectedUserId
-        ) ?? null
-
-
-
-  /*
-    =====================================
-    FILTER USERS
-    =====================================
-    BACKEND / API LATER:
-  */
-
-  const filteredUsers =
-    useMemo(() => {
-
-      return users.filter(
-        (user) => {
-
-          const searchValue =
-            search.toLowerCase()
-
-
-          const matchesSearch =
-            user.name
-              .toLowerCase()
-              .includes(
-                searchValue
-              ) ||
-
-            user.email
-              .toLowerCase()
-              .includes(
-                searchValue
-              ) ||
-
-            user.companyName
-              .toLowerCase()
-              .includes(
-                searchValue
-              )
-
-
-          const matchesStatus =
-            statusFilter === "All" ||
-            user.status ===
-              statusFilter
-
-
-          return (
-            matchesSearch &&
-            matchesStatus
-          )
-
-        }
-      )
-
-    }, [
-      users,
-      search,
-      statusFilter,
-    ])
-
-
-
-  /*
-    =====================================
-    SUMMARY COUNTS
-    =====================================
-  */
-
-  const totalUsers =
-    users.length
-
-
-  const activeUsers =
-    users.filter(
-      (user) =>
-        user.status ===
-        "Active"
-    ).length
-
-
-  const inactiveUsers =
-    users.filter(
-      (user) =>
-        user.status ===
-        "Inactive"
-    ).length
-
-
-
-  /*
-    =====================================
-    SAVE EDITED USER
-    =====================================
-
-    BACKEND / API LATER:
-    CURRENT:
-    Updates React state only.
-  */
-
-  const handleSaveUser = (
-    updatedUser: SystemUser
-  ) => {
-
-    setUsers(
-      (currentUsers) =>
-
-        currentUsers.map(
-          (user) =>
-
-            user.id ===
-            updatedUser.id
-
-              ? updatedUser
-
-              : user
-        )
-    )
-
-
-    setEditingUser(
-      null
-    )
+    try {
+      const saved = await updateUser(editingUser.id, draft)
+      setUsers((current) => current.map((user) => user.id === saved.id ? saved : user))
+      setEditingUser(null)
+      setRevision((current) => current + 1)
+    } catch {
+      setSaveError("Unable to save this user. Check the details and try again.")
+    } finally {
+      setIsSaving(false)
+    }
   }
 
-
-  const handleEditUser = (
-    user: SystemUser
-  ) => {
-
-    /*
-      Close User Details drawer.
-    */
-
-    setSelectedUserId(
-      null
-    )
-
-
-    /*
-      Open Edit User modal.
-    */
-
-    setEditingUser(
-      user
-    )
+  function prepareListRequest() {
+    setSelectedUserId(null)
+    setIsLoading(true)
+    setError(null)
   }
 
-
-
-  /*disable/active user- BACKEND / API LATER
-    CURRENT:
-    Changes frontend state only.
-  */
-
-  const toggleUserStatus = (
-    userId: number
-  ) => {
-
-    setUsers(
-      (currentUsers) =>
-
-        currentUsers.map(
-          (user) => {
-
-            if (
-              user.id !== userId
-            ) {
-
-              return user
-
-            }
-
-
-            return {
-
-              ...user,
-
-              status:
-                user.status ===
-                "Active"
-
-                  ? "Inactive"
-
-                  : "Active",
-            }
-
-          }
-        )
-    )
+  function changeSearch(value: string) {
+    if (value === search) return
+    prepareListRequest()
+    setSearch(value)
+    setPage(1)
   }
 
+  function changeStatus(value: string) {
+    if (value === statusFilter) return
+    prepareListRequest()
+    setStatusFilter(value)
+    setPage(1)
+  }
 
+  function changePage(value: number) {
+    prepareListRequest()
+    setPage(value)
+  }
 
   return (
 
@@ -313,9 +129,7 @@ function UserManagement() {
     >
 
 
-      {/* =====================================
-          SUMMARY
-      ====================================== */}
+      {/* SUMMARY */}
 
       <div
         className="
@@ -370,7 +184,7 @@ function UserManagement() {
               text-[#111827]
             "
           >
-            {totalUsers}
+            {summary?.total ?? "—"}
           </strong>
 
         </div>
@@ -417,7 +231,7 @@ function UserManagement() {
               text-[#111827]
             "
           >
-            {activeUsers}
+            {summary?.active ?? "—"}
           </strong>
 
         </div>
@@ -464,7 +278,7 @@ function UserManagement() {
               text-[#111827]
             "
           >
-            {inactiveUsers}
+            {summary?.inactive ?? "—"}
           </strong>
 
         </div>
@@ -474,9 +288,7 @@ function UserManagement() {
 
 
 
-      {/* =====================================
-          USER TABLE CARD
-      ====================================== */}
+      {/* USER TABLE CARD */}
 
       <section
         className="
@@ -519,7 +331,7 @@ function UserManagement() {
             }
 
             onChange={
-              setSearch
+              changeSearch
             }
 
             placeholder="Search users..."
@@ -543,7 +355,7 @@ function UserManagement() {
             }
 
             onChange={
-              setStatusFilter
+              changeStatus
             }
 
             options={[
@@ -606,16 +418,9 @@ function UserManagement() {
               hover:bg-[#0d6fd3]
             "
 
-            /*
-              BACKEND LATER:
 
-            */
-
-            onClick={() =>
-              alert(
-                "Add User page will be added next."
-              )
-            }
+            disabled
+            title="Add User will be available when account creation is connected."
           >
 
             <Plus
@@ -782,7 +587,7 @@ function UserManagement() {
             <tbody>
 
               {
-                filteredUsers.map(
+                (!isLoading && !error ? users : []).map(
                   (user) => (
 
                     <UserTableRow
@@ -822,7 +627,7 @@ function UserManagement() {
           {/* empty state */}
 
           {
-            filteredUsers.length === 0 && (
+            (isLoading || error || users.length === 0) && (
 
               <div
                 className="
@@ -833,15 +638,29 @@ function UserManagement() {
                   text-[10px]
                   text-[#98a2b3]
                 "
+                role="status"
               >
 
-                No users found.
+                {error ?? (isLoading ? "Loading users..." : "No users found.")}
 
               </div>
 
             )
           }
 
+          {totalPages > 1 && (
+            <nav aria-label="User list pages" className="flex items-center justify-end gap-3 pt-4 text-sm">
+              <button type="button" disabled={isLoading || page === 1} onClick={() => changePage(page - 1)}
+                className="rounded-md border border-slate-200 px-3 py-1 disabled:opacity-50">
+                Previous
+              </button>
+              <span className="text-slate-600">Page {page} of {totalPages}</span>
+              <button type="button" disabled={isLoading || page >= totalPages} onClick={() => changePage(page + 1)}
+                className="rounded-md border border-slate-200 px-3 py-1 disabled:opacity-50">
+                Next
+              </button>
+            </nav>
+          )}
 
         </div>
 
@@ -850,68 +669,29 @@ function UserManagement() {
 
 
 
-      {/* user details */}
+      {selectedUser && !editingUser && (
+        <UserDetails
+          user={selectedUser}
+          onClose={() => setSelectedUserId(null)}
+          onEdit={() => {
+            setSaveError(null)
+            setEditingUser(selectedUser)
+          }}
+        />
+      )}
 
-      {
-        selectedUser && (
-
-          <UserDetails
-
-            user={
-              selectedUser
-            }
-
-            onClose={() =>
-              setSelectedUserId(
-                null
-              )
-            }
-
-            onEdit={() =>
-              handleEditUser(
-                selectedUser
-              )
-            }
-
-            onViewActivity={() =>
-              navigate(
-                `/admin/activity-logs?user=${selectedUser.id}`
-              )
-            }
-
-            onToggleStatus={() =>
-              toggleUserStatus(
-                selectedUser.id
-              )
-            }
-
-          />
-
-        )
-      }
-
-
-
-      {/* edit user */}
-
-      <EditUserModal
-
-        user={
-          editingUser
-        }
-
-        onClose={() =>
-          setEditingUser(
-            null
-          )
-        }
-
-        onSave={
-          handleSaveUser
-        }
-
-      />
-
+      {editingUser && (
+        <EditUser
+          key={editingUser.id}
+          user={editingUser}
+          isSaving={isSaving}
+          error={saveError}
+          onClose={() => {
+            if (!isSaving) setEditingUser(null)
+          }}
+          onSave={saveUser}
+        />
+      )}
 
     </div>
 

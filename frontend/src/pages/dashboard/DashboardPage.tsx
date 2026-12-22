@@ -26,9 +26,7 @@ import DashboardFilter from "../../components/dashboard/DashboardFilter";
 import RecentReadings from "../../components/dashboard/RecentReadings";
 
 import DashboardRealtimeSection from "../../components/dashboard/DashboardRealTimeSection";
-import WindRose from "../../components/dashboard/WindRose";
-
-import PollutionRose from "../../components/dashboard/PollutionRose";
+import RoseChart from "../../components/dashboard/RoseChart";
 
 import ParameterTrendChart from "../../components/widgets/ParameterTrendChart";
 import ThresholdLegend from "../../components/widgets/ThresholdLegend";
@@ -182,11 +180,11 @@ function Dashboard() {
   /* Filter real backend readings using recordedAt. */
   const sortedReadings = useMemo(
     () =>
-      [...readings].sort(
+      readings.filter((reading) => reading.deviceId === selectedDevice).sort(
         (a, b) =>
           new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime(),
       ),
-    [readings],
+    [readings, selectedDevice],
   );
 
   const todayReadings = sortedReadings.filter(
@@ -529,10 +527,14 @@ function Dashboard() {
 
     gap-[18px]
 
-    max-[650px]:grid-cols-1
+    max-[900px]:grid-cols-1
   "
       >
-        <WindRose
+        <RoseChart
+          title="Wind Rose"
+          metric="windSpeed"
+          readings={todayReadings}
+          bands={windBands}
           legend={
             <ThresholdLegend
               bands={windBands}
@@ -543,7 +545,11 @@ function Dashboard() {
           }
         />
 
-        <PollutionRose
+        <RoseChart
+          title="Pollution Rose"
+          metric="aqi"
+          readings={todayReadings}
+          bands={thresholds.aqi ?? []}
           legend={
             <ThresholdLegend
               bands={thresholds.aqi ?? []}

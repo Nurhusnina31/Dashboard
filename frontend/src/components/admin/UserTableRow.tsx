@@ -4,7 +4,7 @@ import {
 
 import type {
   SystemUser,
-} from "../../data/mockUser"
+} from "../../types/user"
 
 
 type UserTableRowProps = {

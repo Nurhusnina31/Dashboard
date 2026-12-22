@@ -92,44 +92,6 @@ export const metricInformation: Record<
 };
 
 /*
- * Temporary mock data for Pollution Rose.
- */
-export const pollutionRoseData = [
-  {
-    direction: "N",
-    value: 70,
-  },
-  {
-    direction: "NE",
-    value: 48,
-  },
-  {
-    direction: "E",
-    value: 35,
-  },
-  {
-    direction: "SE",
-    value: 55,
-  },
-  {
-    direction: "S",
-    value: 30,
-  },
-  {
-    direction: "SW",
-    value: 45,
-  },
-  {
-    direction: "W",
-    value: 40,
-  },
-  {
-    direction: "NW",
-    value: 60,
-  },
-];
-
-/*
  * TEMPORARY:
  * Still used by pages that have not yet
  * been connected to backend readings.

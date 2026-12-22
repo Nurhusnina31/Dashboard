@@ -1,4 +1,5 @@
 export type ProfileData = {
+  role: string
   name: string
   companyName: string
   email: string

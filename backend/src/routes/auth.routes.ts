@@ -19,4 +19,6 @@ router.get(
   authController.getMe
 )
 
+router.patch("/me", authenticate, authController.updateMe)
+
 export default router

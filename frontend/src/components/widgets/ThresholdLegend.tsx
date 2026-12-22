@@ -1,19 +1,5 @@
-import type { ReadingStatus } from "../../data/mockDashboard";
+import { thresholdColor } from "../../utils/thresholdColors";
 import type { ThresholdBand } from "../../services/threshold.service";
-
-const speedColors = [
-  "bg-blue-700", "bg-blue-500", "bg-sky-400", "bg-cyan-400",
-  "bg-teal-300", "bg-lime-300", "bg-yellow-300", "bg-amber-300",
-  "bg-orange-400", "bg-orange-500", "bg-red-400", "bg-red-500", "bg-red-700",
-];
-
-const bandColors: Record<ReadingStatus, string> = {
-  Good: "bg-emerald-700 text-white",
-  Moderate: "bg-indigo-700 text-white",
-  Unhealthy: "bg-amber-300 text-slate-950",
-  "Very Unhealthy": "bg-red-700 text-white",
-  Dangerous: "bg-slate-900 text-white",
-};
 
 type ThresholdLegendProps = {
   bands: ThresholdBand<string>[];
@@ -51,7 +37,14 @@ export default function ThresholdLegend({
                 {maxExclusive === null ? " and above" : ` to ${maxExclusive} exclusive`}
                 {unit && ` ${unit}`}
               </span>
-              <span aria-hidden="true" className={`flex min-h-8 items-center justify-center whitespace-nowrap px-2 py-1 font-semibold ${isSpeed ? speedColors[Math.min(index, speedColors.length - 1)] : bandColors[status as ReadingStatus] ?? "bg-slate-200 text-slate-900"}`}>
+              <span
+                aria-hidden="true"
+                className="flex min-h-8 items-center justify-center whitespace-nowrap px-2 py-1 font-semibold"
+                style={{
+                  backgroundColor: thresholdColor(status, index, isSpeed),
+                  color: status === "Unhealthy" ? "#020617" : "#ffffff",
+                }}
+              >
                 {!isSpeed && status}
               </span>
               <div aria-hidden="true" className="relative h-7 whitespace-nowrap font-medium tabular-nums text-slate-600">

@@ -1,4 +1,6 @@
+import { z } from "zod"
 import type {
+  NextFunction,
   Request,
   Response,
 } from "express"
@@ -6,6 +8,7 @@ import type {
 import {
   loginUser,
   getCurrentUser,
+  updateCurrentUser,
 } from "../services/auth.service"
 
 
@@ -213,5 +216,38 @@ export async function getMe(
       message:
         "Internal server error",
     })
+  }
+}
+const profileUpdateSchema = z.object({
+  fullName: z.string().trim().min(1).max(255),
+  companyName: z.string().trim().max(255).transform((value) => value || null),
+  organizationName: z.string().trim().max(255).transform((value) => value || null),
+  contact: z.string().trim().max(64).transform((value) => value || null),
+  location: z.string().trim().max(255).transform((value) => value || null),
+  city: z.string().trim().max(100).transform((value) => value || null),
+  state: z.string().trim().max(100).transform((value) => value || null),
+  country: z.string().trim().max(100).transform((value) => value || null),
+}).strict()
+
+export async function updateMe(req: Request, res: Response, next: NextFunction) {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Authentication is required" })
+    return
+  }
+
+  const result = profileUpdateSchema.safeParse(req.body)
+  if (!result.success) {
+    const issue = result.error.issues[0]
+    const field = issue.path.join(".")
+    const message = field ? `${field}: ${issue.message}` : issue.message
+    res.status(400).json({ success: false, message })
+    return
+  }
+
+  try {
+    const user = await updateCurrentUser(req.user.userId, result.data)
+    res.json({ success: true, data: { user } })
+  } catch (error) {
+    next(error)
   }
 }

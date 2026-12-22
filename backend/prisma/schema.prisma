@@ -20,6 +20,13 @@ model User {
   email         String    @unique @db.VarChar(255)
   passwordHash  String    @map("password_hash") @db.VarChar(255)
   fullName      String    @map("full_name") @db.VarChar(255)
+  companyName String? @map("company_name") @db.VarChar(255)
+  organizationName String? @map("organization_name") @db.VarChar(255)
+  contact String? @db.VarChar(64)
+  location String? @db.VarChar(255)
+  city String? @db.VarChar(100)
+  state String? @db.VarChar(100)
+  country String? @db.VarChar(100)
   isActive      Boolean   @default(true) @map("is_active")
   loginAttempts Int       @default(0) @map("login_attempts")
   lastLogin     DateTime? @map("last_login") @db.Timestamptz

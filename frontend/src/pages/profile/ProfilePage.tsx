@@ -1,10 +1,12 @@
+import { isAxiosError } from "axios"
+import { getProfile, updateProfile } from "../../services/profile.service"
 import {
+  useEffect,
   useState,
 } from "react"
 
 
 import {
-  mockProfile,
   parameters,
 } from "../../data/mockProfile"
 
@@ -82,19 +84,23 @@ function Profile() {
 
 
 
-  {/*Profile Settings - BACKEND / API LATER
-    CURRENT:
-    Profile starts from mockProfile.*/}
+  const [profile, setProfile] = useState<ProfileData | null>(null)
+  const [profileError, setProfileError] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [isSavingProfile, setIsSavingProfile] = useState(false)
 
-  const [
-    profile,
-    setProfile,
-  ] =
-    useState<ProfileData>(
-      mockProfile
-    )
+  useEffect(() => {
+    const controller = new AbortController()
+    void getProfile(controller.signal)
+      .then((account) => {
+        if (!controller.signal.aborted) setProfile(account)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setProfileError("Unable to load your profile.")
+      })
 
-
+    return () => controller.abort()
+  }, [])
 
   {/*Edit Profile Drawer State */}
 
@@ -118,33 +124,27 @@ function Profile() {
 
 
 
-  {/*Save Profile -BACKEND / API LATER
-  
-    CURRENT:
-    Only updates React frontend state.*/}
+  const handleSaveProfile = async (updatedProfile: ProfileData) => {
+    if (isSavingProfile) return
+    setIsSavingProfile(true)
+    setSaveError(null)
 
-  const handleSaveProfile = (
-    updatedProfile: ProfileData
-  ) => {
-
-    /*
-      CURRENT:
-      Frontend-only update.
-    */
-
-    setProfile(
-      updatedProfile
-    )
-
-
-    setShowEditProfile(
-      false
-    )
-
-
+    try {
+      setProfile(await updateProfile(updatedProfile))
+      setShowEditProfile(false)
+    } catch (error) {
+      if (isAxiosError<{ message?: string }>(error) && error.response) {
+        const { status, data } = error.response
+        setSaveError(status === 400 && typeof data?.message === "string"
+          ? data.message
+          : `Unable to save your profile (HTTP ${status}).`)
+      } else {
+        setSaveError("Unable to reach the profile service. Try again.")
+      }
+    } finally {
+      setIsSavingProfile(false)
+    }
   }
-
-
 
   {/*Edit Parameter*/}
 
@@ -424,29 +424,21 @@ function Profile() {
 
 
 
-      {/* Profile Tab - BACKEND / API LATER*/}
-
-      {
-        activeTab === "profile" && (
-
+      {activeTab === "profile" && (
+        profile ? (
           <ProfileInformation
-
-            profile={
-              profile
-            }
-
-            onEditProfile={() =>
-              setShowEditProfile(
-                true
-              )
-            }
-
+            profile={profile}
+            onEditProfile={() => {
+              setSaveError(null)
+              setShowEditProfile(true)
+            }}
           />
-
+        ) : (
+          <p className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600" role="status">
+            {profileError ?? "Loading your profile..."}
+          </p>
         )
-      }
-
-
+      )}
 
       {/* Parameters Tab - BACKEND / API LATER*/}
 
@@ -478,31 +470,18 @@ function Profile() {
 
 
 
-      {/* Edit Profile Modal- BACKEND / API LATER */}
-
-      <EditProfileModal
-
-        isOpen={
-          showEditProfile
-        }
-
-        profile={
-          profile
-        }
-
-        onClose={() =>
-          setShowEditProfile(
-            false
-          )
-        }
-
-        onSave={
-          handleSaveProfile
-        }
-
-      />
-
-
+      {profile && (
+        <EditProfileModal
+          isOpen={showEditProfile}
+          profile={profile}
+          onClose={() => {
+            if (!isSavingProfile) setShowEditProfile(false)
+          }}
+          onSave={handleSaveProfile}
+          isSaving={isSavingProfile}
+          error={saveError}
+        />
+      )}
 
       {/* Edit Parameter Modal- BACKEND / API LATER */}
 

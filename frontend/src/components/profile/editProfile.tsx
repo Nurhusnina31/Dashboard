@@ -15,6 +15,8 @@ import Drawer
 type EditProfileProps = {
 
   isOpen: boolean
+  isSaving: boolean
+  error: string | null
 
   profile: ProfileData
 
@@ -32,6 +34,8 @@ function EditProfileModal({
   profile,
   onClose,
   onSave,
+  isSaving,
+  error,
 }: EditProfileProps) {
 
 
@@ -177,6 +181,7 @@ function EditProfileModal({
 
           <button
             type="submit"
+            disabled={isSaving}
 
             form="edit-profile-form"
 
@@ -209,7 +214,7 @@ function EditProfileModal({
             "
           >
 
-            Save Changes
+            {isSaving ? "Saving..." : "Save Changes"}
 
           </button>
 
@@ -231,6 +236,8 @@ function EditProfileModal({
           handleSubmit
         }
       >
+
+        {error && <p className="mb-4 text-sm text-red-700" role="alert">{error}</p>}
 
 
         <div
@@ -354,6 +361,7 @@ function EditProfileModal({
 
             <input
               id="edit-email"
+              readOnly
 
               type="email"
 

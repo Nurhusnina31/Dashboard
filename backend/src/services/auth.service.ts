@@ -237,6 +237,13 @@ export async function getCurrentUser(
     id: user.id,
     email: user.email,
     fullName: user.fullName,
+    companyName: user.companyName,
+    organizationName: user.organizationName,
+    contact: user.contact,
+    location: user.location,
+    city: user.city,
+    state: user.state,
+    country: user.country,
 
     role:
       user.userRole.role.roleId,
@@ -247,4 +254,22 @@ export async function getCurrentUser(
     lastLogin:
       user.lastLogin,
   }
+}
+
+// The authenticated user's ID is supplied by the controller.
+export async function updateCurrentUser(
+  userId: string,
+  data: {
+    fullName: string
+    companyName: string | null
+    organizationName: string | null
+    contact: string | null
+    location: string | null
+    city: string | null
+    state: string | null
+    country: string | null
+  }
+) {
+  await prisma.user.update({ where: { id: userId }, data })
+  return getCurrentUser(userId)
 }
