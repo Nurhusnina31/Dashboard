@@ -1,6 +1,8 @@
+import { changedProfileFields, recordActivity } from "./activityLog.service";
+import bcrypt from "bcrypt";
 import { Prisma } from "../../generated/prisma/client";
 import prisma from "../config/prisma";
-import { NotFoundError } from "../utils/errors";
+import { ConflictError, NotFoundError } from "../utils/errors";
 
 const userSelect = {
   id: true,
@@ -58,12 +60,50 @@ export async function getUsers({ search, status, page }: UserListQuery) {
   };
 }
 
-export async function updateUser(id: string, data: UserUpdate) {
+export async function updateUser(userId: string, id: string, data: UserUpdate) {
   try {
-    return formatUser(await prisma.user.update({ where: { id }, data, select: userSelect }));
+    return await prisma.$transaction(async (tx) => {
+      const before = await tx.user.findUniqueOrThrow({ where: { id }, select: userSelect });
+      const fields = changedProfileFields(before, data);
+      if (!fields.length) return formatUser(before);
+
+      const saved = await tx.user.update({ where: { id }, data, select: userSelect });
+      await recordActivity(tx, userId, saved, "Edit User", fields);
+      return formatUser(saved);
+    }, { isolationLevel: "Serializable" });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       throw new NotFoundError("User not found.");
+    }
+    throw error;
+  }
+}
+
+export async function createUser(userId: string, { email, password, role, ...profile }: UserUpdate & {
+  email: string;
+  password: string;
+  role: "user" | "admin";
+}) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          ...profile,
+          email: normalizedEmail,
+          passwordHash,
+          userRole: { create: { role: { connect: { roleId: role } } } },
+        },
+        select: userSelect,
+      });
+      await recordActivity(tx, userId, user, "Create User");
+      return formatUser(user);
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new ConflictError("An account already uses this email.");
     }
     throw error;
   }

@@ -36,6 +36,8 @@ model User {
 
   userRole UserRole?
   assignedDevices Device[]
+  activityPerformed ActivityLog[] @relation("ActivityUser")
+  activityAsTarget ActivityLog[] @relation("ActivityTarget")
 
   @@index([isActive], name: "idx_users_active")
   @@map("users")
@@ -156,4 +158,29 @@ model ParameterThreshold {
 
   @@unique([parameterKey, standardKey, minInclusive])
   @@map("parameter_thresholds")
+}
+
+// ============================================================================
+// 6. ACTIVITY LOG TABLE
+// ============================================================================
+model ActivityLog {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid                 //who performed the action
+  targetUserId String?  @map("target_user_id") @db.Uuid           //whose account was affected
+  userName    String   @map("user_name")
+  userRole    String   @map("user_role")
+  targetName   String   @map("target_name")
+  action       String
+  module       String
+  status       String   @default("Success")
+  changedFields String[] @default([]) @map("changed_fields")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user         User? @relation("ActivityUser", fields: [userId], references: [id], onDelete: SetNull)
+  target       User? @relation("ActivityTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([targetUserId, createdAt])
+  @@map("activity_logs")
 }

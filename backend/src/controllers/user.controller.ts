@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
-import { getUsers, updateUser } from "../services/user.service";
+import { createUser, getUsers, updateUser } from "../services/user.service";
 
 const userListQuery = z.object({
   search: z.string().trim().max(255).default(""),
@@ -30,6 +30,10 @@ const userUpdateBody = z.object({
 }).strict();
 
 export async function editUser(req: Request, res: Response, next: NextFunction) {
+  if (!req.user) {
+    res.sendStatus(401);
+    return;
+  }
   const id = z.uuid().safeParse(req.params.id);
   const body = userUpdateBody.safeParse(req.body);
   if (!id.success || !body.success) {
@@ -38,7 +42,36 @@ export async function editUser(req: Request, res: Response, next: NextFunction) 
   }
 
   try {
-    res.json({ success: true, data: await updateUser(id.data, body.data) });
+    res.json({ success: true, data: await updateUser(req.user.userId, id.data, body.data) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Reuse the profile field rules and validate login credentials for new accounts.
+const newUserBody = userUpdateBody.extend({
+  email: z.string().trim().max(255).email(),
+  password: z.string().min(12).refine((value) => Buffer.byteLength(value, "utf8") <= 72, {
+    message: "Password must be at most 72 bytes.",
+  }),
+  role: z.enum(["user", "admin"]),
+});
+
+export async function addUser(req: Request, res: Response, next: NextFunction) {
+  if (!req.user) {
+    res.sendStatus(401);
+    return;
+  }
+  const body = newUserBody.safeParse(req.body);
+  if (!body.success) {
+    const issue = body.error.issues[0];
+    const field = issue.path.join(".");
+    res.status(400).json({ success: false, message: field ? `${field}: ${issue.message}` : issue.message });
+    return;
+  }
+
+  try {
+    res.status(201).json({ success: true, data: await createUser(req.user.userId, body.data) });
   } catch (error) {
     next(error);
   }

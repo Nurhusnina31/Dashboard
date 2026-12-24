@@ -1,3 +1,5 @@
+import type { Prisma } from "../../generated/prisma/client"
+import { changedProfileFields, recordActivity } from "./activityLog.service"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 
@@ -190,11 +192,12 @@ export async function loginUser({
  * Get currently authenticated user
  */
 export async function getCurrentUser(
-  userId: string
+  userId: string,
+  db: Prisma.TransactionClient = prisma
 ) {
 
   const user =
-    await prisma.user.findUnique({
+    await db.user.findUnique({
       where: {
         id: userId,
       },
@@ -270,6 +273,13 @@ export async function updateCurrentUser(
     country: string | null
   }
 ) {
-  await prisma.user.update({ where: { id: userId }, data })
-  return getCurrentUser(userId)
+  return prisma.$transaction(async (tx) => {
+    const before = await tx.user.findUniqueOrThrow({ where: { id: userId } })
+    const fields = changedProfileFields(before, data)
+    if (fields.length) {
+      const saved = await tx.user.update({ where: { id: userId }, data })
+      await recordActivity(tx, userId, saved, "Update Profile", fields)
+    }
+    return getCurrentUser(userId, tx)
+  }, { isolationLevel: "Serializable" })
 }

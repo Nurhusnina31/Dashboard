@@ -3,6 +3,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 
+import activityLogRoutes from "./routes/activityLog.routes";
 import authRoutes from "./routes/auth.routes";
 import deviceRoutes from "./routes/device.routes";
 import readingRoutes from "./routes/reading.routes";
@@ -35,6 +36,7 @@ app.get("/", (req, res) => {
  * Authentication routes
  */
 app.use("/api/auth", authRoutes);
+app.use("/api/activity-logs", activityLogRoutes);
 app.use("/api/users", userRoutes);
 
 /**
