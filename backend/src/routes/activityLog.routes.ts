@@ -7,7 +7,7 @@ const router = Router();
 const querySchema = z.object({
   search: z.string().trim().max(255).optional(),
   role: z.enum(["Admin", "User"]).optional(),
-  module: z.enum(["Authentication", "Profile", "User Management", "Report"]).optional(),
+  module: z.enum(["Authentication", "Profile", "User Management", "Devices", "Report"]).optional(),
   status: z.enum(["Success", "Failed"]).optional(),
   date: z.iso.date().optional(),
   user: z.uuid().optional(),

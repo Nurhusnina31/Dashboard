@@ -5,6 +5,7 @@ import * as deviceService from "../services/device.service";
 import {
   createDeviceSchema,
   updateDeviceSchema,
+  updateAssignedDeviceSchema,
   deviceQuerySchema,
 } from "../utils/validation";
 import { UnauthorizedError } from "../utils/errors";
@@ -125,9 +126,14 @@ export const updateDevice = async (
   try {
     const { id } = req.params;
 
-    const validatedData = updateDeviceSchema.parse(req.body);
+    if (!req.user) {
+      throw new UnauthorizedError("Authentication required");
+    }
 
-    const device = await deviceService.updateDevice(id, validatedData);
+    // Validate the editable fields using the authenticated user's role.
+    const device = req.user.role === "admin"
+      ? await deviceService.updateDevice(req.user.userId, id, updateDeviceSchema.parse(req.body))
+      : await deviceService.updateAssignedDevice(req.user.userId, id, updateAssignedDeviceSchema.parse(req.body));
 
     res.status(200).json({
       success: true,

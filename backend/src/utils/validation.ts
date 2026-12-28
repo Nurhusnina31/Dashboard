@@ -139,6 +139,10 @@ export const deviceQuerySchema = z.object({
  */
 export type CreateDeviceInput = z.infer<typeof createDeviceSchema>;
 
+export const updateAssignedDeviceSchema = updateDeviceSchema
+  .pick({ name: true, location: true })
+  .strict();
+
 export type UpdateDeviceInput = z.infer<typeof updateDeviceSchema>;
 
 export type DeviceQuery = z.infer<typeof deviceQuerySchema>;

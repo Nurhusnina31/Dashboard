@@ -37,12 +37,12 @@ router.post(
 
 /**
  * PUT /api/devices/:id
- * Admin only
+ * Regular users can edit assigned devices.
  */
 router.put(
   "/:id",
   authenticate,
-  authorize(["admin"]),
+  authorize(["admin", "user"]),
   deviceController.updateDevice,
 );
 

@@ -1,3 +1,4 @@
+import { changedProfileFields, recordActivity } from "./activityLog.service";
 import prisma from "../config/prisma";
 
 import { ConflictError, NotFoundError } from "../utils/errors";
@@ -169,76 +170,69 @@ export const createDevice = async (data: {
   });
 };
 
-/**
- * Update device
- */
+// Save admin edits and their audit entry in the same transaction.
 export const updateDevice = async (
+  userId: string,
   deviceId: string,
-
   data: {
     oizomDeviceId?: string | null;
-
     deviceType?: string | null;
-
     name?: string;
-
     location?: string | null;
-
     latitude?: number | null;
-
     longitude?: number | null;
-
     status?: string;
   },
 ) => {
-  /**
-   * Make sure device exists
-   */
-  await findDeviceOrThrow({ id: deviceId });
+  return prisma.$transaction(async (tx) => {
+    const where = { id: deviceId };
+    const before = await tx.device.findUnique({ where });
+    if (!before) throw new NotFoundError("Device not found");
 
-  /**
-   * If Oizom Device ID is changed,
-   * make sure another device is not
-   * already using it.
-   */
-  if (data.oizomDeviceId) {
-    const existingOizomDevice = await prisma.device.findUnique({
-      where: {
-        oizomDeviceId: data.oizomDeviceId,
-      },
-    });
-
-    if (existingOizomDevice && existingOizomDevice.id !== deviceId) {
-      throw new ConflictError(
-        `Oizom device ${data.oizomDeviceId} already exists`,
-      );
+    if (data.oizomDeviceId && data.oizomDeviceId !== before.oizomDeviceId) {
+      const existing = await tx.device.findUnique({
+        where: { oizomDeviceId: data.oizomDeviceId },
+      });
+      if (existing) {
+        throw new ConflictError(
+          `Oizom device ${data.oizomDeviceId} already exists`,
+        );
+      }
     }
-  }
 
-  const device = await prisma.device.update({
-    where: {
-      id: deviceId,
-    },
+    const saved = await tx.device.update({ where, data });
+    // Compare stored values so rounding and Decimal objects don't produce false changes.
+    const fields = (Object.keys(data) as (keyof typeof data)[]).filter(
+      (field) => before[field]?.toString() !== saved[field]?.toString(),
+    );
+    if (fields.length > 0) {
+      await recordActivity(tx, userId, { id: null, fullName: saved.name }, "Edit Device", fields);
+    }
 
-    data: {
-      oizomDeviceId: data.oizomDeviceId,
-
-      deviceType: data.deviceType,
-
-      name: data.name,
-
-      location: data.location,
-
-      latitude: data.latitude,
-
-      longitude: data.longitude,
-
-      status: data.status,
-    },
-  });
-
-  return device;
+    return saved;
+  }, { isolationLevel: "Serializable" });
 };
+
+export async function updateAssignedDevice(
+  userId: string,
+  deviceId: string,
+  data: { name?: string; location?: string | null },
+) {
+  return prisma.$transaction(async (tx) => {
+    // Apply the assignment check to both the lookup and the write.
+    const where = { id: deviceId, userId };
+    const before = await tx.device.findUnique({ where });
+    if (!before) throw new NotFoundError("Device not found");
+
+    const fields = changedProfileFields(before, data);
+    if (fields.length === 0) return before;
+
+    const saved = await tx.device.update({ where, data });
+    // Commit the device edit and its audit entry together.
+    await recordActivity(tx, userId, { id: null, fullName: saved.name }, "Edit Device", fields);
+    return saved;
+  }, { isolationLevel: "Serializable" });
+}
 
 /**
  * Delete device

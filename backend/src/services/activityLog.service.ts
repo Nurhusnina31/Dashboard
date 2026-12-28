@@ -1,7 +1,7 @@
 import type { Prisma } from "../../generated/prisma/client";
 import prisma from "../config/prisma";
 
-type Action = "Create User" | "Edit User" | "Update Profile";
+type Action = "Create User" | "Edit User" | "Update Profile" | "Edit Device";
 
 export function changedProfileFields<T extends object>(previous: T, next: Partial<T>) {
   return (Object.keys(next) as (keyof T)[])
@@ -12,10 +12,12 @@ export function changedProfileFields<T extends object>(previous: T, next: Partia
 export async function recordActivity(
   tx: Prisma.TransactionClient,
   userId: string,
-  target: { id: string; fullName: string },
+  target: { id: string | null; fullName: string },
   action: Action,
   changedFields: string[] = [],
 ) {
+  const module = action === "Edit Device" ? "Devices"
+    : action === "Update Profile" ? "Profile" : "User Management";
   const user = await tx.user.findUniqueOrThrow({
     where: { id: userId },
     select: { fullName: true, userRole: { select: { roleId: true } } },
@@ -30,7 +32,7 @@ export async function recordActivity(
       userRole: user.userRole?.roleId === "admin" ? "Admin" : "User",
       targetName: target.fullName,
       action,
-      module: action === "Update Profile" ? "Profile" : "User Management",
+      module,
       changedFields,
     },
   });
