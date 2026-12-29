@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios"
 import {
   useEffect,
   useState,
@@ -7,12 +8,13 @@ import {
   Plus,
 } from "lucide-react"
 
-import { getUsers, updateUser } from "../../services/user.service"
+import { createUser, getUsers, updateUser, type NewUser } from "../../services/user.service"
 import type { SystemUser, UserEdit } from "../../types/user"
 
 import UserTableRow
   from "../../components/admin/UserTableRow"
 
+import AddUser from "../../components/admin/AddUser"
 import EditUser from "../../components/admin/editUser"
 import UserDetails
   from "../../components/admin/UserDetails"
@@ -25,6 +27,7 @@ import SelectFilter
 
 
 function UserManagement() {
+  const [isAddingUser, setIsAddingUser] = useState(false)
   const [editingUser, setEditingUser] = useState<SystemUser | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -81,6 +84,29 @@ function UserManagement() {
       setRevision((current) => current + 1)
     } catch {
       setSaveError("Unable to save this user. Check the details and try again.")
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  async function addUser(draft: NewUser) {
+    if (isSaving) return
+    setSaveError(null)
+    setIsSaving(true)
+    try {
+      // Reload the unfiltered list and summary after creating the account.
+      await createUser(draft)
+      prepareListRequest()
+      setPage(1)
+      setSearch("")
+      setStatusFilter("All")
+      setRevision((current) => current + 1)
+      setIsAddingUser(false)
+    } catch (error) {
+      const message = isAxiosError<{ message?: string }>(error)
+        ? error.response?.data?.message
+        : undefined
+      setSaveError(message || "Unable to create the account. Check your details and try again.")
     } finally {
       setIsSaving(false)
     }
@@ -419,8 +445,10 @@ function UserManagement() {
             "
 
 
-            disabled
-            title="Add User will be available when account creation is connected."
+            onClick={() => {
+              setSaveError(null)
+              setIsAddingUser(true)
+            }}
           >
 
             <Plus
@@ -677,6 +705,17 @@ function UserManagement() {
             setSaveError(null)
             setEditingUser(selectedUser)
           }}
+        />
+      )}
+
+      {isAddingUser && (
+        <AddUser
+          isSaving={isSaving}
+          error={saveError}
+          onClose={() => {
+            if (!isSaving) setIsAddingUser(false)
+          }}
+          onSave={addUser}
         />
       )}
 

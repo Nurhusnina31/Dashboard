@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
+import { Link, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Layers, TrendingUp } from "lucide-react";
 
 import { getDevices, type Device } from "../../services/device.service";
 
@@ -11,7 +11,8 @@ import {
   type Reading,
 } from "../../services/reading.service";
 
-import ReadingRow from "../../components/readings/ReadingRow";
+import HistoricalReadingsGraph from "../../components/readings/HistoricalReadingsGraph";
+import { metricInformation, type ReadingStatus } from "../../data/mockDashboard";
 
 import { downloadCsv } from "../../utils/downloadCsv";
 
@@ -25,6 +26,15 @@ import {
 import SelectFilter from "../../components/widgets/filters/SelectFilter";
 
 import DateFilter from "../../components/widgets/filters/DateFilter";
+
+const tableMetrics = ["co", "no2", "pm25", "pm10"] as const;
+const categoryStyles: Record<ReadingStatus, string> = {
+  Good: "bg-green-100 text-green-800",
+  Moderate: "bg-indigo-100 text-indigo-800",
+  Unhealthy: "bg-amber-100 text-amber-900",
+  "Very Unhealthy": "bg-red-100 text-red-800",
+  Dangerous: "bg-slate-200 text-slate-900",
+};
 
 function formatDateForInput(date: Date): string {
   const year = date.getFullYear();
@@ -67,7 +77,10 @@ function AllReadings() {
 
   const [selectedEndDate, setSelectedEndDate] = useState(endDateFromUrl);
 
-  const [selectedInterval, setSelectedInterval] = useState("all");
+  const [selectedInterval, setSelectedInterval] = useState(searchParams.get("frequency") ?? "all");
+  const [showGraph, setShowGraph] = useState(false);
+  const [pageSize, setPageSize] = useState(30);
+  const [paging, setPaging] = useState({ key: "", page: 1 });
 
   /* =====================================
      BACKEND DATA STATE
@@ -165,6 +178,7 @@ function AllReadings() {
         setIsLoadingReadings(true);
         setReadingError(null);
 
+        // Fetch the device history once for the table, graph, and CSV.
         const backendReadings = await getDeviceReadings(selectedDevice);
 
         if (cancelled) {
@@ -206,6 +220,7 @@ function AllReadings() {
     return [...readings]
       .filter((reading) => {
         return (
+          reading.deviceId === selectedDevice &&
           formatReadingDate(reading.recordedAt) >= selectedStartDate &&
           formatReadingDate(reading.recordedAt) <= selectedEndDate
         );
@@ -215,7 +230,7 @@ function AllReadings() {
           new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime()
         );
       });
-  }, [readings, selectedStartDate, selectedEndDate]);
+  }, [readings, selectedDevice, selectedStartDate, selectedEndDate]);
 
   /* =====================================
      READING FREQUENCY
@@ -277,6 +292,12 @@ function AllReadings() {
   /* =====================================
      EXPORT REAL BACKEND READINGS TO CSV
   ===================================== */
+
+  const pageKey = JSON.stringify([selectedDevice, selectedStartDate, selectedEndDate, selectedInterval, pageSize]);
+  const pageCount = Math.max(1, Math.ceil(intervalReadings.length / pageSize));
+  const currentPage = paging.key === pageKey ? Math.min(paging.page, pageCount) : 1;
+  const firstRow = (currentPage - 1) * pageSize;
+  const visibleReadings = intervalReadings.slice(firstRow, firstRow + pageSize);
 
   const handleExportReadings = () => {
     if (intervalReadings.length === 0) {
@@ -610,95 +631,104 @@ function AllReadings() {
         </button>
       </section>
 
-      {/* READINGS */}
-
-      <section
-        className="
-          rounded-[10px]
-
-          border
-          border-[#edf0f5]
-
-          bg-white
-
-          p-4
-
-          shadow-[0_2px_8px_rgba(15,23,42,0.04)]
-        "
-      >
-        <div
-          className="
-            mb-[14px]
-
-            flex
-            items-center
-            justify-between
-          "
-        >
+      <section className="rounded-xl border border-blue-100 bg-white p-4 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="m-0 text-base font-semibold text-[#344054]">
-              Readings
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-800">
+              <Layers size={21} className="text-blue-600" aria-hidden="true" /> Readings
             </h2>
-
-            <p className="mt-1 mb-0 text-xs leading-5 text-[#98a2b3]">
-              {selectedStartDate} to {selectedEndDate}
-            </p>
+            <p className="mt-1 text-xs text-slate-600">{selectedStartDate} to {selectedEndDate}</p>
           </div>
-
-          <span className="rounded-full bg-slate-100 px-2.5 py-1.5 text-[11px] font-medium text-[#667085]">
-            {intervalReadings.length} records
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+              {intervalReadings.length} records
+            </span>
+            <button type="button" aria-expanded={showGraph}
+              aria-controls={showGraph ? "historical-readings-graph" : undefined}
+              onClick={() => setShowGraph((visible) => !visible)}
+              className="inline-flex items-center gap-2 rounded-lg border border-blue-600 px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50">
+              <TrendingUp size={17} aria-hidden="true" /> {showGraph ? "Hide Graph" : "View Graph"}
+            </button>
+          </div>
         </div>
 
-        <div
-          className="
-            flex
-            flex-col
+        {showGraph && <HistoricalReadingsGraph readings={intervalReadings} />}
 
-            gap-[7px]
-          "
-        >
-          {isLoadingReadings ? (
-            <div className="flex min-h-[160px] items-center justify-center text-[11px] text-[#98a2b3]">
-              Loading readings...
+        {isLoadingReadings || intervalReadings.length === 0 ? (
+          <p role="status" className="py-14 text-center text-sm text-slate-500">
+            {isLoadingReadings ? "Loading readings..." : readingError ? "Unable to load readings." : "No readings were found for this device and date range."}
+          </p>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[850px] border-separate border-spacing-y-1.5 text-left text-sm">
+                <thead className="bg-blue-50 text-xs text-slate-700">
+                  <tr>
+                    {["Time", "Date", "Location", "Device", "AQI Category"].map((label) => (
+                      <th key={label} scope="col" className="whitespace-nowrap px-3 py-3">{label}</th>
+                    ))}
+                    {tableMetrics.map((metric) => (
+                      <th key={metric} scope="col" className="whitespace-nowrap px-3 py-3">
+                        {metricInformation[metric].label} <span className="font-normal">({metricInformation[metric].unit})</span>
+                      </th>
+                    ))}
+                    <th scope="col" className="px-3 py-3"><span className="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleReadings.map((reading) => {
+                    const category = reading.aqiKey?.trim() ? normalizeReadingStatus(reading.aqiKey) : null;
+                    const detailsParams = new URLSearchParams({
+                      device: selectedDevice, startDate: selectedStartDate,
+                      endDate: selectedEndDate, frequency: selectedInterval,
+                    });
+                    return (
+                      <tr key={reading.id} className="bg-slate-50 text-slate-800">
+                        <td className="whitespace-nowrap rounded-l-lg px-3 py-3 font-semibold">{formatReadingTime(reading.recordedAt)}</td>
+                        <td className="whitespace-nowrap px-3 py-3">{formatReadingDate(reading.recordedAt)}</td>
+                        <td className="px-3 py-3">{selectedDeviceData?.location ?? "—"}</td>
+                        <td className="min-w-[150px] px-3 py-3">{selectedDeviceData?.name ?? "—"}</td>
+                        <td className="whitespace-nowrap px-3 py-3">
+                          {category ? <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${categoryStyles[category]}`}>{category}</span> : "—"}
+                        </td>
+                        {tableMetrics.map((metric) => (
+                          <td key={metric} className="px-3 py-3 tabular-nums">
+                            {getReadingMetricValue(reading, metric)?.toFixed(2) ?? "—"}
+                          </td>
+                        ))}
+                        <td className="rounded-r-lg px-3 py-3">
+                          <Link className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-blue-100 px-2 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50"
+                            to={`${basePath}/dashboard/readings/${reading.id}?${detailsParams}`}>
+                            View details <ChevronRight size={14} aria-hidden="true" />
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          ) : (
-            intervalReadings.map((reading) => (
-              <ReadingRow
-                key={reading.id}
-                reading={reading}
-                deviceName={selectedDeviceData?.name ?? "-"}
-                location={selectedDeviceData?.location ?? "-"}
-                variant="full"
-                showDetailsButton
-                onViewDetails={() =>
-                  navigate(
-                    `${basePath}/dashboard/readings/${reading.id}?device=${selectedDevice}`,
-                  )
-                }
-              />
-            ))
-          )}
 
-          {!isLoadingReadings && intervalReadings.length === 0 && (
-            <div
-              className="
-                  flex
-                  min-h-[160px]
-
-                  items-center
-                  justify-center
-
-                  text-center
-
-                  text-[11px]
-                  text-[#98a2b3]
-                "
-            >
-              No readings were found for this device and date.
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-blue-100 pt-3 text-sm text-slate-700">
+              <label className="flex items-center gap-2">
+                Items per page
+                <select value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1">
+                  {[15, 30, 60].map((size) => <option key={size}>{size}</option>)}
+                </select>
+              </label>
+              <nav className="flex items-center gap-2" aria-label="Reading pages">
+                <span>{firstRow + 1}–{firstRow + visibleReadings.length} of {intervalReadings.length}</span>
+                <button type="button" aria-label="Previous page" disabled={currentPage <= 1}
+                  className="rounded-lg border border-blue-100 p-1.5 disabled:opacity-40"
+                  onClick={() => setPaging({ key: pageKey, page: currentPage - 1 })}><ChevronLeft size={17} /></button>
+                <button type="button" aria-label="Next page" disabled={currentPage >= pageCount}
+                  className="rounded-lg border border-blue-100 p-1.5 disabled:opacity-40"
+                  onClick={() => setPaging({ key: pageKey, page: currentPage + 1 })}><ChevronRight size={17} /></button>
+              </nav>
             </div>
-          )}
-        </div>
+          </>
+        )}
       </section>
     </div>
   );

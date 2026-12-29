@@ -1,5 +1,5 @@
 import {
-  useMemo,
+  useEffect,
   useState,
 } from "react"
 
@@ -11,9 +11,7 @@ import {
   useSearchParams,
 } from "react-router-dom"
 
-import {
-  mockActivityLogs,
-} from "../../data/mockActivityLogs"
+import { getActivityLogs } from "../../services/activityLog.service"
 
 import ActivityLogRow
   from "../../components/admin/ActivityLogRow"
@@ -34,7 +32,7 @@ function ActivityLogs() {
   {/*Get User ID froom URL- /admin/activity-logs?user=2*/}
 
   const [
-    searchParams,
+    searchParams, setSearchParams,
   ] =
     useSearchParams()
 
@@ -84,165 +82,55 @@ function ActivityLogs() {
 
 
 
-  {/*Filter Activity Logs- BACKEND / API LATER:
+  const parameters = new URLSearchParams()
+  // Send the selected account ID to filter actions performed by that user.
+  if (userFromUrl) parameters.set("user", userFromUrl)
+  if (search.trim()) parameters.set("search", search.trim())
+  if (roleFilter !== "All") parameters.set("role", roleFilter)
+  if (moduleFilter !== "All") parameters.set("module", moduleFilter)
+  if (statusFilter !== "All") parameters.set("status", statusFilter)
+  if (dateFilter) parameters.set("date", dateFilter)
+  const query = parameters.toString()
 
-    CURRENT:
-    Filtering is performed on mockActivityLogs.*/}
+  const [paging, setPaging] = useState({ query, page: 1 })
+  const page = paging.query === query ? paging.page : 1
+  const requestKey = JSON.stringify([query, page])
+  const [result, setResult] = useState<{
+    key: string
+    data?: Awaited<ReturnType<typeof getActivityLogs>>
+    error?: string
+  } | null>(null)
 
-  const filteredLogs =
-    useMemo(() => {
+  // Cancel in-flight requests when filters or the page change.
+  useEffect(() => {
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      try {
+        const data = await getActivityLogs(query, page, controller.signal)
+        if (!controller.signal.aborted) setResult({ key: requestKey, data })
+      } catch {
+        if (!controller.signal.aborted) setResult({ key: requestKey, error: "Unable to load activity logs." })
+      }
+    }, 250)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [query, page, requestKey])
 
-      return mockActivityLogs.filter(
-        (log) => {
+  const current = result?.key === requestKey ? result : null
+  const filteredLogs = current?.data?.logs ?? []
+  const selectedUserName = userFromUrl ? current?.data?.userName ?? "Selected account" : null
 
-
-          {/*Search*/}
-
-          const searchValue =
-            search.toLowerCase()
-
-
-          const matchesSearch =
-            log.user
-              .toLowerCase()
-              .includes(
-                searchValue
-              ) ||
-
-            log.action
-              .toLowerCase()
-              .includes(
-                searchValue
-              ) ||
-
-            log.module
-              .toLowerCase()
-              .includes(
-                searchValue
-              ) ||
-
-            log.description
-              .toLowerCase()
-              .includes(
-                searchValue
-              )
-
-
-
-          {/*Role*/}
-
-          const matchesRole =
-            roleFilter === "All" ||
-            log.role ===
-              roleFilter
-
-
-
-          {/*Module*/}
-
-          const matchesModule =
-            moduleFilter === "All" ||
-            log.module ===
-              moduleFilter
-
-
-
-          {/*Status*/}
-
-          const matchesStatus =
-            statusFilter === "All" ||
-            log.status ===
-              statusFilter
-
-
-
-          {/*Date*/}
-
-          const matchesDate =
-            dateFilter === "" ||
-            log.date ===
-              dateFilter
-
-
-
-          /*User From URL*/
-
-          const matchesUser =
-            !userFromUrl ||
-            log.userId ===
-              Number(
-                userFromUrl
-              )
-
-
-          return (
-            matchesSearch &&
-            matchesRole &&
-            matchesModule &&
-            matchesStatus &&
-            matchesDate &&
-            matchesUser
-          )
-
-        }
-      )
-
-    }, [
-      search,
-      roleFilter,
-      moduleFilter,
-      statusFilter,
-      dateFilter,
-      userFromUrl,
-    ])
-
-
-
-  /*Clear Filters*/
-
-  const clearFilters = () => {
-
-    setSearch(
-      ""
-    )
-
-    setRoleFilter(
-      "All"
-    )
-
-    setModuleFilter(
-      "All"
-    )
-
-    setStatusFilter(
-      "All"
-    )
-
-    setDateFilter(
-      ""
-    )
-
+  function clearFilters() {
+    setSearch("")
+    setRoleFilter("All")
+    setModuleFilter("All")
+    setStatusFilter("All")
+    setDateFilter("")
+    setPaging({ query: "", page: 1 })
+    if (userFromUrl) setSearchParams({}, { replace: true })
   }
-
-
-
-  {/*Get selected user name - BACKEND / API LATER
-    Used when Activity Logs is opened from User Management.*/}
-
-  const selectedUserName =
-    userFromUrl
-
-      ? mockActivityLogs.find(
-          (log) =>
-            log.userId ===
-            Number(
-              userFromUrl
-            )
-        )?.user
-
-      : null
-
-
 
   return (
 
@@ -290,7 +178,7 @@ function ActivityLogs() {
             "
           >
 
-            Viewing activity history for
+            Showing actions performed by
 
             <strong
               className="
@@ -393,6 +281,10 @@ function ActivityLogs() {
             {
               value: "User Management",
               label: "User Management",
+            },
+            {
+              value: "Devices",
+              label: "Devices",
             },
             {
               value: "Report",
@@ -675,7 +567,7 @@ function ActivityLogs() {
             "
           >
 
-            {filteredLogs.length}
+            {current?.data?.total ?? 0}
             {" "}
             records
 
@@ -938,13 +830,25 @@ function ActivityLogs() {
                 "
               >
 
-                No activity logs found.
+                {current?.error ?? (current ? "No activity logs found." : "Loading activity logs...")}
 
               </div>
 
             )
           }
 
+
+          {(current?.data?.totalPages ?? 1) > 1 && (
+            <nav aria-label="Activity log pages" className="flex items-center justify-end gap-3 pt-4 text-sm">
+              <button type="button" disabled={page <= 1}
+                className="rounded-md border border-slate-200 px-3 py-1 disabled:opacity-50"
+                onClick={() => setPaging({ query, page: page - 1 })}>Previous</button>
+              <span>Page {page} of {current?.data?.totalPages}</span>
+              <button type="button" disabled={page >= (current?.data?.totalPages ?? 1)}
+                className="rounded-md border border-slate-200 px-3 py-1 disabled:opacity-50"
+                onClick={() => setPaging({ query, page: page + 1 })}>Next</button>
+            </nav>
+          )}
 
         </div>
 

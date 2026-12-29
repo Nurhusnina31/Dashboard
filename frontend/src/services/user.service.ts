@@ -58,3 +58,17 @@ export async function updateUser(id: string, draft: UserEdit) {
   });
   return toSystemUser(data);
 }
+
+export type NewUser = {
+  fullName: string;
+  email: string;
+  password: string;
+  role: "user" | "admin";
+  companyName: string;
+  organizationName: string;
+  contact: string;
+};
+
+export async function createUser(draft: NewUser) {
+  await api.post("/users", draft);
+}

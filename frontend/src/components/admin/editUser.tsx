@@ -35,7 +35,6 @@ export default function EditUser({ user, isSaving, error, onClose, onSave }: Edi
       isOpen
       onClose={onClose}
       title="Edit User"
-      description={user.email}
       footer={
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} disabled={isSaving}
@@ -52,6 +51,15 @@ export default function EditUser({ user, isSaving, error, onClose, onSave }: Edi
       {error && <p role="alert" className="mb-4 text-sm text-red-700">{error}</p>}
       <form id="edit-user-form" onSubmit={submit}>
         <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-1.5 text-sm font-medium text-slate-700 sm:col-span-2">
+            Email
+            <input
+              type="email"
+              value={user.email}
+              readOnly
+              className="min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-normal text-slate-600"
+            />
+          </label>
           {fields.map(({ key, label, max }) => (
             <label key={key} className="grid gap-1.5 text-sm font-medium text-slate-700">
               {label}

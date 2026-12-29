@@ -1,8 +1,9 @@
-import { changedProfileFields, recordActivity } from "./activityLog.service";
+import { recordActivity } from "./activityLog.service";
 import prisma from "../config/prisma";
 
 import { ConflictError, NotFoundError } from "../utils/errors";
-import type { Prisma } from "../../generated/prisma/client";
+import type { Device, Prisma } from "../../generated/prisma/client";
+import type { UpdateAssignedDeviceInput } from "../utils/validation";
 
 type DeviceViewer = {
   userId: string;
@@ -170,6 +171,13 @@ export const createDevice = async (data: {
   });
 };
 
+function getStoredDeviceChanges(before: Device, saved: Device, data: object) {
+  // Compare database values so Decimal instances and rounding don't create false audit entries.
+  return (Object.keys(data) as (keyof Device)[]).filter(
+    (field) => before[field]?.toString() !== saved[field]?.toString(),
+  );
+}
+
 // Save admin edits and their audit entry in the same transaction.
 export const updateDevice = async (
   userId: string,
@@ -201,10 +209,7 @@ export const updateDevice = async (
     }
 
     const saved = await tx.device.update({ where, data });
-    // Compare stored values so rounding and Decimal objects don't produce false changes.
-    const fields = (Object.keys(data) as (keyof typeof data)[]).filter(
-      (field) => before[field]?.toString() !== saved[field]?.toString(),
-    );
+    const fields = getStoredDeviceChanges(before, saved, data);
     if (fields.length > 0) {
       await recordActivity(tx, userId, { id: null, fullName: saved.name }, "Edit Device", fields);
     }
@@ -216,7 +221,7 @@ export const updateDevice = async (
 export async function updateAssignedDevice(
   userId: string,
   deviceId: string,
-  data: { name?: string; location?: string | null },
+  data: UpdateAssignedDeviceInput,
 ) {
   return prisma.$transaction(async (tx) => {
     // Apply the assignment check to both the lookup and the write.
@@ -224,12 +229,13 @@ export async function updateAssignedDevice(
     const before = await tx.device.findUnique({ where });
     if (!before) throw new NotFoundError("Device not found");
 
-    const fields = changedProfileFields(before, data);
-    if (fields.length === 0) return before;
+    const { location } = data;
+    if (location === undefined || location === before.location) return before;
 
-    const saved = await tx.device.update({ where, data });
-    // Commit the device edit and its audit entry together.
-    await recordActivity(tx, userId, { id: null, fullName: saved.name }, "Edit Device", fields);
+    const saved = await tx.device.update({ where, data: { location } });
+    if (saved.location !== before.location) {
+      await recordActivity(tx, userId, { id: null, fullName: saved.name }, "Edit Device", ["location"]);
+    }
     return saved;
   }, { isolationLevel: "Serializable" });
 }
@@ -270,12 +276,11 @@ export const deleteDevice = async (deviceId: string) => {
 export const getDeviceStats = async (user: DeviceViewer) => {
   const scope = getDeviceScope(user);
 
-  const [total, active, inactive, maintenance] = await Promise.all([
+  const [total, active, inactive] = await Promise.all([
     prisma.device.count({ where: scope }),
     prisma.device.count({ where: { ...scope, status: "active" } }),
     prisma.device.count({ where: { ...scope, status: "inactive" } }),
-    prisma.device.count({ where: { ...scope, status: "maintenance" } }),
   ]);
 
-  return { total, active, inactive, maintenance };
+  return { total, active, inactive };
 };

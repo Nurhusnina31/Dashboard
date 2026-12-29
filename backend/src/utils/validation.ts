@@ -49,7 +49,7 @@ export const createDeviceSchema = z.object({
     .max(180, "Longitude must not exceed 180")
     .optional(),
 
-  status: z.enum(["active", "inactive", "maintenance"]).optional(),
+  status: z.enum(["active", "inactive"]).optional(),
 });
 
 /**
@@ -94,7 +94,7 @@ export const updateDeviceSchema = z.object({
     .nullable()
     .optional(),
 
-  status: z.enum(["active", "inactive", "maintenance"]).optional(),
+  status: z.enum(["active", "inactive"]).optional(),
 });
 
 /**
@@ -128,7 +128,7 @@ export const deviceQuerySchema = z.object({
       message: "Limit must be between 1 and 100",
     }),
 
-  status: z.enum(["active", "inactive", "maintenance"]).optional(),
+  status: z.enum(["active", "inactive"]).optional(),
 
   search: z.string().optional(),
 });
@@ -139,9 +139,12 @@ export const deviceQuerySchema = z.object({
  */
 export type CreateDeviceInput = z.infer<typeof createDeviceSchema>;
 
+// Regular users may update only the location of an assigned device.
 export const updateAssignedDeviceSchema = updateDeviceSchema
-  .pick({ name: true, location: true })
+  .pick({ location: true })
   .strict();
+
+export type UpdateAssignedDeviceInput = z.infer<typeof updateAssignedDeviceSchema>;
 
 export type UpdateDeviceInput = z.infer<typeof updateDeviceSchema>;
 

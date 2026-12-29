@@ -6,7 +6,6 @@ import type { Device } from "../../services/device.service";
 
 type DeviceDetailsProps = {
   device: Device;
-  isAdmin: boolean;
   onClose: () => void;
   onViewMap: () => void;
   onEdit: () => void;
@@ -14,7 +13,6 @@ type DeviceDetailsProps = {
 
 function DeviceDetails({
   device,
-  isAdmin,
   onClose,
   onViewMap,
   onEdit,
@@ -34,11 +32,6 @@ function DeviceDetails({
         max-w-[430px]
       "
       footer={
-        isAdmin ? (
-          /* =====================================
-              ADMIN FOOTER
-          ====================================== */
-
           <div
             className="
               grid
@@ -124,47 +117,6 @@ function DeviceDetails({
               View on Map
             </button>
           </div>
-        ) : (
-          /* =====================================
-              USER FOOTER
-          ====================================== */
-
-          <button
-            type="button"
-            className="
-              flex
-              h-[42px]
-              w-full
-
-              cursor-pointer
-
-              items-center
-              justify-center
-              gap-[7px]
-
-              rounded-lg
-
-              border-0
-
-              bg-[#183b70]
-
-              px-4
-
-              text-[13px]
-              font-semibold
-              text-white
-
-              transition-colors
-              duration-200
-
-              hover:bg-[#122f5b]
-            "
-            onClick={onViewMap}
-          >
-            <Map size={17} />
-            View on Map
-          </button>
-        )
       }
     >
       {/* =====================================
@@ -209,9 +161,7 @@ function DeviceDetails({
           ${
             isActive
               ? "text-green-600"
-              : device.status === "maintenance"
-                ? "text-amber-600"
-                : "text-red-500"
+              : "text-red-500"
           }
         `}
       >

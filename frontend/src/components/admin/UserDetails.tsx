@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Activity, Pencil } from "lucide-react";
 import type { SystemUser } from "../../types/user";
 import Drawer from "../widgets/DrawerPanel";
@@ -31,10 +32,10 @@ export default function UserDetails({ user, onClose, onEdit }: UserDetailsProps)
             className="flex items-center justify-center gap-2 rounded-lg bg-[#183b70] px-4 py-2.5 text-sm font-medium text-white">
             <Pencil size={15} aria-hidden="true" /> Edit User
           </button>
-          <button type="button" disabled
-            className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-500">
+          <Link to={`/admin/activity-logs?user=${user.id}`}
+            className="flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-700">
             <Activity size={15} aria-hidden="true" /> View Activity
-          </button>
+          </Link>
           <button type="button" disabled
             className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-500">
             {user.status === "Active" ? "Disable User" : "Activate User"}

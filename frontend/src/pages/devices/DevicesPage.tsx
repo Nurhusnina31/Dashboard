@@ -421,11 +421,9 @@ function Devices() {
 
         {selectedDevice &&
           (isEditing ? (
-            /**
-             * ADMIN EDIT FORM
-             */
             <EditDeviceForm
               device={selectedDevice}
+              isAdmin={isAdmin}
               onClose={() => setIsEditing(false)}
               onUpdated={handleDeviceUpdated}
             />
@@ -435,7 +433,6 @@ function Devices() {
              */
             <DeviceDetails
               device={selectedDevice}
-              isAdmin={isAdmin}
               onClose={() => {
                 setSelectedDeviceId(null);
 

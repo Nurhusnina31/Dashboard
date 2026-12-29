@@ -11,6 +11,7 @@ import {
 
 type ParameterTrendPoint = {
   time: string
+  timestamp?: number
   value: number
 }
 
@@ -24,6 +25,7 @@ type ParameterTrendChartProps = {
   containerClassName?: string
 
   emptyMessage?: string
+  useTimeAxis?: boolean
 }
 
 
@@ -32,6 +34,7 @@ function ParameterTrendChart({
   label,
   unit,
   containerClassName = "h-[280px] p-[14px]",
+  useTimeAxis = false,
   emptyMessage = "No graph data available.",
 }: ParameterTrendChartProps) {
 
@@ -66,7 +69,12 @@ function ParameterTrendChart({
 
 
             <XAxis
-              dataKey="time"
+              dataKey={useTimeAxis ? "timestamp" : "time"}
+              type={useTimeAxis ? "number" : "category"}
+              domain={useTimeAxis ? ["dataMin", "dataMax"] : undefined}
+              tickFormatter={useTimeAxis
+                ? (value: number) => new Date(value).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+                : undefined}
             />
 
 
@@ -74,6 +82,7 @@ function ParameterTrendChart({
 
 
             <Tooltip
+              labelFormatter={useTimeAxis ? (value) => new Date(Number(value)).toLocaleString() : undefined}
               formatter={(value) => [
                 `${value} ${unit}`,
                 label,

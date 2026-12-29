@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useState, type FormEvent } from "react";
 
 import { Save, X } from "lucide-react";
@@ -12,13 +13,14 @@ import {
 
 type EditDeviceFormProps = {
   device: Device;
+  isAdmin: boolean;
 
   onClose: () => void;
 
   onUpdated: (device: Device) => void;
 };
 
-function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
+function EditDeviceForm({ device, isAdmin, onClose, onUpdated }: EditDeviceFormProps) {
   /**
    * =====================================
    * FORM STATE
@@ -49,43 +51,34 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSaving) return;
 
     try {
       setIsSaving(true);
 
       setError("");
 
-      /**
-       * Convert form values to the
-       * format expected by backend.
-       */
-
+      // Regular users send only Location to the shared device update endpoint.
       const updateData: UpdateDeviceInput = {
-        deviceType: deviceType.trim() === "" ? null : deviceType.trim(),
-
-        name: name.trim(),
-
-        location: location.trim() === "" ? null : location.trim(),
-
-        latitude: latitude.trim() === "" ? null : Number(latitude),
-
-        longitude: longitude.trim() === "" ? null : Number(longitude),
-
-        status,
+        location: location.trim() || null,
+        ...(isAdmin && {
+          name: name.trim(),
+          deviceType: deviceType.trim() || null,
+          latitude: latitude.trim() ? Number(latitude) : null,
+          longitude: longitude.trim() ? Number(longitude) : null,
+          status,
+        }),
       };
 
+      // The shared client sends PUT /api/devices/:id with the signed-in user's token.
       const updatedDevice = await updateDevice(device.id, updateData);
-
-      /**
-       * Tell DevicesPage that the
-       * update succeeded.
-       */
       onUpdated(updatedDevice);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to update device";
+      const message = isAxiosError<{ message?: string; error?: string }>(error)
+        ? error.response?.data?.message ?? error.response?.data?.error
+        : undefined;
 
-      setError(message);
+      setError(message ?? "Failed to update device.");
     } finally {
       setIsSaving(false);
     }
@@ -94,9 +87,9 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
   return (
     <Drawer
       isOpen={true}
-      onClose={onClose}
+      onClose={() => { if (!isSaving) onClose(); }}
       title="Edit Device"
-      description="Update selected device information"
+      description={isAdmin ? "Update selected device information" : "Update the location of your assigned device"}
       widthClassName="
         max-w-[500px]
       "
@@ -143,6 +136,7 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
               hover:bg-[#f8fafc]
             "
             onClick={onClose}
+            disabled={isSaving}
           >
             <X size={16} />
             Cancel
@@ -294,6 +288,7 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
           <input
             type="text"
             value={deviceType}
+            readOnly={!isAdmin}
             onChange={(event) => setDeviceType(event.target.value)}
             placeholder="Example: POLLUDRONE"
             className="
@@ -342,6 +337,7 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
           <input
             type="text"
             value={name}
+            readOnly={!isAdmin}
             required
             onChange={(event) => setName(event.target.value)}
             className="
@@ -451,6 +447,7 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
               min="-90"
               max="90"
               value={latitude}
+              readOnly={!isAdmin}
               onChange={(event) => setLatitude(event.target.value)}
               className="
                 h-[42px]
@@ -501,6 +498,7 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
               min="-180"
               max="180"
               value={longitude}
+              readOnly={!isAdmin}
               onChange={(event) => setLongitude(event.target.value)}
               className="
                 h-[42px]
@@ -527,6 +525,7 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
           </div>
         </div>
 
+        {isAdmin && <>
         {/* STATUS */}
 
         <div
@@ -576,10 +575,9 @@ function EditDeviceForm({ device, onClose, onUpdated }: EditDeviceFormProps) {
             <option value="active">Active</option>
 
             <option value="inactive">Inactive</option>
-
-            <option value="maintenance">Maintenance</option>
           </select>
         </div>
+        </>}
       </form>
     </Drawer>
   );

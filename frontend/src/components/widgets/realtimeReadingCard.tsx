@@ -131,10 +131,11 @@ function RealtimeReadingCard({
   const conditionStyle = conditionStyles[condition ?? "neutral"];
 
   const progressDegrees = progress * 3.6;
+  const Card = onClick ? "button" : "div";
 
   return (
-    <button
-      type="button"
+    <Card
+      type={onClick ? "button" : undefined}
       data-metric={metric}
       aria-label={
         hasValue ? `${label}: ${formattedValue} ${unit}` : `${label}: No data`
@@ -152,7 +153,7 @@ function RealtimeReadingCard({
         border
         p-[13px]
 
-        cursor-pointer
+        ${onClick ? "cursor-pointer" : ""}
 
         transition-all
         duration-200
@@ -281,7 +282,7 @@ function RealtimeReadingCard({
       >
         {hasValue ? unit : "No reading"}
       </small>
-    </button>
+    </Card>
   );
 }
 

@@ -13,8 +13,6 @@ type DeviceListItemProps = {
 function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
   const isActive = device.status === "active";
 
-  const isMaintenance = device.status === "maintenance";
-
   const statusText =
     device.status.charAt(0).toUpperCase() + device.status.slice(1);
 
@@ -114,9 +112,7 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
             ${
               isActive
                 ? "text-green-600"
-                : isMaintenance
-                  ? "text-amber-600"
-                  : "text-red-500"
+                : "text-red-500"
             }
           `}
         >
@@ -130,9 +126,7 @@ function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
               ${
                 isActive
                   ? "bg-green-500"
-                  : isMaintenance
-                    ? "bg-amber-500"
-                    : "bg-red-500"
+                  : "bg-red-500"
               }
             `}
           />
