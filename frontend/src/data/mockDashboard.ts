@@ -8,7 +8,24 @@ export type MetricKey =
   | "co2"
   | "nh3"
   | "h2s"
-  | "temperature";
+  | "temperature"
+  | "o3"
+  | "no"
+  | "ch4"
+  | "tvoc"
+  | "pm1"
+  | "pm100"
+  | "humidity"
+  | "pressure"
+  | "windSpeed"
+  | "windDirection"
+  | "rain"
+  | "uvIndex"
+  | "light"
+  | "leq"
+  | "lmin"
+  | "lmax"
+  | "batteryLevel";
 
 export type ReadingStatus =
   | "Good"
@@ -30,7 +47,7 @@ export type DashboardReading = {
 
   status: ReadingStatus;
 
-  values: Record<MetricKey, number | null>;
+  values: Partial<Record<MetricKey, number | null>>;
 };
 
 export const metricInformation: Record<
@@ -40,6 +57,23 @@ export const metricInformation: Record<
     unit: string;
   }
 > = {
+  o3: { label: "O₃", unit: "µg/m³" },
+  no: { label: "NO", unit: "µg/m³" },
+  ch4: { label: "CH₄", unit: "µg/m³" },
+  tvoc: { label: "TVOC", unit: "µg/m³" },
+  pm1: { label: "PM₁", unit: "µg/m³" },
+  pm100: { label: "PM₁₀₀", unit: "µg/m³" },
+  humidity: { label: "Relative Humidity", unit: "%" },
+  pressure: { label: "Pressure", unit: "hPa" },
+  windSpeed: { label: "Wind Speed", unit: "m/s" },
+  windDirection: { label: "Wind Direction", unit: "°" },
+  rain: { label: "Rain", unit: "in" },
+  uvIndex: { label: "UV", unit: "index" },
+  light: { label: "Light", unit: "lux" },
+  leq: { label: "Leq", unit: "dB" },
+  lmin: { label: "Lmin", unit: "dB" },
+  lmax: { label: "Lmax", unit: "dB" },
+  batteryLevel: { label: "Battery", unit: "%" },
   aqi: {
     label: "ISPU / AQI",
     unit: "index",
@@ -82,7 +116,7 @@ export const metricInformation: Record<
 
   h2s: {
     label: "H2S",
-    unit: "ppm",
+    unit: "ppb",
   },
 
   temperature: {

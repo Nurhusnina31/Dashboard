@@ -300,7 +300,7 @@ function Overview() {
         <SummaryCard
           title="Active Devices"
           value={activeDevices}
-          description="All systems operational"
+          description="Devices currently active for monitoring"
           icon={MonitorCheck}
           variant="green"
           showStatusDot
@@ -523,7 +523,7 @@ function Overview() {
                           `
                   }
                 >
-                  {selectedDevice.status}
+                  {selectedDevice.status === "active" ? "Enabled" : "Disabled"}
                 </span>
               </div>
 

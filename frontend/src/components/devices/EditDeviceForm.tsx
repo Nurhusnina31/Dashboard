@@ -20,7 +20,12 @@ type EditDeviceFormProps = {
   onUpdated: (device: Device) => void;
 };
 
-function EditDeviceForm({ device, isAdmin, onClose, onUpdated }: EditDeviceFormProps) {
+function EditDeviceForm({
+  device,
+  isAdmin,
+  onClose,
+  onUpdated,
+}: EditDeviceFormProps) {
   /**
    * =====================================
    * FORM STATE
@@ -75,7 +80,7 @@ function EditDeviceForm({ device, isAdmin, onClose, onUpdated }: EditDeviceFormP
       onUpdated(updatedDevice);
     } catch (error) {
       const message = isAxiosError<{ message?: string; error?: string }>(error)
-        ? error.response?.data?.message ?? error.response?.data?.error
+        ? (error.response?.data?.message ?? error.response?.data?.error)
         : undefined;
 
       setError(message ?? "Failed to update device.");
@@ -87,9 +92,15 @@ function EditDeviceForm({ device, isAdmin, onClose, onUpdated }: EditDeviceFormP
   return (
     <Drawer
       isOpen={true}
-      onClose={() => { if (!isSaving) onClose(); }}
+      onClose={() => {
+        if (!isSaving) onClose();
+      }}
       title="Edit Device"
-      description={isAdmin ? "Update selected device information" : "Update the location of your assigned device"}
+      description={
+        isAdmin
+          ? "Update selected device information"
+          : "Update the location of your assigned device"
+      }
       widthClassName="
         max-w-[500px]
       "
@@ -525,30 +536,31 @@ function EditDeviceForm({ device, isAdmin, onClose, onUpdated }: EditDeviceFormP
           </div>
         </div>
 
-        {isAdmin && <>
-        {/* STATUS */}
+        {isAdmin && (
+          <>
+            {/* STATUS */}
 
-        <div
-          className="
+            <div
+              className="
             flex
             flex-col
             gap-1.5
           "
-        >
-          <label
-            className="
+            >
+              <label
+                className="
               text-xs
               font-medium
               text-[#475467]
             "
-          >
-            Status
-          </label>
+              >
+                Status
+              </label>
 
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-            className="
+              <select
+                value={status}
+                onChange={(event) => setStatus(event.target.value)}
+                className="
               h-[42px]
 
               cursor-pointer
@@ -571,13 +583,15 @@ function EditDeviceForm({ device, isAdmin, onClose, onUpdated }: EditDeviceFormP
               focus:ring-2
               focus:ring-[#7594c7]/20
             "
-          >
-            <option value="active">Active</option>
+              >
+                {/* Keep the existing status values in API requests. */}
+                <option value="active">Enable</option>
 
-            <option value="inactive">Inactive</option>
-          </select>
-        </div>
-        </>}
+                <option value="inactive">Disable</option>
+              </select>
+            </div>
+          </>
+        )}
       </form>
     </Drawer>
   );

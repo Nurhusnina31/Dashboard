@@ -6,6 +6,7 @@ import cors from "cors";
 import activityLogRoutes from "./routes/activityLog.routes";
 import authRoutes from "./routes/auth.routes";
 import deviceRoutes from "./routes/device.routes";
+import notificationRoutes from "./routes/notification.routes";
 import readingRoutes from "./routes/reading.routes";
 import userRoutes from "./routes/user.routes";
 import thresholdRoutes from "./routes/threshold.routes";
@@ -37,6 +38,7 @@ app.get("/", (req, res) => {
  */
 app.use("/api/auth", authRoutes);
 app.use("/api/activity-logs", activityLogRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api/users", userRoutes);
 
 /**

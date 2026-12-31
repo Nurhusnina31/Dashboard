@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { metricInformation, type MetricKey } from "../data/mockDashboard";
 import { getThresholds, type ThresholdBand, type ThresholdsByMetric } from "../services/threshold.service";
 
-const metrics = Object.keys(metricInformation) as MetricKey[];
+const metrics = (Object.keys(metricInformation) as MetricKey[]).filter((metric) => metric !== "windSpeed");
 
 export function useThresholds(includeWindSpeed = false) {
   const [thresholds, setThresholds] = useState<ThresholdsByMetric>({});
@@ -27,7 +27,10 @@ export function useThresholds(includeWindSpeed = false) {
       results.forEach((result, index) => {
         const metric = metrics[index];
         if (result.status === "fulfilled") {
-          bands[metric] = result.value;
+          // H₂S readings use ppb, so only apply bands explicitly stored in ppb.
+          bands[metric] = metric === "h2s"
+            ? result.value.filter((band) => band.unit === metricInformation.h2s.unit)
+            : result.value;
         } else {
           failed.push(metric);
         }

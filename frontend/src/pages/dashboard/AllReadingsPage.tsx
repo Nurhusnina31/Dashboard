@@ -12,7 +12,7 @@ import {
 } from "../../services/reading.service";
 
 import HistoricalReadingsGraph from "../../components/readings/HistoricalReadingsGraph";
-import { metricInformation, type ReadingStatus } from "../../data/mockDashboard";
+import { metricInformation, type MetricKey, type ReadingStatus } from "../../data/mockDashboard";
 
 import { downloadCsv } from "../../utils/downloadCsv";
 
@@ -27,7 +27,22 @@ import SelectFilter from "../../components/widgets/filters/SelectFilter";
 
 import DateFilter from "../../components/widgets/filters/DateFilter";
 
-const tableMetrics = ["co", "no2", "pm25", "pm10"] as const;
+const pinnedColumns = [
+  { label: "Time", layout: "xl:sticky xl:left-0 xl:w-[88px] xl:min-w-[88px] xl:max-w-[88px]" },
+  { label: "Date", layout: "xl:sticky xl:left-[88px] xl:w-[108px] xl:min-w-[108px] xl:max-w-[108px]" },
+  { label: "Location", layout: "xl:sticky xl:left-[196px] xl:w-[112px] xl:min-w-[112px] xl:max-w-[112px]" },
+  { label: "Device", layout: "xl:sticky xl:left-[308px] xl:w-[160px] xl:min-w-[160px] xl:max-w-[160px]" },
+  { label: "AQI Category", layout: "xl:sticky xl:left-[468px] xl:w-[132px] xl:min-w-[132px] xl:max-w-[132px] xl:shadow-[1px_0_0_#dbeafe]" },
+];
+
+const primaryTableMetrics: MetricKey[] = ["co", "no2", "pm25", "pm10"];
+// Keep the existing columns first, then add the rest from the shared catalog.
+const tableMetrics = [
+  ...primaryTableMetrics,
+  ...(Object.keys(metricInformation) as MetricKey[]).filter(
+    (metric) => !primaryTableMetrics.includes(metric),
+  ),
+];
 const categoryStyles: Record<ReadingStatus, string> = {
   Good: "bg-green-100 text-green-800",
   Moderate: "bg-indigo-100 text-indigo-800",
@@ -311,20 +326,10 @@ function AllReadings() {
       "Device Name",
       "Location",
       "Status",
-      "AQI",
-      "CO",
-      "NO2",
-      "SO2",
-      "PM2.5",
-      "PM10",
-      "CO2",
-      "NH3",
-      "H2S",
-      "Temperature",
-      "Humidity",
-      "Pressure",
-      "Wind Speed",
-      "Wind Direction",
+      ...tableMetrics.map((metric) => {
+        const { label, unit } = metricInformation[metric];
+        return `${label} (${unit})`;
+      }),
     ];
 
     const rows = intervalReadings.map((reading) => [
@@ -340,29 +345,7 @@ function AllReadings() {
 
       normalizeReadingStatus(reading.aqiKey),
 
-      csvValue(getReadingMetricValue(reading, "aqi")),
-
-      csvValue(getReadingMetricValue(reading, "co")),
-
-      csvValue(getReadingMetricValue(reading, "no2")),
-
-      csvValue(getReadingMetricValue(reading, "so2")),
-
-      csvValue(getReadingMetricValue(reading, "pm25")),
-
-      csvValue(getReadingMetricValue(reading, "pm10")),
-
-      csvValue(getReadingMetricValue(reading, "co2")),
-
-      csvValue(getReadingMetricValue(reading, "nh3")),
-
-      csvValue(getReadingMetricValue(reading, "h2s")),
-
-      reading.temperature ?? "",
-      reading.humidity ?? "",
-      reading.pressure ?? "",
-      reading.windSpeed ?? "",
-      reading.windDirection ?? "",
+      ...tableMetrics.map((metric) => csvValue(getReadingMetricValue(reading, metric))),
     ]);
 
     downloadCsv(
@@ -631,7 +614,7 @@ function AllReadings() {
         </button>
       </section>
 
-      <section className="rounded-xl border border-blue-100 bg-white p-4 shadow-sm">
+      <section className="min-w-0 rounded-xl border border-blue-100 bg-white p-4 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-800">
@@ -660,19 +643,19 @@ function AllReadings() {
           </p>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[850px] border-separate border-spacing-y-1.5 text-left text-sm">
+            <div role="region" aria-label="Readings table" tabIndex={0} className="relative isolate min-w-0 max-w-full overflow-x-auto [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]">
+              <table className="w-max min-w-full border-separate border-spacing-y-1.5 text-left text-sm">
                 <thead className="bg-blue-50 text-xs text-slate-700">
                   <tr>
-                    {["Time", "Date", "Location", "Device", "AQI Category"].map((label) => (
-                      <th key={label} scope="col" className="whitespace-nowrap px-3 py-3">{label}</th>
+                    {pinnedColumns.map(({ label, layout }) => (
+                      <th key={label} scope="col" className={`whitespace-nowrap bg-blue-50 px-3 py-3 xl:z-10 ${layout}`}>{label}</th>
                     ))}
                     {tableMetrics.map((metric) => (
                       <th key={metric} scope="col" className="whitespace-nowrap px-3 py-3">
                         {metricInformation[metric].label} <span className="font-normal">({metricInformation[metric].unit})</span>
                       </th>
                     ))}
-                    <th scope="col" className="px-3 py-3"><span className="sr-only">Actions</span></th>
+                    <th scope="col" className="sticky right-0 z-20 bg-blue-50 px-3 py-3 shadow-[-1px_0_0_#dbeafe]"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -684,11 +667,11 @@ function AllReadings() {
                     });
                     return (
                       <tr key={reading.id} className="bg-slate-50 text-slate-800">
-                        <td className="whitespace-nowrap rounded-l-lg px-3 py-3 font-semibold">{formatReadingTime(reading.recordedAt)}</td>
-                        <td className="whitespace-nowrap px-3 py-3">{formatReadingDate(reading.recordedAt)}</td>
-                        <td className="px-3 py-3">{selectedDeviceData?.location ?? "—"}</td>
-                        <td className="min-w-[150px] px-3 py-3">{selectedDeviceData?.name ?? "—"}</td>
-                        <td className="whitespace-nowrap px-3 py-3">
+                        <td className={`whitespace-nowrap rounded-l-lg bg-slate-50 px-3 py-3 font-semibold xl:z-10 ${pinnedColumns[0].layout}`}>{formatReadingTime(reading.recordedAt)}</td>
+                        <td className={`whitespace-nowrap bg-slate-50 px-3 py-3 xl:z-10 ${pinnedColumns[1].layout}`}>{formatReadingDate(reading.recordedAt)}</td>
+                        <td className={`bg-slate-50 px-3 py-3 xl:z-10 xl:truncate ${pinnedColumns[2].layout}`} title={selectedDeviceData?.location ?? undefined}>{selectedDeviceData?.location ?? "—"}</td>
+                        <td className={`min-w-[150px] bg-slate-50 px-3 py-3 xl:z-10 xl:truncate ${pinnedColumns[3].layout}`} title={selectedDeviceData?.name}>{selectedDeviceData?.name ?? "—"}</td>
+                        <td className={`whitespace-nowrap bg-slate-50 px-3 py-3 xl:z-10 ${pinnedColumns[4].layout}`}>
                           {category ? <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${categoryStyles[category]}`}>{category}</span> : "—"}
                         </td>
                         {tableMetrics.map((metric) => (
@@ -696,7 +679,7 @@ function AllReadings() {
                             {getReadingMetricValue(reading, metric)?.toFixed(2) ?? "—"}
                           </td>
                         ))}
-                        <td className="rounded-r-lg px-3 py-3">
+                        <td className="sticky right-0 z-20 rounded-r-lg bg-slate-50 px-3 py-3 shadow-[-1px_0_0_#dbeafe]">
                           <Link className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-blue-100 px-2 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50"
                             to={`${basePath}/dashboard/readings/${reading.id}?${detailsParams}`}>
                             View details <ChevronRight size={14} aria-hidden="true" />

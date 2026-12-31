@@ -1,3 +1,4 @@
+import { notifyDeviceStatusChange } from "./notification.service";
 import { recordActivity } from "./activityLog.service";
 import prisma from "../config/prisma";
 
@@ -209,6 +210,12 @@ export const updateDevice = async (
     }
 
     const saved = await tx.device.update({ where, data });
+    // Deliver alerts only for a real change between Enabled and Disabled.
+    if (before.status === "inactive" && saved.status === "active") {
+      await notifyDeviceStatusChange(tx, saved, "DEVICE_ENABLED");
+    } else if (before.status === "active" && saved.status === "inactive") {
+      await notifyDeviceStatusChange(tx, saved, "DEVICE_DISABLED");
+    }
     const fields = getStoredDeviceChanges(before, saved, data);
     if (fields.length > 0) {
       await recordActivity(tx, userId, { id: null, fullName: saved.name }, "Edit Device", fields);

@@ -6,9 +6,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import NotificationDropdown from "./NotificationDropdown";
 
-import { mockAlerts } from "../../data/mockAlerts";
-
-import type { AlertNotification } from "../../data/mockAlerts";
+import { getNotifications, readNotifications, type Notification } from "../../services/notification.service";
 
 type TopBarProps = {
   role: "admin" | "user";
@@ -33,15 +31,42 @@ function TopBar({ role, onMenuClick }: TopBarProps) {
 
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-  /*Notification State-
-    CURRENT:
-    Uses mock device status notifications.
-    BACKEND / API LATER:*/
-
-  const [notifications, setNotifications] =
-    useState<AlertNotification[]>(mockAlerts);
-
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [isLoadingNotifications, setIsLoadingNotifications] = useState(true);
+  const [isSavingNotification, setIsSavingNotification] = useState(false);
+  const [notificationError, setNotificationError] = useState<string | null>(null);
+  const [notificationRevision, setNotificationRevision] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: number | undefined;
+
+    async function load() {
+      try {
+        const result = await getNotifications(controller.signal);
+        if (controller.signal.aborted) return;
+        setNotifications(result.notifications);
+        setUnreadCount(result.unreadCount);
+        setNotificationError(null);
+      } catch {
+        if (!controller.signal.aborted) setNotificationError("Unable to load notifications.");
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoadingNotifications(false);
+          timer = window.setTimeout(load, 30_000);
+        }
+      }
+    }
+
+    // Refresh when the bell opens and poll for new alerts while signed in.
+    void load();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [isNotificationOpen, notificationRevision]);
 
   {
     /*Dropdown Reference*/
@@ -60,14 +85,6 @@ function TopBar({ role, onMenuClick }: TopBarProps) {
   const userLabel = role === "admin" ? "Administrator" : "Monitoring User";
 
   const avatarLetter = role === "admin" ? "A" : "U";
-
-  {
-    /*Unread notification count*/
-  }
-
-  const unreadCount = notifications.filter(
-    (notification) => !notification.read,
-  ).length;
 
   {
     /*Close dropdown when clicking outside*/
@@ -104,42 +121,19 @@ function TopBar({ role, onMenuClick }: TopBarProps) {
     };
   }, []);
 
-  {
-    /*Mark One Notification as read-
-    CURRENT:
-    Frontend state only.
-    BACKEND / API LATER:*/
+  async function handleMarkRead(id?: string) {
+    if (isSavingNotification) return;
+    setIsSavingNotification(true);
+    try {
+      // Refresh the bell after the backend saves the read state.
+      await readNotifications(id);
+      setNotificationRevision((revision) => revision + 1);
+    } catch {
+      setNotificationError("Unable to mark notifications as read.");
+    } finally {
+      setIsSavingNotification(false);
+    }
   }
-
-  const handleNotificationClick = (notificationId: number) => {
-    setNotifications((currentNotifications) =>
-      currentNotifications.map((notification) =>
-        notification.id === notificationId
-          ? {
-              ...notification,
-
-              read: true,
-            }
-          : notification,
-      ),
-    );
-  };
-
-  {
-    /*Mark all as read-BACKEND / API LATER
-    CURRENT:
-    Frontend state only.*/
-  }
-
-  const handleMarkAllRead = () => {
-    setNotifications((currentNotifications) =>
-      currentNotifications.map((notification) => ({
-        ...notification,
-
-        read: true,
-      })),
-    );
-  };
 
   {
     /*Temporary Logout- BACKEND / AUTH LATER:
@@ -504,9 +498,13 @@ function TopBar({ role, onMenuClick }: TopBarProps) {
           <NotificationDropdown
             isOpen={isNotificationOpen}
             notifications={notifications}
+            unreadCount={unreadCount}
+            error={notificationError}
+            isLoading={isLoadingNotifications}
+            isSaving={isSavingNotification}
             onClose={() => setIsNotificationOpen(false)}
-            onMarkAllRead={handleMarkAllRead}
-            onNotificationClick={handleNotificationClick}
+            onMarkAllRead={() => void handleMarkRead()}
+            onNotificationClick={(id) => void handleMarkRead(id)}
           />
         </div>
 

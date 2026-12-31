@@ -229,6 +229,24 @@ function Dashboard() {
     "co2",
     "nh3",
     "h2s",
+    "temperature",
+    "o3",
+    "no",
+    "ch4",
+    "tvoc",
+    "pm1",
+    "pm100",
+    "humidity",
+    "pressure",
+    "windSpeed",
+    "windDirection",
+    "rain",
+    "uvIndex",
+    "light",
+    "leq",
+    "lmin",
+    "lmax",
+    "batteryLevel",
   ];
 
   return (
@@ -394,19 +412,7 @@ function Dashboard() {
           shadow-[0_2px_8px_rgba(15,23,42,0.04)]
         "
       >
-        <div
-          className="
-            mb-4
-
-            flex
-            items-start
-            justify-between
-
-            gap-5
-
-            max-[900px]:flex-col
-          "
-        >
+        <div className="mb-4 flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-5">
           <div>
             <h2
               className="
@@ -434,29 +440,18 @@ function Dashboard() {
             </p>
           </div>
 
-          {/* Parameter button*/}
-
           <div
-            className="
-              flex
-
-              max-w-[520px]
-
-              flex-wrap
-              justify-end
-
-              gap-[5px]
-
-              max-[900px]:max-w-none
-              max-[900px]:justify-start
-            "
+            role="group"
+            aria-label="Live Data parameters"
+            className="flex min-w-0 gap-2 overflow-x-auto rounded-lg bg-slate-50 p-2 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] hover:[scrollbar-color:#94a3b8_transparent] lg:w-3/5 lg:max-w-[720px] lg:shrink-0"
           >
             {selectableMetrics.map((metric) => (
               <button
                 type="button"
                 key={metric}
+                aria-pressed={selectedMetric === metric}
                 className={`
-                      cursor-pointer
+                      shrink-0 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blue-600
 
                       rounded-md
 

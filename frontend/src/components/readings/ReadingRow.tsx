@@ -55,51 +55,19 @@ function ReadingRow({
     return value.toFixed(2);
   };
 
-  const rowMetrics: {
-    key: MetricKey;
-    hideClass: string;
-  }[] = [
-    {
-      key: "co",
-
-      hideClass: "max-[650px]:hidden",
-    },
-
-    {
-      key: "no2",
-
-      hideClass:
-        variant === "compact" ? "max-[650px]:hidden" : "max-[850px]:hidden",
-    },
-
-    {
-      key: "pm25",
-
-      hideClass:
-        variant === "compact" ? "max-[650px]:hidden" : "max-[1150px]:hidden",
-    },
-
-    {
-      key: "pm10",
-
-      hideClass:
-        variant === "compact" ? "max-[650px]:hidden" : "max-[1150px]:hidden",
-    },
-  ];
+  // Use the shared catalog so every parameter has a column in Recent Readings.
+  const rowMetrics = variant === "compact"
+    ? (Object.keys(metricInformation) as MetricKey[]).map((key) => ({ key, hideClass: "pl-2 max-[480px]:row-start-2" }))
+    : [
+        { key: "co", hideClass: "max-[650px]:hidden" },
+        { key: "no2", hideClass: "max-[850px]:hidden" },
+        { key: "pm25", hideClass: "max-[1150px]:hidden" },
+        { key: "pm10", hideClass: "max-[1150px]:hidden" },
+      ] satisfies { key: MetricKey; hideClass: string }[];
 
   const rowLayout =
     variant === "compact"
-      ? `
-          grid-cols-[65px_75px_85px_repeat(4,minmax(55px,1fr))]
-
-          px-3
-          py-2.5
-
-          max-[1150px]:grid-cols-[70px_90px_100px_repeat(4,minmax(70px,1fr))]
-
-          max-[650px]:grid-cols-2
-          max-[650px]:gap-2
-        `
+      ? "min-w-max shrink-0 grid-flow-col grid-cols-[275px] auto-cols-[105px] py-2.5 pr-3 max-[480px]:grid-cols-[105px] max-[480px]:grid-rows-[auto_auto]"
       : `
           grid-cols-[85px_105px_110px_repeat(4,minmax(75px,1fr))_120px]
 
@@ -143,91 +111,98 @@ function ReadingRow({
         ${rowLayout}
       `}
     >
-      {/* TIME */}
-
       <div
-        className="
-          flex
-          flex-col
-          gap-0.5
-        "
+        className={variant === "compact"
+          ? "sticky left-0 z-10 grid self-stretch grid-cols-[70px_105px_1fr] items-center gap-2 border-r border-slate-200 bg-white px-3 max-[480px]:col-span-full max-[480px]:row-start-1 max-[480px]:w-[100cqw] max-[480px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] max-[480px]:border-r-0 max-[480px]:border-b max-[480px]:pb-2"
+          : "contents"}
       >
-        <strong
+        {/* TIME */}
+
+        <div
+          className="
+            flex
+            flex-col
+            gap-0.5
+          "
+        >
+          <strong
+            className={`
+              font-semibold
+              text-[#344054]
+
+              ${mainTextSize}
+            `}
+          >
+            {formatReadingTime(reading.recordedAt)}
+          </strong>
+
+          <small
+            className={`
+              text-[#98a2b3]
+
+              ${secondaryTextSize}
+            `}
+          >
+            {formatReadingDate(reading.recordedAt)}
+          </small>
+        </div>
+
+        {/* DEVICE / LOCATION */}
+
+        <div
+          className="
+            flex
+            flex-col
+            gap-0.5
+          "
+        >
+          <strong
+            className={`
+              font-semibold
+              text-[#344054]
+
+              ${mainTextSize}
+            `}
+          >
+            {location}
+          </strong>
+
+          <small
+            className={`
+              text-[#98a2b3]
+
+              ${secondaryTextSize}
+            `}
+          >
+            {deviceName}
+          </small>
+        </div>
+
+        {/* STATUS */}
+
+        <span
           className={`
+            w-fit
+            rounded-full
+
+            px-[9px]
+            py-[5px]
+
             font-semibold
-            text-[#344054]
 
-            ${mainTextSize}
+            ${
+              variant === "compact"
+                ? "text-[10px] max-[650px]:mt-[5px]"
+                : "text-[11px]"
+            }
+
+            ${statusStyles[readingStatus]}
           `}
         >
-          {formatReadingTime(reading.recordedAt)}
-        </strong>
+          {readingStatus}
+        </span>
 
-        <small
-          className={`
-            text-[#98a2b3]
-
-            ${secondaryTextSize}
-          `}
-        >
-          {formatReadingDate(reading.recordedAt)}
-        </small>
       </div>
-
-      {/* DEVICE / LOCATION */}
-
-      <div
-        className="
-          flex
-          flex-col
-          gap-0.5
-        "
-      >
-        <strong
-          className={`
-            font-semibold
-            text-[#344054]
-
-            ${mainTextSize}
-          `}
-        >
-          {location}
-        </strong>
-
-        <small
-          className={`
-            text-[#98a2b3]
-
-            ${secondaryTextSize}
-          `}
-        >
-          {deviceName}
-        </small>
-      </div>
-
-      {/* STATUS */}
-
-      <span
-        className={`
-          w-fit
-          rounded-full
-
-          px-[9px]
-          py-[5px]
-
-          font-semibold
-
-          ${
-            variant === "compact"
-              ? "text-[10px] max-[650px]:mt-[5px]"
-              : "text-[11px]"
-          }
-
-          ${statusStyles[readingStatus]}
-        `}
-      >
-        {readingStatus}
-      </span>
 
       {/* PARAMETERS */}
 

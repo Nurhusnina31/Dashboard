@@ -37,84 +37,6 @@ async function main() {
   console.log("Default roles created");
 
   // =========================================
-  // SEED DEVICES
-  // =========================================
-
-  console.log("Creating devices...");
-
-  const deviceData = {
-    oizomDeviceId: "BD01P0005",
-    deviceType: "POLLUDRONE",
-    name: "Air Quality Monitoring Station 1",
-
-    location: "Site 1",
-
-    latitude: 3.1296,
-
-    longitude: 101.6787,
-
-    status: "active",
-  };
-
-  const device = await prisma.device.upsert({
-    where: { oizomDeviceId: deviceData.oizomDeviceId },
-    update: deviceData,
-    create: deviceData,
-  });
-
-  console.log(`Device created: ${device.name}`);
-  console.log(`Oizom Device ID: ${device.oizomDeviceId}`);
-
-  console.log(`Location: ${device.location}`);
-
-  console.log(`Status: ${device.status}`);
-
-  // =========================================
-  // SEED DEVICE READING
-  // =========================================
-
-  console.log("Creating device reading...");
-
-  const existingReading = await prisma.reading.findFirst({
-    where: {
-      deviceId: device.id,
-    },
-  });
-
-  if (!existingReading) {
-    await prisma.reading.create({
-      data: {
-        deviceId: device.id,
-
-        recordedAt: new Date(),
-
-        temperature: 29.4,
-        humidity: 71,
-        pressure: 1012.3,
-
-        windSpeed: 2.4,
-        windDirection: 180,
-
-        aqi: 135,
-        aqiKey: "unhealthy",
-        aqiMessage: "Dummy development data",
-
-        rawValues: {
-          temp: 29.4,
-          hum: 71,
-          pr: 1012.3,
-          ws: 2.4,
-          wd: 180,
-        },
-      },
-    });
-
-    console.log("Dummy device reading created");
-  } else {
-    console.log("Device reading already exists, skipping dummy reading");
-  }
-
-  // =========================================
   // SEED SUPER ADMIN
   // =========================================
 
@@ -209,6 +131,84 @@ async function main() {
   console.log("Email: admin@airquality.local");
 
   console.log("Password: Test@12345");
+
+  // =========================================
+  // SEED DEVICES
+  // =========================================
+
+  console.log("Creating devices...");
+
+  const deviceData = {
+    oizomDeviceId: "BD01P0005",
+    deviceType: "POLLUDRONE",
+    name: "Air Quality Monitoring Station 1",
+
+    location: "Site 1",
+
+    latitude: 3.1296,
+
+    longitude: 101.6787,
+
+    status: "active",
+  };
+
+  const device = await prisma.device.upsert({
+    where: { oizomDeviceId: deviceData.oizomDeviceId },
+    update: deviceData,
+    create: { ...deviceData, userId: normalUser.id },
+  });
+
+  console.log(`Device created: ${device.name}`);
+  console.log(`Oizom Device ID: ${device.oizomDeviceId}`);
+
+  console.log(`Location: ${device.location}`);
+
+  console.log(`Status: ${device.status}`);
+
+  // =========================================
+  // SEED DEVICE READING
+  // =========================================
+
+  console.log("Creating device reading...");
+
+  const existingReading = await prisma.reading.findFirst({
+    where: {
+      deviceId: device.id,
+    },
+  });
+
+  if (!existingReading) {
+    await prisma.reading.create({
+      data: {
+        deviceId: device.id,
+
+        recordedAt: new Date(),
+
+        temperature: 29.4,
+        humidity: 71,
+        pressure: 1012.3,
+
+        windSpeed: 2.4,
+        windDirection: 180,
+
+        aqi: 135,
+        aqiKey: "unhealthy",
+        aqiMessage: "Dummy development data",
+
+        rawValues: {
+          temp: 29.4,
+          hum: 71,
+          pr: 1012.3,
+          ws: 2.4,
+          wd: 180,
+        },
+      },
+    });
+
+    console.log("Dummy device reading created");
+  } else {
+    console.log("Device reading already exists, skipping dummy reading");
+  }
 
   console.log("Seeding complete");
 }

@@ -1,780 +1,129 @@
-import {
-  Bell,
-  CheckCheck,
-  Wifi,
-  WifiOff,
-  X,
-} from "lucide-react"
+import { useState } from "react";
+import { CheckCheck, MapPin, Power, X } from "lucide-react";
+import type { Notification } from "../../services/notification.service";
 
-import type {
-  AlertNotification,
-} from "../../data/mockAlerts"
+type Props = {
+  isOpen: boolean;
+  notifications: Notification[];
+  unreadCount: number;
+  error: string | null;
+  isLoading: boolean;
+  isSaving: boolean;
+  onClose: () => void;
+  onMarkAllRead: () => void;
+  onNotificationClick: (id: string) => void;
+};
 
+const dateTime = new Intl.DateTimeFormat("en-MY", { dateStyle: "medium", timeStyle: "short" });
 
-type NotificationDropdownProps = {
+const day = new Intl.DateTimeFormat("en-MY", { timeZone: "Asia/Kuala_Lumpur" });
+const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "always" });
 
-  isOpen:
-    boolean
-
-  /* BACKEND / API LATER */
-
-  notifications:
-    AlertNotification[]
-
-
-  onClose:
-    () => void
-
-
-  /*BACKEND / API LATER*/
-
-  onMarkAllRead:
-    () => void
-
-  onNotificationClick: (
-    id: number
-  ) => void
-
+function formatAlertTime(timestamp: Date) {
+  const minutes = Math.max(0, Math.floor((Date.now() - timestamp.getTime()) / 60_000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return relativeTime.format(-minutes, "minute");
+  if (minutes < 1_440) return relativeTime.format(-Math.floor(minutes / 60), "hour");
+  if (minutes < 10_080) return relativeTime.format(-Math.floor(minutes / 1_440), "day");
+  return dateTime.format(timestamp);
 }
 
+export default function NotificationDropdown({
+  isOpen, notifications, unreadCount, error, isLoading, isSaving,
+  onClose, onMarkAllRead, onNotificationClick,
+}: Props) {
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  if (!isOpen) return null;
 
-function NotificationDropdown({
-  isOpen,
-  notifications,
-  onClose,
-  onMarkAllRead,
-  onNotificationClick,
-}: NotificationDropdownProps) {
-
-
-  {/* hide dropdown */}
-
-  if (
-    !isOpen
-  ) {
-
-    return null
-
-  }
-
-
-
-  {/*Unread Count- BACKEND / API LATER:*/}
-
-  const unreadCount =
-    notifications.filter(
-      (notification) =>
-        !notification.read
-    ).length
-
-
+  const today = day.format(new Date());
+  const visible = unreadOnly ? notifications.filter(({ readAt }) => readAt === null) : notifications;
+  // Group saved device actions by their Malaysia calendar day.
+  const groups = [
+    { label: "Today", items: visible.filter(({ createdAt }) => day.format(new Date(createdAt)) === today) },
+    { label: "Earlier", items: visible.filter(({ createdAt }) => day.format(new Date(createdAt)) !== today) },
+  ];
 
   return (
-
-    <div
-      className="
-        fixed
-        left-3
-        right-3
-        top-[72px]
-
-        z-[1200]
-
-        max-h-[calc(100vh-90px)]
-
-        overflow-hidden
-
-        rounded-xl
-
-        border
-        border-slate-200
-
-        bg-white
-
-        shadow-xl
-        shadow-slate-900/10
-
-
-        sm:absolute
-        sm:left-auto
-        sm:right-0
-        sm:top-full
-
-        sm:mt-2
-
-        sm:w-[380px]
-        sm:max-w-[calc(100vw-32px)]
-
-        sm:max-h-none
-      "
-    >
-
-
-      {/* =====================================
-          HEADER
-
-          UI ONLY:
-          No backend changes needed.
-      ====================================== */}
-
-      <div
-        className="
-          flex
-          items-start
-          justify-between
-
-          gap-3
-
-          border-b
-          border-slate-100
-
-          px-3
-          py-3
-
-          sm:px-4
-          sm:py-4
-        "
-      >
-
-        <div
-          className="
-            min-w-0
-            flex-1
-          "
-        >
-
-          <div
-            className="
-              flex
-              flex-wrap
-              items-center
-              gap-2
-            "
-          >
-
-            <Bell
-              className="
-                h-4
-                w-4
-                shrink-0
-
-                text-blue-700
-              "
-            />
-
-
-            <h3
-              className="
-                m-0
-
-                text-sm
-                font-semibold
-                text-slate-800
-              "
-            >
-              Notifications
-            </h3>
-
-
-
-            {/* =====================================
-                UNREAD BADGE
-
-                BACKEND / API LATER:
-
-                This can remain unchanged as
-                long as API notifications have:
-
-                  read: boolean
-            ====================================== */}
-
-            {
-              unreadCount > 0 && (
-
-                <span
-                  className="
-                    shrink-0
-
-                    rounded-full
-
-                    bg-blue-100
-
-                    px-2
-                    py-0.5
-
-                    text-[10px]
-                    font-semibold
-                    text-blue-700
-                  "
-                >
-                  {unreadCount} new
-                </span>
-
-              )
-            }
-
+    <section id="notification-dropdown" aria-label="Notifications"
+      className="absolute right-0 z-40 mt-3 w-[25rem] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto">
+      <header className="border-b border-slate-200 px-4 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+            Notifications
+            {unreadCount > 0 && <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-800">{unreadCount} new</span>}
+          </h2>
+          <div className="flex items-center gap-2">
+            {unreadCount > 0 && (
+              <button type="button" onClick={onMarkAllRead} disabled={isSaving}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-50">
+                <CheckCheck size={15} aria-hidden="true" /> Mark all as read
+              </button>
+            )}
+            <button type="button" onClick={onClose} aria-label="Close notifications"
+              className="rounded-md p-1 text-slate-500 hover:bg-slate-100"><X size={17} /></button>
           </div>
-
-
-          <p
-            className="
-              mt-1
-              mb-0
-
-              text-[11px]
-              leading-4
-
-              text-slate-400
-            "
-          >
-            Recent device status updates.
-          </p>
-
         </div>
-
-
-
-        {/* Close button */}
-
-        <button
-          type="button"
-
-          aria-label="Close notifications"
-
-          onClick={
-            onClose
-          }
-
-          className="
-            flex
-            h-8
-            w-8
-            shrink-0
-
-            cursor-pointer
-
-            items-center
-            justify-center
-
-            rounded-lg
-
-            text-slate-400
-
-            transition-colors
-            duration-200
-
-            hover:bg-slate-100
-            hover:text-slate-700
-          "
-        >
-
-          <X
-            size={17}
-          />
-
-        </button>
-
-      </div>
-
-
-      {/* 
-          Mark all as read- BACKEND / API LATER:
-
-          CURRENT:
-          onMarkAllRead modifies React state. */}
-
-      {
-        unreadCount > 0 && (
-
-          <div
-            className="
-              flex
-              justify-end
-
-              border-b
-              border-slate-100
-
-              px-3
-              py-2
-
-              sm:px-4
-            "
-          >
-
-            <button
-              type="button"
-
-              onClick={
-                onMarkAllRead
-              }
-
-              className="
-                flex
-                cursor-pointer
-
-                items-center
-                gap-1.5
-
-                rounded-md
-
-                px-2
-                py-1
-
-                text-[11px]
-                font-medium
-                text-blue-700
-
-                transition-colors
-                duration-200
-
-                hover:bg-blue-50
-              "
-            >
-
-              <CheckCheck
-                size={14}
-              />
-
-              Mark all as read
-
+        <p className="mt-1 text-xs text-slate-600">Device updates</p>
+        <div className="flex gap-2 py-3" role="group" aria-label="Filter notifications">
+          {([false, true] as const).map((value) => (
+            <button key={String(value)} type="button" aria-pressed={unreadOnly === value}
+              onClick={() => setUnreadOnly(value)}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ${unreadOnly === value ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
+              {value ? `Unread (${unreadCount})` : "All"}
             </button>
-
-          </div>
-
-        )
-      }
-
-
-
-      {/*  NOTIFICATION LIST*/}
-
-      <div
-        className="
-          max-h-[calc(100vh-190px)]
-
-          overflow-y-auto
-
-          sm:max-h-[420px]
-
-
-          [&::-webkit-scrollbar]:w-1
-
-          [&::-webkit-scrollbar-track]:bg-transparent
-
-          [&::-webkit-scrollbar-thumb]:rounded-full
-
-          [&::-webkit-scrollbar-thumb]:bg-slate-300
-        "
-      >
-
-
-        {
-          notifications.length > 0
-
-            ? (
-
-              notifications.map(
-                (notification) => {
-
-
-                  {/* Device Status- BACKEND / API LATER*/}
-
-                  const isOnline =
-                    notification.status ===
-                    "Online"
-
-
-
-                  return (
-
-                    <button
-                      key={
-                        notification.id
-                      }
-
-                      type="button"
-
-
-                      /*BACKEND / API LATER
-                        CURRENT:
-                        Marks notification as read
-                        inside TopBar React state.*/
-
-                      onClick={() =>
-                        onNotificationClick(
-                          notification.id
-                        )
-                      }
-
-                      className={`
-                        relative
-
-                        flex
-                        w-full
-
-                        cursor-pointer
-
-                        items-start
-                        gap-3
-
-                        border-b
-                        border-slate-100
-
-                        px-3
-                        py-3
-
-                        text-left
-
-                        transition-colors
-                        duration-200
-
-                        hover:bg-slate-50
-
-                        sm:px-4
-                        sm:py-3.5
-
-                        ${
-                          !notification.read
-
-                            ? "bg-blue-50/40"
-
-                            : "bg-white"
-                        }
-                      `}
-                    >
-
-
-                      {/*Online/ Offline Icon*/}
-
-                      <div
-                        className={`
-                          mt-0.5
-
-                          flex
-                          h-9
-                          w-9
-                          shrink-0
-
-                          items-center
-                          justify-center
-
-                          rounded-lg
-
-                          border
-
-                          ${
-                            isOnline
-
-                              ? `
-                                  border-green-100
-                                  bg-green-50
-                                `
-
-                              : `
-                                  border-red-100
-                                  bg-red-50
-                                `
-                          }
-                        `}
-                      >
-
-                        {
-                          isOnline
-
-                            ? (
-
-                              <Wifi
-                                className="
-                                  h-4
-                                  w-4
-
-                                  text-green-600
-                                "
-                              />
-
-                            )
-
-                            : (
-
-                              <WifiOff
-                                className="
-                                  h-4
-                                  w-4
-
-                                  text-red-600
-                                "
-                              />
-
-                            )
-                        }
-
-                      </div>
-
-
-
-                      {/* =====================================
-                          CONTENT
-                      ====================================== */}
-
-                      <div
-                        className="
-                          min-w-0
-                          flex-1
-                        "
-                      >
-
-
-                        {/* Title- BACKEND / API LATER: */}
-
-                        <div
-                          className="
-                            flex
-                            min-w-0
-                            items-start
-                            justify-between
-
-                            gap-2
-                          "
-                        >
-
-                          <p
-                            className="
-                              m-0
-                              min-w-0
-
-                              break-words
-
-                              text-xs
-                              font-semibold
-                              leading-5
-                              text-slate-800
-                            "
-                          >
-
-                            {notification.deviceName}
-                            {" "}
-                            is
-                            {" "}
-
-                            <span
-                              className={
-                                isOnline
-
-                                  ? "text-green-600"
-
-                                  : "text-red-600"
-                              }
-                            >
-                              {notification.status}
-                            </span>
-
-                          </p>
-
-
-
-                          {/* =====================================
-                              UNREAD DOT
-
-                              Requires:
-
-                                read: boolean
-
-                              If backend returns this field,
-                              no UI change is required.
-                          ====================================== */}
-
-                          {
-                            !notification.read && (
-
-                              <span
-                                className="
-                                  mt-1.5
-
-                                  h-2
-                                  w-2
-                                  shrink-0
-
-                                  rounded-full
-
-                                  bg-blue-600
-                                "
-                              />
-
-                            )
-                          }
-
-                        </div>
-
-
-
-                        {/* Message- BACKEND / API LATER: */}
-
-                        <p
-                          className="
-                            mt-1
-                            mb-0
-
-                            break-words
-
-                            text-[11px]
-                            leading-[1.5]
-
-                            text-slate-500
-                          "
-                        >
-                          {notification.message}
-                        </p>
-
-
-
-                        {/* Device Information- BACKEND / API LATER: */}
-
-                        <div
-                          className="
-                            mt-2
-
-                            flex
-                            flex-wrap
-                            items-center
-
-                            gap-x-1.5
-                            gap-y-1
-
-                            text-[10px]
-                            leading-4
-
-                            text-slate-400
-                          "
-                        >
-
-                          <span
-                            className="
-                              font-medium
-                              text-slate-500
-                            "
-                          >
-                            {notification.deviceId}
-                          </span>
-
-
-                          <span>
-                            •
-                          </span>
-
-
-                          <span>
-                            {notification.location}
-                          </span>
-
-
-                          <span>
-                            •
-                          </span>
-
-
-                          <span>
-                            {notification.time}
-                          </span>
-
-                        </div>
-
-
-                      </div>
-
-
+          ))}
+        </div>
+      </header>
+      {error && <p role="alert" className="px-4 pt-3 text-sm text-red-700">{error}</p>}
+
+      <div className="max-h-[min(24rem,60vh)] overflow-y-auto">
+        {groups.filter(({ items }) => items.length > 0).map(({ label, items }) => (
+          <section key={label} aria-label={label}>
+            <h3 className="bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600">{label}</h3>
+            <ul className="divide-y divide-slate-100">
+              {items.map((notification) => {
+                const device = notification.oizomDeviceId ? `Device ${notification.oizomDeviceId}` : notification.deviceName;
+                // Use the saved event type so past alerts keep their original wording.
+                const enabled = notification.type === "DEVICE_ENABLED";
+                const action = enabled ? "enabled" : "disabled";
+                const title = enabled ? "Device Enabled" : "Device Disabled";
+                const message = `${device} has been ${action} by the administrator.`;
+                const timestamp = new Date(notification.createdAt);
+                const unread = notification.readAt === null;
+
+                return (
+                  <li key={notification.id}>
+                    <button type="button" disabled={isSaving || !unread}
+                      onClick={() => onNotificationClick(notification.id)}
+                      aria-label={`${message}${unread ? " Mark as read." : ""}`}
+                      className={`flex w-full items-start gap-3 px-4 py-3 text-left ${unread ? "bg-blue-50/70 hover:bg-blue-50" : "bg-white"}`}>
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${enabled ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900"}`}>
+                        <Power size={17} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-slate-800">{title}</span>
+                        <span className="mt-0.5 block break-words text-sm text-slate-700">{message}</span>
+                        <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-slate-600">
+                          {notification.location && <span className="inline-flex items-center gap-1"><MapPin size={13} aria-hidden="true" />{notification.location}</span>}
+                          <time dateTime={notification.createdAt} title={dateTime.format(timestamp)}>
+                            {formatAlertTime(timestamp)}
+                          </time>
+                        </span>
+                      </span>
+                      {unread && <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-blue-600" />}
                     </button>
-
-                  )
-
-                }
-              )
-
-            )
-
-            : (
-
-              /* Empty State*/
-
-              <div
-                className="
-                  flex
-                  min-h-[180px]
-                  flex-col
-
-                  items-center
-                  justify-center
-
-                  px-6
-                  py-8
-
-                  text-center
-                "
-              >
-
-                <div
-                  className="
-                    mb-3
-
-                    flex
-                    h-11
-                    w-11
-
-                    items-center
-                    justify-center
-
-                    rounded-full
-
-                    bg-slate-100
-                    text-slate-400
-                  "
-                >
-
-                  <Bell
-                    size={19}
-                  />
-
-                </div>
-
-
-                <p
-                  className="
-                    m-0
-
-                    text-sm
-                    font-medium
-                    text-slate-700
-                  "
-                >
-                  No notifications
-                </p>
-
-
-                <p
-                  className="
-                    mt-1
-                    mb-0
-
-                    text-xs
-                    text-slate-400
-                  "
-                >
-                  Device status updates will
-                  appear here.
-                </p>
-
-              </div>
-
-            )
-        }
-
-
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        {!visible.length && !error && (
+          <p className="px-4 py-7 text-center text-sm text-slate-500" role="status">
+            {isLoading ? "Loading notifications…" : unreadOnly ? "No unread notifications." : "No device updates yet."}
+          </p>
+        )}
       </div>
-
-
-    </div>
-
-  )
+    </section>
+  );
 }
-
-
-export default NotificationDropdown

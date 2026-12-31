@@ -1,4 +1,4 @@
-import { Cpu, MapPin, Wifi, WifiOff, Map, Pencil } from "lucide-react";
+import { Cpu, MapPin, Power, Map, Pencil } from "lucide-react";
 
 import Drawer from "../widgets/DrawerPanel";
 
@@ -19,8 +19,7 @@ function DeviceDetails({
 }: DeviceDetailsProps) {
   const isActive = device.status === "active";
 
-  const statusText =
-    device.status.charAt(0).toUpperCase() + device.status.slice(1);
+  const statusText = isActive ? "Enabled" : "Disabled";
 
   return (
     <Drawer
@@ -165,7 +164,7 @@ function DeviceDetails({
           }
         `}
       >
-        {isActive ? <Wifi size={15} /> : <WifiOff size={15} />}
+        <Power size={15} aria-hidden="true" />
 
         {statusText}
       </div>

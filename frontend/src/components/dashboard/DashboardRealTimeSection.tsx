@@ -34,6 +34,24 @@ function DashboardRealtimeSection({
     "co2",
     "nh3",
     "h2s",
+    "temperature",
+    "o3",
+    "no",
+    "ch4",
+    "tvoc",
+    "pm1",
+    "pm100",
+    "humidity",
+    "pressure",
+    "windSpeed",
+    "windDirection",
+    "rain",
+    "uvIndex",
+    "light",
+    "leq",
+    "lmin",
+    "lmax",
+    "batteryLevel",
   ];
 
   return (
@@ -54,8 +72,6 @@ function DashboardRealtimeSection({
         p-5
 
         shadow-[0_2px_8px_rgba(15,23,42,0.04)]
-
-        max-[1150px]:h-auto
       "
     >
       <div
@@ -135,7 +151,6 @@ function DashboardRealtimeSection({
             pr-[5px]
 
             max-[1150px]:grid-cols-4
-            max-[1150px]:overflow-y-visible
 
             max-[850px]:grid-cols-2
             max-[650px]:grid-cols-2

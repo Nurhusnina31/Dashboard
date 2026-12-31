@@ -16,37 +16,7 @@ export function getReadingMetricValue(
   reading: Reading,
   metric: MetricKey,
 ): number | null {
-  switch (metric) {
-    case "aqi":
-      return toReadingNumber(reading.aqi);
-
-    case "co":
-      return toReadingNumber(reading.co);
-
-    case "no2":
-      return toReadingNumber(reading.no2);
-
-    case "so2":
-      return toReadingNumber(reading.so2);
-
-    case "pm25":
-      return toReadingNumber(reading.pm25);
-
-    case "pm10":
-      return toReadingNumber(reading.pm10);
-
-    /*
-      These do not have dedicated fields
-      in the current Reading model yet.
-    */
-    case "co2":
-    case "nh3":
-    case "h2s":
-      return null;
-
-    default:
-      return null;
-  }
+  return metric === "nh3" ? null : toReadingNumber(reading[metric]);
 }
 
 export function normalizeReadingStatus(

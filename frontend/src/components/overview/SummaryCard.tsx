@@ -27,7 +27,7 @@ type SummaryCardProps = {
   variant:
     SummaryCardVariant
 
-  /*Used for Active Devices.*/
+  /*Used for Enabled Devices.*/
 
   showStatusDot?:
     boolean

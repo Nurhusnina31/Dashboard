@@ -122,12 +122,15 @@ function RecentReadings({
       </div>
 
       <div
+        role="region"
+        aria-label="Recent reading parameters"
+        tabIndex={readings.length > 0 ? 0 : undefined}
         className="
           flex
           min-h-0
           flex-1
           flex-col
-          gap-[9px]
+          gap-[9px] overflow-auto [container-type:inline-size] [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent]
         "
       >
         {readings.map((reading) => (

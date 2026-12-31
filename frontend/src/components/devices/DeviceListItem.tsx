@@ -13,8 +13,7 @@ type DeviceListItemProps = {
 function DeviceListItem({ device, selected, onClick }: DeviceListItemProps) {
   const isActive = device.status === "active";
 
-  const statusText =
-    device.status.charAt(0).toUpperCase() + device.status.slice(1);
+  const statusText = isActive ? "Enabled" : "Disabled";
 
   return (
     <button
